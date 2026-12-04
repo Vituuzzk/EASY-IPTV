@@ -722,6 +722,19 @@
       .gate-note { text-align: center; color: #8a8a91; font-size: .8rem; margin: 10px 0 0; line-height: 1.5; }
       @media (prefers-reduced-motion: no-preference) { .gate-card { animation: gateIn .5s cubic-bezier(.21,.61,.35,1) both; } @keyframes gateIn { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } } }
       #settingsSection .presence-row { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; }
+      /* ---------- Proxy HTTP -> HTTPS ---------- */
+      .proxy-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100%; margin-top: 2px; }
+      .proxy-toggle { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #1e5c38; background: rgba(46,204,113,.12); color: #7ee2a8; border-radius: 999px; padding: 7px 13px; font-size: .85rem; font-weight: 800; cursor: pointer; min-height: 2.1rem; }
+      .proxy-toggle[aria-pressed="false"] { border-color: var(--line); background: var(--surface); color: var(--ink-2); }
+      .proxy-toggle .pdot { width: 8px; height: 8px; border-radius: 50%; background: #2ecc71; flex: none; }
+      .proxy-toggle[aria-pressed="false"] .pdot { background: #666; }
+      .proxy-select { padding: 7px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: .85rem; font-weight: 700; min-height: 2.1rem; max-width: 100%; }
+      .proxy-live { font-size: .78rem; font-weight: 800; letter-spacing: .04em; color: var(--warn-ink); background: var(--warn-bg); border: 1px solid #57471c; border-radius: 999px; padding: 4px 9px; display: none; }
+      .proxy-live.show { display: inline-flex; }
+      .poster .tag-proxy { position: absolute; left: 7px; top: 28px; z-index: 2; font-size: .62rem; font-weight: 800; letter-spacing: .05em; background: rgba(20,60,35,.92); color: #7ee2a8; border-radius: 5px; padding: 2px 6px; }
+      .proxy-code { background: #0c0c0e; border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow-x: auto; font-size: .76rem; line-height: 1.55; white-space: pre; color: #d7f5e3; max-height: 380px; overflow-y: auto; }
+      .proxy-own-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+      .proxy-own-row input { flex: 1 1 280px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); min-height: 2.6rem; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       [hidden] { display: none !important; }
     </style>
@@ -851,6 +864,25 @@
           <button class="tool-btn" type="button" id="copyStreamBtn" disabled>Copiar link do canal</button>
           <a class="tool-btn" id="openStreamLink" href="#" target="_blank" rel="noopener" hidden>Abrir stream direto ↗</a>
           <span class="player-hint" id="engineHint"><strong>Principal:</strong> melhor qualidade. Se um canal travar ou der erro em todos, troque pro <strong>Alternativo</strong> — ele tenta mais vezes, com outra configuração, e costuma abrir canais que o principal não abre.</span>
+          <div class="proxy-row" aria-label="Proxy para canais HTTP">
+            <button class="proxy-toggle" type="button" id="proxyToggle" aria-pressed="true"><span class="pdot"></span>Proxy HTTP: ligado</button>
+            <label class="sr-only" for="proxySelect">Intermediário do proxy</label>
+            <select class="proxy-select" id="proxySelect">
+              <option value="own">Proxy do site — /api/proxy (padrão, automático)</option>
+              <option value="corsproxy">Relay público — corsproxy.io (precisa confirmar)</option>
+              <option value="allorigins">Relay público — allorigins (precisa confirmar)</option>
+              <option value="codetabs">Relay público — codetabs (precisa confirmar)</option>
+            </select>
+            <span class="proxy-live" id="proxyLiveBadge">VIA PROXY</span>
+            <span class="player-hint" id="proxyHint" style="width:100%"><strong>Proxy:</strong> canal em <strong>HTTP</strong> passa pelo <strong>proxy do próprio site (/api/proxy)</strong> e toca aqui dentro — já vem ligado, sem configurar nada. Relay público só com sua confirmação — a URL completa do canal vai pra aquele terceiro.</span>
+            <div id="publicRelayWarn" hidden style="width:100%;border:1px solid #6e2222;background:#241114;border-radius:10px;padding:10px 12px;font-size:.86rem;line-height:1.5">
+              <strong>Aviso — relay público:</strong> <span id="publicRelayWarnText"></span> A URL completa do canal, da lista e dos pedaços do vídeo — <strong>incluindo qualquer login de provedor embutido nela</strong> — será enviada a esse serviço de terceiros, que você não controla. Só confirme se for uma lista sem login embutido e se você aceita esse envio.
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+                <button class="btn small primary" type="button" id="publicRelayConfirm">Entendo — usar esse relay público</button>
+                <button class="btn small" type="button" id="publicRelayCancel">Cancelar — ficar no meu proxy</button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -907,6 +939,81 @@
         </div>
         <p style="margin:0 0 6px;color:var(--ink-2);font-size:.92rem">Aqui ficam as partes técnicas do app — trocar a lista de canais, colar uma lista M3U, ligar o guia de programação (EPG) e abrir o painel do dono. Na tela principal fica só o conteúdo pra assistir, sem complicação.</p>
         <div id="settingsSlotLists"></div>
+        <div class="manager" style="margin-top:18px" id="proxyManager">
+          <h2>Proxy — pra canal HTTP tocar na página HTTPS</h2>
+          <p>O site roda em <strong>HTTPS</strong> e o navegador barra vídeo em <strong>HTTP</strong> (mixed content). Com o <strong>proxy ligado</strong>, o app pede o vídeo HTTP pro <strong>proxy do próprio site</strong> — a função <strong>api/proxy.js</strong> publicada junto com o app no Vercel, no endereço <strong>/api/proxy</strong> deste mesmo site — que busca lá e devolve em HTTPS: pro navegador fica tudo HTTPS e o canal toca. <strong>Já vem ligado e funcionando, sem colar endereço nenhum.</strong> Canal que já é HTTPS <strong>não</strong> passa pelo proxy. <strong>Nenhuma URL vai pra relay público por padrão</strong>: a URL de um canal pode embutir login de provedor, e ela só deve passar pelo servidor do próprio site.</p>
+          <p><strong>Não precisa configurar nada:</strong> com o app no Vercel, o proxy é o /api/proxy do próprio site e o app usa ele sozinho. O campo abaixo só serve se um dia você quiser usar um proxy hospedado em <strong>outro endereço</strong>. Se o /api/proxy <strong>não responder</strong> neste endereço (a função não foi publicada junto, por exemplo), aí sim o app mostra o aviso de configurar — e, enquanto isso, canal HTTP <strong>não</strong> é enviado a nenhum terceiro.</p>
+          <div class="proxy-own-row">
+            <label class="sr-only" for="ownProxyInput">Outro endereço de proxy (opcional)</label>
+            <input type="url" id="ownProxyInput" placeholder="Opcional: outro endereço de proxy — ex.: https://.../api/proxy?url=" inputmode="url" />
+            <button class="btn primary" type="button" id="ownProxySave">Usar este endereço</button>
+            <button class="btn" type="button" id="ownProxyClear">Voltar pro padrão do site</button>
+          </div>
+          <div class="load-msg" id="proxyMsg" role="status"></div>
+          <details style="margin-top:14px">
+            <summary style="cursor:pointer;font-weight:700;min-height:2.25rem">Código do seu proxy — api/proxy.js pro Vercel (copiar e colar)</summary>
+            <p class="note" style="margin-top:8px">Esse servidorzinho busca o stream HTTP, <strong>reescreve a playlist .m3u8</strong> pra cada pedaço do vídeo também passar por ele, e devolve tudo em HTTPS com CORS liberado. É isso que faz canal HTTP tocar de verdade, inclusive os que usam pedaços relativos (seg1.ts, seg2.ts…).</p>
+            <pre class="proxy-code" id="vercelProxyCode">// api/proxy.js — Easy IPTV · proxy HTTP -&gt; HTTPS pro Vercel
+// Crie a pasta api/ na raiz do seu projeto no Vercel e este arquivo dentro dela.
+// Uso no app: https://seu-projeto.vercel.app/api/proxy?url=&lt;URL_DO_CANAL&gt;
+
+export default async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "*");
+  if (req.method === "OPTIONS") return res.status(204).end();
+
+  const target = req.query.url;
+  if (!target || !/^https?:\/\//i.test(target)) {
+    return res.status(400).send("Passe ?url=https://... ou http://...");
+  }
+  try {
+    const up = await fetch(target, {
+      headers: { "User-Agent": "Mozilla/5.0 EasyIPTV-Proxy", Referer: "" },
+      redirect: "follow",
+    });
+    if (!up.ok) return res.status(up.status).send("Origem respondeu " + up.status);
+
+    const ct = up.headers.get("content-type") || "";
+    const isPlaylist = /\.m3u8?($|[?#])/i.test(target) || ct.includes("mpegurl");
+
+    if (isPlaylist) {
+      let text = await up.text();
+      const base = target.slice(0, target.lastIndexOf("/") + 1);
+      const self = "/api/proxy?url=";
+      text = text.split(/\r?\n/).map((line) =&gt; {
+        const t = line.trim();
+        if (!t) return line;
+        if (t.startsWith("#")) {
+          return line.replace(/URI="([^"]+)"/g, (m, u) =&gt; {
+            const abs = /^https?:\/\//i.test(u) ? u : base + u;
+            return 'URI="' + self + encodeURIComponent(abs) + '"';
+          });
+        }
+        const abs = /^https?:\/\//i.test(t) ? t : base + t;
+        return self + encodeURIComponent(abs);
+      }).join("\n");
+      res.setHeader("Content-Type", "application/vnd.apple.mpegurl");
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).send(text);
+    }
+
+    res.setHeader("Content-Type", ct || "application/octet-stream");
+    const len = up.headers.get("content-length");
+    if (len) res.setHeader("Content-Length", len);
+    const buf = Buffer.from(await up.arrayBuffer());
+    return res.status(200).send(buf);
+  } catch (e) {
+    return res.status(502).send("Proxy nao alcancou a origem: " + e.message);
+  }
+}</pre>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn" type="button" id="copyProxyCode">Copiar o código do proxy</button>
+              <a class="btn" href="data:text/plain;base64,Ly8gYXBpL3Byb3h5LmpzIOKAlCBFYXN5IElQVFYgwrcgcHJveHkgSFRUUCAtPiBIVFRQUyBwcm8gVmVyY2VsCi8vIEZpY2EgbmEgcGFzdGEgYXBpLyBuYSByYWl6IGRvIHByb2pldG8gbm8gVmVyY2VsLgovLyBVc28gbm8gYXBwOiBodHRwczovL3NldS1wcm9qZXRvLnZlcmNlbC5hcHAvYXBpL3Byb3h5P3VybD08VVJMX0RPX0NBTkFMPgovLyBCdXNjYSBvIHN0cmVhbSBIVFRQLCByZWVzY3JldmUgYSBwbGF5bGlzdCAubTN1OCBwcmEgY2FkYSBwZWRhw6dvIGRvIHbDrWRlbwovLyB0YW1iw6ltIHBhc3NhciBwb3IgZWxlLCBlIGRldm9sdmUgdHVkbyBlbSBIVFRQUyBjb20gQ09SUyBsaWJlcmFkby4KCmV4cG9ydCBkZWZhdWx0IGFzeW5jIGZ1bmN0aW9uIGhhbmRsZXIocmVxLCByZXMpIHsKICByZXMuc2V0SGVhZGVyKCJBY2Nlc3MtQ29udHJvbC1BbGxvdy1PcmlnaW4iLCAiKiIpOwogIHJlcy5zZXRIZWFkZXIoIkFjY2Vzcy1Db250cm9sLUFsbG93LU1ldGhvZHMiLCAiR0VULCBPUFRJT05TIik7CiAgcmVzLnNldEhlYWRlcigiQWNjZXNzLUNvbnRyb2wtQWxsb3ctSGVhZGVycyIsICIqIik7CiAgaWYgKHJlcS5tZXRob2QgPT09ICJPUFRJT05TIikgcmV0dXJuIHJlcy5zdGF0dXMoMjA0KS5lbmQoKTsKCiAgY29uc3QgdGFyZ2V0ID0gcmVxLnF1ZXJ5LnVybDsKICBpZiAoIXRhcmdldCB8fCAhL15odHRwcz86XC9cLy9pLnRlc3QodGFyZ2V0KSkgewogICAgcmV0dXJuIHJlcy5zdGF0dXMoNDAwKS5zZW5kKCJQYXNzZSA/dXJsPWh0dHBzOi8vLi4uIG91IGh0dHA6Ly8uLi4iKTsKICB9CiAgdHJ5IHsKICAgIGNvbnN0IHVwID0gYXdhaXQgZmV0Y2godGFyZ2V0LCB7CiAgICAgIGhlYWRlcnM6IHsgIlVzZXItQWdlbnQiOiAiTW96aWxsYS81LjAgRWFzeUlQVFYtUHJveHkiLCBSZWZlcmVyOiAiIiB9LAogICAgICByZWRpcmVjdDogImZvbGxvdyIsCiAgICB9KTsKICAgIGlmICghdXAub2spIHJldHVybiByZXMuc3RhdHVzKHVwLnN0YXR1cykuc2VuZCgiT3JpZ2VtIHJlc3BvbmRldSAiICsgdXAuc3RhdHVzKTsKCiAgICBjb25zdCBjdCA9IHVwLmhlYWRlcnMuZ2V0KCJjb250ZW50LXR5cGUiKSB8fCAiIjsKICAgIGNvbnN0IGlzUGxheWxpc3QgPSAvXC5tM3U4PygkfFs/I10pL2kudGVzdCh0YXJnZXQpIHx8IGN0LmluY2x1ZGVzKCJtcGVndXJsIik7CgogICAgaWYgKGlzUGxheWxpc3QpIHsKICAgICAgbGV0IHRleHQgPSBhd2FpdCB1cC50ZXh0KCk7CiAgICAgIGNvbnN0IGJhc2UgPSB0YXJnZXQuc2xpY2UoMCwgdGFyZ2V0Lmxhc3RJbmRleE9mKCIvIikgKyAxKTsKICAgICAgY29uc3Qgc2VsZiA9ICIvYXBpL3Byb3h5P3VybD0iOwogICAgICB0ZXh0ID0gdGV4dC5zcGxpdCgvXHI/XG4vKS5tYXAoKGxpbmUpID0+IHsKICAgICAgICBjb25zdCB0ID0gbGluZS50cmltKCk7CiAgICAgICAgaWYgKCF0KSByZXR1cm4gbGluZTsKICAgICAgICBpZiAodC5zdGFydHNXaXRoKCIjIikpIHsKICAgICAgICAgIHJldHVybiBsaW5lLnJlcGxhY2UoL1VSST0iKFteIl0rKSIvZywgKG0sIHUpID0+IHsKICAgICAgICAgICAgY29uc3QgYWJzID0gL15odHRwcz86XC9cLy9pLnRlc3QodSkgPyB1IDogYmFzZSArIHU7CiAgICAgICAgICAgIHJldHVybiAnVVJJPSInICsgc2VsZiArIGVuY29kZVVSSUNvbXBvbmVudChhYnMpICsgJyInOwogICAgICAgICAgfSk7CiAgICAgICAgfQogICAgICAgIGNvbnN0IGFicyA9IC9eaHR0cHM/OlwvXC8vaS50ZXN0KHQpID8gdCA6IGJhc2UgKyB0OwogICAgICAgIHJldHVybiBzZWxmICsgZW5jb2RlVVJJQ29tcG9uZW50KGFicyk7CiAgICAgIH0pLmpvaW4oIlxuIik7CiAgICAgIHJlcy5zZXRIZWFkZXIoIkNvbnRlbnQtVHlwZSIsICJhcHBsaWNhdGlvbi92bmQuYXBwbGUubXBlZ3VybCIpOwogICAgICByZXMuc2V0SGVhZGVyKCJDYWNoZS1Db250cm9sIiwgIm5vLXN0b3JlIik7CiAgICAgIHJldHVybiByZXMuc3RhdHVzKDIwMCkuc2VuZCh0ZXh0KTsKICAgIH0KCiAgICByZXMuc2V0SGVhZGVyKCJDb250ZW50LVR5cGUiLCBjdCB8fCAiYXBwbGljYXRpb24vb2N0ZXQtc3RyZWFtIik7CiAgICBjb25zdCBsZW4gPSB1cC5oZWFkZXJzLmdldCgiY29udGVudC1sZW5ndGgiKTsKICAgIGlmIChsZW4pIHJlcy5zZXRIZWFkZXIoIkNvbnRlbnQtTGVuZ3RoIiwgbGVuKTsKICAgIGNvbnN0IGJ1ZiA9IEJ1ZmZlci5mcm9tKGF3YWl0IHVwLmFycmF5QnVmZmVyKCkpOwogICAgcmV0dXJuIHJlcy5zdGF0dXMoMjAwKS5zZW5kKGJ1Zik7CiAgfSBjYXRjaCAoZSkgewogICAgcmV0dXJuIHJlcy5zdGF0dXMoNTAyKS5zZW5kKCJQcm94eSBuYW8gYWxjYW5jb3UgYSBvcmlnZW06ICIgKyBlLm1lc3NhZ2UpOwogIH0KfQo=" download="proxy.js" style="text-decoration:none;display:inline-flex;align-items:center">Baixar api/proxy.js</a>
+            </div>
+            <p class="note">Limite honesto: no plano grátis do Vercel, vídeo pesa — aguenta testar e atender os primeiros clientes. Com muita gente ao mesmo tempo, o caminho definitivo é o app nativo no celular, onde HTTP toca direto sem proxy.</p>
+          </details>
+        </div>
         <div class="manager" style="margin-top:18px">
           <h2>Guia de programação (EPG)</h2>
           <p>O link do guia mora aqui nas Configurações; a grade com os programas aparece na tela <strong>Guia TV</strong>.</p>
@@ -1101,7 +1208,7 @@
           <div class="load-msg" id="cmMsg" role="status"></div>
         </div>
 
-        <p class="note">As listas prontas vêm do <a href="https://iptv-org.github.io/" target="_blank" rel="noopener">iptv-org</a>, um projeto aberto que reúne apenas canais públicos e gratuitos. Alguns canais podem ficar fora do ar ou ser bloqueados fora do país de origem. <strong>Se todos derem erro:</strong> troque pro reprodutor <strong>Alternativo</strong> logo abaixo do vídeo, toque em “Testar se o player funciona” — se o teste tocar, o player está OK e são os canais que estão bloqueados/fora do ar. Nesse caso, copie o link do canal e abra no VLC ou em outro app de IPTV, onde não existe a trava do navegador. Canais marcados como HTTP aparecem na lista com o selo HTTP, mas o navegador pode bloquear a reprodução deles dentro da página; os HTTPS são os que têm chance de tocar aqui.</p>
+        <p class="note">As listas prontas vêm do <a href="https://iptv-org.github.io/" target="_blank" rel="noopener">iptv-org</a>, um projeto aberto que reúne apenas canais públicos e gratuitos. Alguns canais podem ficar fora do ar ou ser bloqueados fora do país de origem. <strong>Se todos derem erro:</strong> troque pro reprodutor <strong>Alternativo</strong> logo abaixo do vídeo, toque em “Testar se o player funciona” — se o teste tocar, o player está OK e são os canais que estão bloqueados/fora do ar. Nesse caso, copie o link do canal e abra no VLC ou em outro app de IPTV, onde não existe a trava do navegador. Canais em <strong>HTTP</strong> tocam pelo <strong>proxy do próprio site</strong> (selo VIA PROXY no card — o /api/proxy do site, que já vem ligado, sem configurar nada): nenhuma URL vai pra relay público sem sua confirmação explícita no player.</p>
       </section>
 
       <!-- Painel adm: filmes dos seus próprios servidores -->
@@ -1665,7 +1772,8 @@ insert into public.owners (user_id)
       function loadEpgFromUrl(url) {
         if (!url) { setEpgMsg("Cole o link do EPG primeiro.", true); return Promise.resolve(false); }
         setEpgMsg("Carregando guia…", false);
-        return fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }).then(function (txt) {
+        var getText = (typeof fetchTextWithProxy === "function") ? fetchTextWithProxy(url) : fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
+        return getText.then(function (txt) {
           var parsed = parseXMLTV(txt);
           epgState.byId = parsed.byId; epgState.byName = parsed.byName; epgState.url = url; epgState.loadedAt = new Date();
           var inp = document.getElementById("epgUrlInput"); if (inp && !inp.value) inp.value = url;
@@ -1708,8 +1816,109 @@ insert into public.owners (user_id)
         featured: null,
         playerMode: "padrao", /* padrao | compat | nativo */
         autoTried: {}, /* url -> {compat:bool, nativo:bool} nesta tentativa */
-        stallTimer: null
+        stallTimer: null,
+        proxyEnabled: true, /* canal HTTP passa pelo proxy e toca na página */
+        proxyMode: "own", /* own = proxy do próprio site (padrão e único automático) */
+        ownProxyBase: "", /* endereço de proxy alternativo colado pelo dono — vazio = usa o /api/proxy do próprio site */
+        defaultProxyDead: false, /* true quando o /api/proxy do próprio site foi testado e NÃO respondeu */
+        publicRelayOptIn: false, /* relay público só depois do aviso + confirmação explícita do dono */
+        publicRelayId: "", /* relay público escolhido depois do opt-in */
+        proxyRelayIdx: 0,
+        proxyTried: {} /* url -> {relayIdx:bool} nesta tentativa */
       };
+
+      /* ---------- Proxy HTTP -> HTTPS ----------
+         Página HTTPS + vídeo HTTP = navegador barra (mixed content).
+         Solução: um intermediário HTTPS busca no HTTP e devolve em HTTPS.
+         O padrão é o proxy do PRÓPRIO site: a função api/proxy.js publicada
+         junto com o app no Vercel, chamada pelo caminho relativo /api/proxy
+         — funciona direto, sem colar endereço nenhum. O app testa se ele
+         responde; só quando NÃO responde é que mostra o aviso de configurar
+         (aí o dono pode colar outro endereço em Configurações → Proxy).
+         SEGURANÇA: a URL de um canal/lista pode embutir login de provedor.
+         Por isso NENHUMA URL é enviada a relay público por padrão: o único
+         intermediário automático é o proxy do próprio site. Relay público
+         só entra se o dono escolher um, ler o aviso de que a URL completa
+         (com eventual login embutido) será divulgada àquele terceiro, e
+         confirmar explicitamente — e aí só aquele relay, sem rodízio. */
+      var PUBLIC_RELAYS = [
+        { id: "corsproxy", label: "corsproxy.io", host: "corsproxy.io", build: function (u) { return "https://corsproxy.io/?url=" + encodeURIComponent(u); } },
+        { id: "allorigins", label: "allorigins", host: "api.allorigins.win", build: function (u) { return "https://api.allorigins.win/raw?url=" + encodeURIComponent(u); } },
+        { id: "codetabs", label: "codetabs", host: "api.codetabs.com", build: function (u) { return "https://api.codetabs.com/v1/proxy?quest=" + u; } }
+      ];
+      function isHttpUrl(u) { return /^http:\/\//i.test(String(u || "")); }
+      var DEFAULT_PROXY_BASE = "/api/proxy?url="; /* o proxy é o do próprio site: função api/proxy.js no mesmo Vercel */
+      function ownRelay() {
+        if (state.ownProxyBase) return { id: "own", label: "seu proxy no Vercel", build: function (u) { return state.ownProxyBase + encodeURIComponent(u); } };
+        if (state.defaultProxyDead) return null; /* testado e não respondeu: aí sim pede configuração */
+        return { id: "own", label: "proxy do site (/api/proxy)", build: function (u) { return DEFAULT_PROXY_BASE + encodeURIComponent(u); } };
+      }
+      var syncProxyUIRef = null;
+      function checkDefaultProxy() {
+        /* Testa o /api/proxy do próprio site: a função responde 400 quando
+           chamada sem ?url=. Qualquer outra resposta (404, a página HTML,
+           erro de rede) significa que o proxy não está no ar neste endereço. */
+        if (state.ownProxyBase) return Promise.resolve(true);
+        function mark(alive) {
+          var was = state.defaultProxyDead;
+          state.defaultProxyDead = !alive;
+          if (was !== state.defaultProxyDead) { if (syncProxyUIRef) syncProxyUIRef(); render(); }
+          return alive;
+        }
+        return fetch("/api/proxy", { method: "GET", cache: "no-store" })
+          .then(function (r) { return mark(r.status === 400); })
+          .catch(function () { return mark(false); });
+      }
+      function proxyRelaysOrder() {
+        /* Lista de intermediários PERMITIDOS agora — vazia = nenhum envio a terceiro */
+        var out = [];
+        var own = ownRelay();
+        if (own) out.push(own);
+        if (state.publicRelayOptIn && state.publicRelayId) {
+          var pub = PUBLIC_RELAYS.filter(function (r) { return r.id === state.publicRelayId; });
+          if (pub.length && state.proxyMode === "public") out = pub; /* opt-in explícito: só esse relay */
+          else if (pub.length && !own) out = pub;
+        }
+        return out;
+      }
+      function hasProxyRoute() { return proxyRelaysOrder().length > 0; }
+      function proxify(url, relayIdx) {
+        if (!url || !isHttpUrl(url)) return url;
+        var order = proxyRelaysOrder();
+        if (!order.length) return url; /* sem intermediário autorizado: não envia a URL a ninguém */
+        var r = order[Math.min(relayIdx || 0, order.length - 1)] || order[0];
+        return r ? r.build(url) : url;
+      }
+      function needsProxy(url) { return !!(state.proxyEnabled && isHttpUrl(url) && hasProxyRoute()); }
+      function effectiveUrl(url, relayIdx) { return needsProxy(url) ? proxify(url, relayIdx || 0) : url; }
+      function hlsProxySetup(originalUrl) {
+        return function (xhr, url) {
+          try {
+            var target = url || "";
+            if (isHttpUrl(target) && hasProxyRoute()) {
+              xhr.open("GET", proxify(target, state.proxyRelayIdx), true);
+            }
+          } catch (e) {}
+        };
+      }
+      function fetchTextWithProxy(url) {
+        /* Lista M3U / EPG: direto primeiro. Via intermediário SÓ pelo proxy
+           do dono (ou pelo relay público que ele autorizou explicitamente). */
+        function viaAllowedProxy() {
+          var order = proxyRelaysOrder();
+          if (!order.length) return Promise.reject(new Error("sem proxy autorizado"));
+          return fetch(proxify(url, 0)).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
+        }
+        if (isHttpUrl(url)) {
+          /* HTTP em página HTTPS: o fetch direto é barrado; só o proxy autorizado resolve */
+          if (hasProxyRoute()) return viaAllowedProxy();
+          return Promise.reject(new Error("lista HTTP e o proxy do site não respondeu"));
+        }
+        return fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }).catch(function () {
+          if (hasProxyRoute()) return viaAllowedProxy();
+          throw new Error("fetch falhou e nenhum proxy autorizado");
+        });
+      }
 
       /* ---------- Elements ---------- */
       var video = document.getElementById("video");
@@ -1816,9 +2025,21 @@ insert into public.owners (user_id)
       function handleFatal(ch, modeUsed, kind) {
         clearStall();
         var tried = state.autoTried[ch.url] || (state.autoTried[ch.url] = {});
+        /* Canal HTTP via proxy: se um relay falhar, tenta o próximo relay antes de desistir */
+        if (needsProxy(ch.url)) {
+          var orderLen = proxyRelaysOrder().length;
+          if (state.proxyRelayIdx < orderLen - 1) {
+            state.proxyRelayIdx++;
+            var relayName = proxyRelaysOrder()[state.proxyRelayIdx].label;
+            showStatus("Via proxy: esse relay não respondeu. Tentando pelo próximo (" + relayName + ")…");
+            startPlayback(ch, modeUsed, true);
+            return;
+          }
+        }
         /* Cadeia automática: principal -> alternativo -> nativo -> painel final */
         if (modeUsed === "padrao" && !tried.compat) {
           tried.compat = true;
+          if (needsProxy(ch.url)) state.proxyRelayIdx = 0;
           showStatus("O player principal não abriu esse canal. Tentando no player alternativo…");
           startPlayback(ch, "compat", true);
           return;
@@ -1834,11 +2055,15 @@ insert into public.owners (user_id)
         }
         var isHttp = !isHttps(ch.url);
         var msg = isHttp
-          ? "Este canal é HTTP e o navegador bloqueia vídeo HTTP dentro de página HTTPS. Ele não vai tocar aqui dentro — copie o link e abra no VLC ou em outro app de IPTV no celular."
+          ? (!state.proxyEnabled
+            ? "Proxy desligado: canal HTTP não toca direto numa página HTTPS. Ligue o Proxy HTTP logo abaixo do vídeo, ou copie o link e abra no VLC."
+            : !hasProxyRoute()
+            ? "Este canal é HTTP e o proxy do site (/api/proxy) não respondeu neste endereço — sem ele, o navegador barra vídeo HTTP numa página HTTPS. Se o app está no Vercel, a função api/proxy.js precisa estar publicada junto com o site; você também pode colar outro endereço de proxy em Configurações → Proxy — ou copiar o link e abrir no VLC."
+            : "Este canal é HTTP e nem pelo proxy ele respondeu. Ele pode estar fora do ar ou bloquear o intermediário. Tente de novo, ou copie o link e abra no VLC.")
           : "Este canal não respondeu em nenhum reprodutor. Ele pode estar fora do ar, ser bloqueado na sua região (Brasil) ou não permitir reprodução no navegador (CORS). Tente outro canal ou abra o link fora do navegador.";
         showStatus(msg);
         showFallback(isHttp
-          ? "Canal em HTTP: o bloqueio é do navegador, não do canal. No VLC, TiviMate ou outro player de IPTV esse mesmo link costuma tocar normalmente. Copie o link abaixo e cole lá."
+          ? "Canal em HTTP: ele toca aqui dentro pelo proxy do próprio site (/api/proxy), que já vem ligado — e nenhuma URL vai pra relay público, porque a URL pode trazer login embutido. Se o proxy do site não respondeu neste endereço, confira Configurações → Proxy. Se o proxy respondeu e mesmo assim não abriu, o canal pode estar fora do ar; copie o link e abra no VLC, onde HTTP toca direto."
           : "Testamos o principal, o alternativo e o nativo e nenhum abriu “" + ch.name + "”. Se o vídeo de teste aqui embaixo tocar, seu player está funcionando — o problema é esse canal específico (fora do ar ou bloqueado na região). Nesse caso, copie o link e tente num app externo, ou escolha outro canal da lista.");
       }
 
@@ -1855,12 +2080,23 @@ insert into public.owners (user_id)
           if (p && p.catch) p.catch(function () {});
         };
 
+        /* Proxy: canal HTTP toca via intermediário HTTPS; HTTPS vai direto */
+        var viaProxy = needsProxy(ch.url);
+        var playUrl = effectiveUrl(ch.url, state.proxyRelayIdx);
+        var proxyBadgeEl = document.getElementById("proxyLiveBadge");
+        if (proxyBadgeEl) {
+          proxyBadgeEl.classList.toggle("show", viaProxy);
+          if (viaProxy) proxyBadgeEl.textContent = "VIA PROXY · " + proxyRelaysOrder()[Math.min(state.proxyRelayIdx, proxyRelaysOrder().length - 1)].label.toUpperCase();
+        }
+        if (viaProxy && !isAutoRetry) showStatus("Canal em HTTP: tocando via proxy (" + proxyRelaysOrder()[Math.min(state.proxyRelayIdx, proxyRelaysOrder().length - 1)].label + ") pra não ser bloqueado pelo navegador…");
+
         /* Arquivo de vídeo (mp4/webm do servidor do usuário): toca direto no
            player nativo, com busca (voltar/avançar) — sem HLS.js. */
         if (!/\.m3u8?($|[?#])/i.test(ch.url)) {
-          video.src = ch.url;
+          video.src = playUrl;
           video.addEventListener("loadedmetadata", tryPlay, { once: true });
           video.onerror = function () {
+            if (viaProxy) { handleFatal(ch, mode, "file-proxy"); return; }
             showStatus("Não consegui abrir esse arquivo de vídeo. Confira se o link está certo e se o seu servidor libera o acesso pro navegador (CORS).");
             showFallback("Arquivo de vídeo do seu servidor: se o link abre no navegador mas não toca aqui, quase sempre é o servidor sem a liberação de CORS (Access-Control-Allow-Origin) ou sem suporte a busca no vídeo (Range). Ajuste isso no servidor e tente de novo — ou copie o link e abra no VLC.");
           };
@@ -1873,7 +2109,7 @@ insert into public.owners (user_id)
             if (!isAutoRetry) startPlayback(ch, "padrao", true);
             return;
           }
-          video.src = ch.url;
+          video.src = playUrl;
           video.addEventListener("loadedmetadata", tryPlay, { once: true });
           video.onerror = function () { handleFatal(ch, "nativo", "error"); };
           armStallWatch(ch, "nativo");
@@ -1881,7 +2117,7 @@ insert into public.owners (user_id)
         }
 
         if (window.Hls && Hls.isSupported()) {
-          var cfg = mode === "compat"
+          var baseCfg = mode === "compat"
             ? {
                 enableWorker: false, lowLatencyMode: false,
                 maxBufferLength: 60, maxMaxBufferLength: 120, backBufferLength: 90,
@@ -1891,8 +2127,11 @@ insert into public.owners (user_id)
                 startLevel: -1, capLevelToPlayerSize: false
               }
             : { maxBufferLength: 30, manifestLoadingMaxRetry: 2, levelLoadingMaxRetry: 3, fragLoadingMaxRetry: 3 };
+          /* Todo pedido HTTP do HLS (playlist filha, segmento, chave) também passa pelo proxy */
+          if (viaProxy) baseCfg.xhrSetup = hlsProxySetup(ch.url);
+          var cfg = baseCfg;
           hls = new Hls(cfg);
-          hls.loadSource(ch.url);
+          hls.loadSource(playUrl);
           hls.attachMedia(video);
           hls.on(Hls.Events.MANIFEST_PARSED, function () { tryPlay(); });
           hls.on(Hls.Events.ERROR, function (evt, data) {
@@ -1928,8 +2167,9 @@ insert into public.owners (user_id)
           showScreen("inicio"); syncNavUI(); render();
         }
         state.current = ch;
+        if (isHttpUrl(ch.url) && !state.ownProxyBase) checkDefaultProxy(); /* confirma se o /api/proxy do site tá no ar */
         if (ch.group !== "Teste") { state.history = [ch.url].concat(state.history.filter(function (u) { return u !== ch.url; })).slice(0, 30); }
-        if (!opts.keepTried) state.autoTried[ch.url] = {};
+        if (!opts.keepTried) { state.autoTried[ch.url] = {}; state.proxyRelayIdx = 0; state.proxyTried[ch.url] = {}; }
         hideStatus();
         hideFallback();
         playerEmpty.style.display = "none";
@@ -2008,6 +2248,96 @@ insert into public.owners (user_id)
         });
       }
       setEngineUI("padrao");
+      /* ---------- Controles do proxy ---------- */
+      (function wireProxy() {
+        var toggle = document.getElementById("proxyToggle");
+        var select = document.getElementById("proxySelect");
+        var hint = document.getElementById("proxyHint");
+        var warnBox = document.getElementById("publicRelayWarn");
+        var warnText = document.getElementById("publicRelayWarnText");
+        var pendingPublicId = "";
+        function syncProxyUI() {
+          if (toggle) {
+            toggle.setAttribute("aria-pressed", state.proxyEnabled ? "true" : "false");
+            toggle.innerHTML = '<span class="pdot"></span>Proxy HTTP: ' + (state.proxyEnabled ? "ligado" : "desligado");
+          }
+          if (select) select.value = state.proxyMode === "public" ? state.publicRelayId : "own";
+          if (hint) hint.innerHTML = !state.proxyEnabled
+            ? "<strong>Proxy desligado:</strong> canal em HTTP volta a ser bloqueado pelo navegador nesta página HTTPS. Ligue pra tocar HTTP aqui dentro."
+            : state.proxyMode === "public" && state.publicRelayOptIn
+            ? "<strong>Relay público autorizado por você:</strong> canal em HTTP está passando pelo relay que você confirmou. A URL completa vai pra esse terceiro — foi sua escolha explícita."
+            : state.ownProxyBase
+            ? "<strong>Proxy ligado — endereço seu:</strong> canal em <strong>HTTP</strong> passa pelo proxy que você colou em Configurações e toca aqui dentro. Nenhuma URL vai pra relay público. Canal HTTPS vai direto."
+            : state.defaultProxyDead
+            ? "<strong>Proxy do site não respondeu:</strong> o <strong>/api/proxy</strong> deste endereço não está no ar, então canal HTTP fica sem tocar aqui dentro por enquanto. Confira em Configurações → Proxy — se o app está no Vercel, a função api/proxy.js precisa estar publicada junto; lá também dá pra colar outro endereço de proxy."
+            : "<strong>Proxy ligado — automático:</strong> canal em <strong>HTTP</strong> passa pelo <strong>proxy do próprio site (/api/proxy)</strong> e toca aqui dentro, sem configurar nada. Nenhuma URL vai pra relay público. Canal HTTPS vai direto.";
+        }
+        if (toggle) toggle.addEventListener("click", function () {
+          state.proxyEnabled = !state.proxyEnabled;
+          state.proxyRelayIdx = 0;
+          syncProxyUI(); render();
+          if (state.current && isHttpUrl(state.current.url)) playChannel(state.current);
+        });
+        if (select) select.addEventListener("change", function () {
+          var v = select.value;
+          state.proxyRelayIdx = 0;
+          if (v === "own") {
+            pendingPublicId = "";
+            if (warnBox) warnBox.hidden = true;
+            state.proxyMode = "own"; state.publicRelayOptIn = false; state.publicRelayId = "";
+            if (!state.ownProxyBase && state.defaultProxyDead) showStatus("O proxy do site (/api/proxy) não respondeu neste endereço. Se você tiver um proxy em outro endereço, cole ele em Configurações → Proxy — nenhuma URL será enviada a relay público.");
+            syncProxyUI();
+            if (state.current && isHttpUrl(state.current.url) && state.proxyEnabled) playChannel(state.current);
+            return;
+          }
+          /* Relay público: NÃO ativa na hora — mostra o aviso e espera a confirmação explícita */
+          pendingPublicId = v;
+          var relay = PUBLIC_RELAYS.filter(function (r) { return r.id === v; })[0];
+          if (warnText && relay) warnText.textContent = "Você escolheu " + relay.label + " (" + relay.host + ").";
+          if (warnBox) warnBox.hidden = false;
+          select.value = state.proxyMode === "public" ? state.publicRelayId : "own";
+        });
+        var confirmBtn = document.getElementById("publicRelayConfirm");
+        if (confirmBtn) confirmBtn.addEventListener("click", function () {
+          if (!pendingPublicId) return;
+          state.publicRelayOptIn = true; state.publicRelayId = pendingPublicId; state.proxyMode = "public"; state.proxyEnabled = true; state.proxyRelayIdx = 0;
+          if (warnBox) warnBox.hidden = true;
+          syncProxyUI();
+          if (state.current && isHttpUrl(state.current.url)) playChannel(state.current);
+        });
+        var cancelBtn = document.getElementById("publicRelayCancel");
+        if (cancelBtn) cancelBtn.addEventListener("click", function () {
+          pendingPublicId = "";
+          if (warnBox) warnBox.hidden = true;
+          syncProxyUI();
+        });
+        var ownInput = document.getElementById("ownProxyInput");
+        var proxyMsg = document.getElementById("proxyMsg");
+        function setProxyMsg(t, err) { if (proxyMsg) { proxyMsg.textContent = t; proxyMsg.className = "load-msg show" + (err ? " err" : ""); } }
+        var saveBtn = document.getElementById("ownProxySave");
+        if (saveBtn) saveBtn.addEventListener("click", function () {
+          var v = ownInput ? ownInput.value.trim() : "";
+          if (!v || !/^https:\/\//i.test(v)) { setProxyMsg("Cole o endereço HTTPS completo do seu proxy, terminando em ?url= — ex.: https://seu-projeto.vercel.app/api/proxy?url=", true); return; }
+          if (v.indexOf("?url=") === -1) v = v + (v.indexOf("?") === -1 ? "?url=" : "&url=");
+          state.ownProxyBase = v; state.proxyMode = "own"; state.publicRelayOptIn = false; state.publicRelayId = ""; state.proxyEnabled = true; state.proxyRelayIdx = 0;
+          syncProxyUI(); setProxyMsg("Pronto: o app passa a usar esse endereço como proxy, no lugar do /api/proxy do próprio site. Canal HTTP passa só por ele — nenhum relay público recebe URL nenhuma.", false);
+          if (state.current && isHttpUrl(state.current.url)) playChannel(state.current);
+        });
+        var clearBtn = document.getElementById("ownProxyClear");
+        if (clearBtn) clearBtn.addEventListener("click", function () {
+          state.ownProxyBase = ""; if (ownInput) ownInput.value = ""; state.proxyMode = "own"; state.proxyRelayIdx = 0;
+          syncProxyUI(); setProxyMsg("Endereço removido: o app voltou pro padrão — o proxy do próprio site (/api/proxy), que funciona sem colar nada.", false);
+          checkDefaultProxy();
+        });
+        var copyCodeBtn = document.getElementById("copyProxyCode");
+        if (copyCodeBtn) copyCodeBtn.addEventListener("click", function () {
+          var codeEl = document.getElementById("vercelProxyCode");
+          if (codeEl) copyText(codeEl.textContent, copyCodeBtn);
+        });
+        syncProxyUI();
+        syncProxyUIRef = syncProxyUI;
+        checkDefaultProxy(); /* descobre se o /api/proxy do próprio site tá no ar; se não tiver, o aviso de configurar aparece */
+      })();
       nowFav.addEventListener("click", function () {
         if (!state.current) return;
         toggleFav(state.current.url);
@@ -2138,7 +2468,8 @@ insert into public.owners (user_id)
       function visibleChannels() {
         return state.channels.filter(function (ch) {
           if (state.hidden[ch.url]) return false; /* tirado do pacote no gerenciador */
-          return state.showHttp || isHttps(ch.url);
+          /* Com o proxy ligado, canal HTTP é tocável (via intermediário HTTPS) — aparece junto */
+          return state.proxyEnabled || state.showHttp || isHttps(ch.url);
         });
       }
       function filtered() {
@@ -2240,8 +2571,14 @@ insert into public.owners (user_id)
           var t = document.createElement("span");
           t.className = "tag-http";
           t.textContent = "HTTP";
-          t.title = "Canal em HTTP: o navegador pode bloquear a reprodução";
+          t.title = (typeof hasProxyRoute === "function" && hasProxyRoute()) ? "Canal em HTTP: toca pelo proxy do site (/api/proxy)" : "Canal em HTTP: o proxy do site não respondeu neste endereço";
           art.appendChild(t);
+          if (typeof hasProxyRoute === "function" && hasProxyRoute()) {
+            var tp = document.createElement("span");
+            tp.className = "tag-proxy";
+            tp.textContent = "VIA PROXY";
+            art.appendChild(tp);
+          }
         }
         card.appendChild(art);
 
@@ -2474,9 +2811,11 @@ insert into public.owners (user_id)
           chipsEl.appendChild(chip);
         });
 
-        var httpChip = mkChip(state.showHttp ? "Ocultar canais HTTP" : "Mostrar canais HTTP também");
+        var httpChip = mkChip(state.proxyEnabled ? "Proxy HTTP: ligado ✓" : (state.showHttp ? "Ocultar canais HTTP" : "Mostrar canais HTTP também"));
         httpChip.addEventListener("click", function () {
-          state.showHttp = !state.showHttp; state.visible = 60; state.chipsOpen = false; render();
+          if (state.proxyEnabled) { state.proxyEnabled = false; }
+          else { state.showHttp = !state.showHttp; }
+          state.visible = 60; state.chipsOpen = false; render();
         });
         chipsEl.appendChild(httpChip);
         syncChipsPanel();
@@ -2509,7 +2848,7 @@ insert into public.owners (user_id)
           emptyState.hidden = true;
           moreRow.hidden = true;
           countLine.textContent = visibleChannels().length + " canais · " + state.listLabel.replace(/ · iptv-org$/, "") +
-            (state.showHttp ? "" : " · " + totalHttps + " via HTTPS de " + state.channels.length);
+            (state.proxyEnabled && typeof hasProxyRoute === "function" && hasProxyRoute() ? " · proxy do site ligado (" + (state.channels.length - totalHttps) + " em HTTP via proxy)" : state.proxyEnabled ? " · proxy do site não respondeu — veja Configurações → Proxy" : (state.showHttp ? "" : " · " + totalHttps + " via HTTPS de " + state.channels.length));
           renderShelves();
           return;
         }
@@ -2518,7 +2857,7 @@ insert into public.owners (user_id)
         grid.hidden = false;
         var list = filtered();
         countLine.textContent = list.length + " canais · " + state.listLabel.replace(/ · iptv-org$/, "") +
-          (state.showHttp ? "" : " · " + totalHttps + " via HTTPS de " + state.channels.length);
+          (state.proxyEnabled && typeof hasProxyRoute === "function" && hasProxyRoute() ? " · proxy do site ligado" : state.proxyEnabled ? " · proxy do site não respondeu" : (state.showHttp ? "" : " · " + totalHttps + " via HTTPS de " + state.channels.length));
 
         grid.innerHTML = "";
         var frag = document.createDocumentFragment();
@@ -2610,10 +2949,7 @@ insert into public.owners (user_id)
       function loadFromUrl(url, label, opts) {
         opts = opts || {};
         countLine.textContent = "Carregando lista…";
-        return fetch(url).then(function (r) {
-          if (!r.ok) throw new Error("HTTP " + r.status);
-          return r.text();
-        }).then(function (text) {
+        return fetchTextWithProxy(url).then(function (text) {
           var full = parseM3UFull(text);
           if (!full.channels.length) throw new Error("Lista vazia");
           var added = applyChannels(full.channels, label, full.epgUrl, !!opts.replace);
