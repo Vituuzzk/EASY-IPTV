@@ -410,6 +410,35 @@
       .load-msg.show { display: block; }
       .load-msg.err { color: #ff8a80; }
 
+      /* ---------- Painel adm (meus filmes) ---------- */
+      .poster .art img.cover { object-fit: cover; padding: 0; }
+      .adm-form { display: grid; gap: 12px; }
+      @media (min-width: 700px) {
+        .adm-form { grid-template-columns: 1fr 1fr; }
+        .adm-form .full { grid-column: 1 / -1; }
+      }
+      .adm-form label { display: flex; flex-direction: column; gap: 5px; font-size: .85rem; font-weight: 700; color: var(--ink-2); }
+      .adm-form input, .adm-form select, .adm-form textarea {
+        padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+        background: var(--bg); color: var(--ink); min-height: 2.75rem; font-weight: 500; width: 100%;
+      }
+      .adm-form textarea { min-height: 4.5rem; resize: vertical; }
+      .adm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
+      .adm-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+      .adm-item {
+        display: flex; align-items: center; gap: 10px;
+        background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+      }
+      .adm-item img { width: 64px; height: 40px; object-fit: cover; border-radius: 6px; flex: none; background: var(--surface-2); }
+      .adm-item .ai-ph {
+        width: 64px; height: 40px; border-radius: 6px; flex: none;
+        display: grid; place-items: center; font-weight: 800; font-size: .8rem; color: #fff;
+      }
+      .adm-item .ai-meta { flex: 1; min-width: 0; }
+      .adm-item .ai-name { font-weight: 700; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .adm-item .ai-sub { color: var(--ink-2); font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .adm-item .btn { flex: none; }
+
       footer { margin-top: 44px; padding: 28px 16px 8px; border-top: 1px solid #2a2a2a; color: var(--ink-2); font-size: .85rem; text-align: center; }
       footer a { color: #ff6b73; }
       .footer-brand {
@@ -510,6 +539,10 @@
             <input id="search" type="search" placeholder="Buscar canal, filme, anime… (ex.: Cartoon, CNN, Band)" aria-label="Buscar canal" autocomplete="off" />
           </div>
           <span class="count-line" id="countLine" role="status">Carregando canais…</span>
+          <button class="btn small" id="admToggle" type="button" aria-expanded="false" aria-controls="admPanel">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+            Modo adm
+          </button>
         </div>
         <button class="chips-toggle" id="chipsToggle" type="button" aria-expanded="false" aria-controls="chips">
           Categorias <span class="cur" id="chipsToggleCur">Todas</span>
@@ -548,6 +581,49 @@
         </form>
         <div class="load-msg" id="loadMsg" role="status"></div>
         <p class="note">As listas prontas vêm do <a href="https://iptv-org.github.io/" target="_blank" rel="noopener">iptv-org</a>, um projeto aberto que reúne apenas canais públicos e gratuitos. Alguns canais podem ficar fora do ar ou ser bloqueados fora do país de origem. <strong>Se todos derem erro:</strong> troque pro reprodutor <strong>Alternativo</strong> logo abaixo do vídeo, toque em “Testar se o player funciona” — se o teste tocar, o player está OK e são os canais que estão bloqueados/fora do ar. Nesse caso, copie o link do canal e abra no VLC ou em outro app de IPTV, onde não existe a trava do navegador. Canais marcados como HTTP não abrem no navegador por segurança; os HTTPS são os que têm chance de tocar aqui.</p>
+      </section>
+
+      <!-- Painel adm: filmes dos seus próprios servidores -->
+      <section class="manager" id="admPanel" aria-label="Painel do administrador" hidden>
+        <h2>Painel adm — Meus filmes</h2>
+        <p>Subiu um filme pro <strong>seu próprio servidor</strong>? Cadastre ele aqui com o link direto do vídeo e ele entra no catálogo, na prateleira <strong>Meus filmes</strong>, pra assistir na hora — com direito a voltar e avançar o vídeo. Vale pra arquivo <strong>.mp4</strong> (toca direto) e pra link <strong>.m3u8</strong>. Adicione só filmes seus ou de domínio público.</p>
+        <form class="adm-form" id="admForm">
+          <label>Título *
+            <input type="text" id="admTitle" placeholder="Ex.: Meu filme" autocomplete="off" required />
+          </label>
+          <label>Categoria
+            <select id="admCat">
+              <option value="Movies">Filme</option>
+              <option value="Series">Série</option>
+              <option value="Animation">Anime</option>
+              <option value="Kids">Infantil</option>
+              <option value="General">Canal</option>
+            </select>
+          </label>
+          <label class="full">Link do vídeo (seu servidor) *
+            <input type="url" id="admUrl" placeholder="https://meuservidor.com/filmes/meu-filme.mp4" inputmode="url" required />
+          </label>
+          <label class="full">Link da capa / pôster (opcional)
+            <input type="url" id="admPoster" placeholder="https://meuservidor.com/capas/meu-filme.jpg" inputmode="url" />
+          </label>
+          <label class="full">Sinopse (opcional)
+            <textarea id="admDesc" placeholder="Um resumo curto do filme…"></textarea>
+          </label>
+          <div class="full">
+            <button class="btn primary" type="submit">Adicionar ao catálogo</button>
+          </div>
+        </form>
+        <div class="load-msg" id="admMsg" role="status"></div>
+        <div class="adm-list" id="admList"></div>
+        <div class="adm-actions">
+          <button class="btn" type="button" id="admExport">Exportar lista .m3u</button>
+          <label class="file-label" for="admFileInput" style="min-height:2.75rem">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5"/><path d="M4 21h16"/></svg>
+            Importar .m3u
+          </label>
+          <input type="file" id="admFileInput" accept=".m3u,.m3u8,text/plain" hidden />
+        </div>
+        <p class="note">Os itens que você adiciona ficam <strong>só neste aparelho, enquanto o app estiver aberto</strong> — nada é enviado pra nenhum servidor. Pra não perder o catálogo, <strong>exporte a lista .m3u</strong>: o arquivo guarda título, capa e categoria de cada filme, e você importa de volta aqui quando quiser (ou abre em outro player). Se um filme não tocar, confira se o seu servidor libera o acesso pro navegador (CORS) — sem isso o navegador bloqueia o vídeo.</p>
       </section>
 
       <footer>
@@ -689,6 +765,7 @@
 
       var state = {
         channels: [],
+        myItems: [], /* filmes do painel adm (só nesta sessão) */
         listLabel: "Lista gratuita do Brasil · iptv-org",
         category: "Todos",
         chipsOpen: false,
@@ -848,6 +925,18 @@
           if (p && p.catch) p.catch(function () {});
         };
 
+        /* Arquivo de vídeo (mp4/webm do servidor do usuário): toca direto no
+           player nativo, com busca (voltar/avançar) — sem HLS.js. */
+        if (!/\.m3u8?($|[?#])/i.test(ch.url)) {
+          video.src = ch.url;
+          video.addEventListener("loadedmetadata", tryPlay, { once: true });
+          video.onerror = function () {
+            showStatus("Não consegui abrir esse arquivo de vídeo. Confira se o link está certo e se o seu servidor libera o acesso pro navegador (CORS).");
+            showFallback("Arquivo de vídeo do seu servidor: se o link abre no navegador mas não toca aqui, quase sempre é o servidor sem a liberação de CORS (Access-Control-Allow-Origin) ou sem suporte a busca no vídeo (Range). Ajuste isso no servidor e tente de novo — ou copie o link e abra no VLC.");
+          };
+          return;
+        }
+
         if (mode === "nativo") {
           if (!video.canPlayType("application/vnd.apple.mpegurl")) {
             if (!isAutoRetry) showStatus("Seu navegador não tem player nativo pra HLS. Voltando pro player principal…");
@@ -909,8 +998,8 @@
         heroBackdrop.style.display = "none";
         ratingChip.hidden = true;
         nowName.textContent = ch.name;
-        nowSub.textContent = catLabel(ch.group) + " · " + (ch.group === "Teste" ? "stream de teste (deve tocar)" : state.listLabel);
-        liveBadge.hidden = false;
+        nowSub.textContent = catLabel(ch.group) + " · " + (ch.mine ? "Seu acervo · painel adm" : (ch.group === "Teste" ? "stream de teste (deve tocar)" : state.listLabel));
+        liveBadge.hidden = !!ch.vod;
         nowFav.hidden = ch.group === "Teste";
         nowFav.setAttribute("aria-pressed", state.favorites[ch.url] ? "true" : "false");
         copyStreamBtn.disabled = false;
@@ -1090,12 +1179,14 @@
       }
       function filtered() {
         var q = state.query.trim().toLowerCase();
-        return visibleChannels().filter(function (ch) {
+        function matches(ch) {
           if (state.favoritesOnly && !state.favorites[ch.url]) return false;
           if (state.category !== "Todos" && catLabel(ch.group) !== state.category) return false;
           if (q && ch.name.toLowerCase().indexOf(q) === -1) return false;
           return true;
-        });
+        }
+        /* Seus filmes do painel adm aparecem primeiro na busca/categoria */
+        return state.myItems.filter(matches).concat(visibleChannels().filter(matches));
       }
       function isGridMode() {
         return state.favoritesOnly || state.category !== "Todos" || state.query.trim() !== "";
@@ -1131,6 +1222,7 @@
           var img = document.createElement("img");
           img.src = ch.logo;
           img.alt = "";
+          if (ch.vod && !/\.m3u8?($|[?#])/i.test(ch.url)) img.className = "cover";
           img.loading = "lazy";
           img.onerror = function () {
             art.removeChild(img);
@@ -1259,6 +1351,13 @@
       function renderShelves() {
         shelvesEl.innerHTML = "";
         var pool = visibleChannels();
+
+        /* Prateleira dos filmes cadastrados no painel adm */
+        if (state.myItems.length) {
+          shelvesEl.appendChild(makeShelf("Meus filmes", state.myItems, null));
+        } else {
+          shelvesEl.appendChild(makeShelf("Meus filmes", [], soonTile("Seus filmes, do seu servidor", "Em breve aqui: cadastre filmes dos seus próprios servidores no Modo adm e eles aparecem nesta prateleira pra assistir na hora.")));
+        }
 
         var favs = pool.filter(function (ch) { return state.favorites[ch.url]; });
         if (favs.length) {
@@ -1535,6 +1634,167 @@
       }
       window.addEventListener("scroll", onScroll, { passive: true });
       onScroll();
+
+      /* ---------- Painel adm: seus filmes, seus servidores ---------- */
+      var admPanel = document.getElementById("admPanel");
+      var admToggle = document.getElementById("admToggle");
+      var admMsg = document.getElementById("admMsg");
+      var admList = document.getElementById("admList");
+
+      function setAdmMsg(text, isErr) {
+        admMsg.textContent = text;
+        admMsg.className = "load-msg show" + (isErr ? " err" : "");
+      }
+      function isVodUrl(u) { return !/\.m3u8?($|[?#])/i.test(u); }
+
+      admToggle.addEventListener("click", function () {
+        var open = admPanel.hidden;
+        admPanel.hidden = !open;
+        admToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open) admPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      function renderAdmList() {
+        admList.innerHTML = "";
+        if (!state.myItems.length) {
+          var empty = document.createElement("p");
+          empty.className = "note";
+          empty.style.margin = "0";
+          empty.textContent = "Nenhum filme cadastrado ainda. Adicione o primeiro no formulário acima.";
+          admList.appendChild(empty);
+          return;
+        }
+        state.myItems.forEach(function (item) {
+          var row = document.createElement("div");
+          row.className = "adm-item";
+          if (item.logo) {
+            var im = document.createElement("img");
+            im.src = item.logo;
+            im.alt = "";
+            im.onerror = function () { im.style.display = "none"; };
+            row.appendChild(im);
+          } else {
+            var ph = document.createElement("span");
+            ph.className = "ai-ph";
+            ph.style.background = "linear-gradient(140deg, hsl(" + artHue(item.name) + ",48%,26%), hsl(" + ((artHue(item.name) + 40) % 360) + ",52%,13%))";
+            ph.textContent = initials(item.name);
+            row.appendChild(ph);
+          }
+          var meta = document.createElement("div");
+          meta.className = "ai-meta";
+          var nm = document.createElement("div");
+          nm.className = "ai-name";
+          nm.textContent = item.name;
+          var sb = document.createElement("div");
+          sb.className = "ai-sub";
+          sb.textContent = shelfTitle(catLabel(item.group)) + " · " + item.url;
+          meta.appendChild(nm);
+          meta.appendChild(sb);
+          row.appendChild(meta);
+          var play = document.createElement("button");
+          play.type = "button";
+          play.className = "btn small primary";
+          play.textContent = "Assistir";
+          play.addEventListener("click", function () { playChannel(item); });
+          row.appendChild(play);
+          var del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn small";
+          del.textContent = "Remover";
+          del.setAttribute("aria-label", "Remover " + item.name);
+          del.addEventListener("click", function () {
+            state.myItems = state.myItems.filter(function (x) { return x !== item; });
+            setAdmMsg("“" + item.name + "” removido do catálogo.", false);
+            renderAdmList();
+            render();
+          });
+          row.appendChild(del);
+          admList.appendChild(row);
+        });
+      }
+
+      document.getElementById("admForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var title = document.getElementById("admTitle").value.trim();
+        var url = document.getElementById("admUrl").value.trim();
+        var poster = document.getElementById("admPoster").value.trim();
+        var desc = document.getElementById("admDesc").value.trim();
+        var group = document.getElementById("admCat").value;
+        if (!title || !url) { setAdmMsg("Preencha o título e o link do vídeo.", true); return; }
+        if (!/^https?:\/\//i.test(url)) { setAdmMsg("O link do vídeo precisa começar com http:// ou https://.", true); return; }
+        if (state.myItems.some(function (x) { return x.url === url; })) {
+          setAdmMsg("Esse link já está no seu catálogo.", true);
+          return;
+        }
+        state.myItems.unshift({
+          name: title, group: group, logo: poster, url: url,
+          desc: desc, vod: true, mine: true
+        });
+        e.target.reset();
+        setAdmMsg("“" + title + "” entrou no catálogo! Tá na prateleira Meus filmes, lá no topo.", false);
+        renderAdmList();
+        render();
+      });
+
+      /* Exportar: gera o .m3u com título, capa (tvg-logo) e categoria (group-title) */
+      document.getElementById("admExport").addEventListener("click", function () {
+        if (!state.myItems.length) {
+          setAdmMsg("Nada pra exportar ainda — cadastre um filme primeiro.", true);
+          return;
+        }
+        var lines = ["#EXTM3U"];
+        state.myItems.forEach(function (item) {
+          var attrs = "";
+          if (item.logo) attrs += ' tvg-logo="' + item.logo.replace(/"/g, "") + '"';
+          attrs += ' group-title="' + String(item.group || "Movies").replace(/"/g, "") + '"';
+          lines.push("#EXTINF:-1" + attrs + "," + item.name);
+          lines.push(item.url);
+        });
+        var blob = new Blob([lines.join("\n") + "\n"], { type: "audio/x-mpegurl" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "easy-iptv-meus-filmes.m3u";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          URL.revokeObjectURL(a.href);
+          document.body.removeChild(a);
+        }, 400);
+        setAdmMsg("Lista exportada: " + state.myItems.length + (state.myItems.length === 1 ? " filme" : " filmes") + " no arquivo easy-iptv-meus-filmes.m3u. Guarde ele pra importar de volta quando quiser.", false);
+      });
+
+      /* Importar: lê o .m3u e junta os itens ao catálogo (sem duplicar link) */
+      document.getElementById("admFileInput").addEventListener("change", function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var parsed = parseM3U(String(reader.result || ""));
+          if (!parsed.length) {
+            setAdmMsg("Esse arquivo não parece uma lista M3U válida.", true);
+            return;
+          }
+          var added = 0;
+          parsed.forEach(function (p) {
+            if (state.myItems.some(function (x) { return x.url === p.url; })) return;
+            state.myItems.push({
+              name: p.name, group: p.group || "Movies", logo: p.logo || "", url: p.url,
+              desc: "", vod: isVodUrl(p.url), mine: true
+            });
+            added++;
+          });
+          setAdmMsg(added
+            ? "Importação pronta: " + added + (added === 1 ? " filme entrou" : " filmes entraram") + " no seu catálogo."
+            : "Nenhum filme novo: todos os links desse arquivo já estavam no catálogo.", !added);
+          renderAdmList();
+          render();
+        };
+        reader.onerror = function () { setAdmMsg("Não consegui ler esse arquivo.", true); };
+        reader.readAsText(f);
+        e.target.value = "";
+      });
+
+      renderAdmList();
 
       /* ---------- Start ---------- */
       applyChannels(FALLBACK.slice(), state.listLabel);
