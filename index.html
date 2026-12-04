@@ -539,6 +539,10 @@
       .icon-btn { position: relative; width: 42px; height: 42px; min-height: 42px; border-radius: 50%; border: 0; background: transparent; color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; padding: 0; }
       .icon-btn:hover { background: #222; }
       .icon-btn .dot-notif { position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid #0a0a0b; }
+      .icon-btn .badge-notif { position: absolute; top: 1px; right: 0; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .66rem; font-weight: 800; line-height: 1; display: grid; place-items: center; border: 2px solid #0a0a0b; }
+      .inbox-item.unread { border-color: var(--accent); background: #241114; }
+      .inbox-item .inbox-new { float: right; background: var(--accent); color: #fff; font-size: .64rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; margin-left: 8px; }
+      #admScreen .manager { margin-top: 18px; }
       /* Navegação sem duplicar: no celular só a barra inferior; as pílulas do topo são só do computador */
       .pill-nav { display: none; gap: 8px; overflow-x: auto; padding: 10px 14px 2px; scrollbar-width: none; }
       .pill-nav::-webkit-scrollbar { display: none; }
@@ -639,7 +643,8 @@
       @media (prefers-reduced-motion: no-preference) {
         /* Troca de tela: o conteúdo entra com fade + subida suave */
         main.view-in #shelves, main.view-in #grid, main.view-in #epgSection,
-        main.view-in #profileSection, main.view-in #settingsSection, main.view-in #screenHead {
+        main.view-in #profileSection, main.view-in #settingsSection, main.view-in #screenHead,
+        main.view-in #admScreen, main.view-in #avisosSection {
           animation: viewIn .5s cubic-bezier(.21,.61,.35,1) both;
         }
         @keyframes viewIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
@@ -739,7 +744,7 @@
       <span style="flex:1"></span>
       <div class="top-clock" aria-hidden="true"><strong id="topClock">--:--</strong><span id="topDate"></span></div>
       <button class="icon-btn" type="button" id="topSearchBtn" aria-label="Buscar"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-      <button class="icon-btn" type="button" id="topBellBtn" aria-label="Avisos"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="dot-notif" id="bellDot" hidden></span></button>
+      <button class="icon-btn" type="button" id="topBellBtn" aria-label="Avisos"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="dot-notif" id="bellDot" hidden></span><span class="badge-notif" id="bellBadge" hidden></span></button>
       <button class="icon-btn" type="button" id="topGearBtn" aria-label="Configurações e painel do dono"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
     </header>
     <nav class="pill-nav" id="pillNav" aria-label="Seções">
@@ -767,6 +772,7 @@
       <button type="button" data-nav="guia" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 1.9"/></svg>Guia TV</button>
       <hr class="side-sep" />
       <button type="button" data-nav="perfil" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg>Perfil / Dono</button>
+      <button type="button" data-nav="adm" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="9" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1.5"/><rect x="13.5" y="12" width="7.5" height="9" rx="1.5"/><rect x="3" y="15.5" width="7.5" height="5.5" rx="1.5"/></svg>Painel do dono</button>
     </aside>
     <nav class="bottom-nav" aria-label="Navegação inferior">
       <button type="button" data-nav="inicio" aria-pressed="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg>Início</button>
@@ -865,7 +871,7 @@
             <input id="search" type="search" placeholder="Buscar canal, filme, anime… (ex.: Cartoon, CNN, Band)" aria-label="Buscar canal" autocomplete="off" />
           </div>
           <span class="count-line" id="countLine" role="status">Carregando canais…</span>
-          <button class="btn small" id="admToggle" type="button" aria-expanded="false" aria-controls="admPanel">
+          <button class="btn small" id="admToggle" type="button" aria-controls="admScreen">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
             Modo adm
           </button>
@@ -900,9 +906,19 @@
         </div>
         <div class="manager" style="margin-top:18px">
           <h2>Painel do dono</h2>
-          <p>Gestão de filmes, clientes, quem está online e avisos. Fica protegido pelo login do dono.</p>
+          <p>Filmes, clientes, quem está online e avisos agora moram numa <strong>tela própria, só do painel</strong> — aqui nas Configurações fica só a parte técnica. Toque no botão pra abrir o painel.</p>
           <div id="settingsSlotAdm"></div>
         </div>
+      </section>
+
+      <!-- Painel do dono: tela própria, separada das Configurações -->
+      <section id="admScreen" aria-label="Painel do dono" hidden>
+        <div class="shelf-head" style="margin-top:26px">
+          <h2>Painel do dono</h2>
+          <span class="shelf-count">Filmes, clientes, quem está online e avisos — tudo num lugar só, sem misturar com as Configurações</span>
+          <button class="btn small" type="button" id="admScreenBack" style="margin-left:auto">Voltar</button>
+        </div>
+        <div id="admScreenSlot"></div>
       </section>
 
       <!-- Guia de programação (EPG / XMLTV) -->
@@ -930,6 +946,20 @@
           <span class="shelf-count" id="inboxCount"></span>
         </div>
         <div id="inboxList"></div>
+      </section>
+
+      <!-- Avisos: tela própria, aberta pelo sino -->
+      <section id="avisosSection" aria-label="Todos os avisos" hidden>
+        <div class="shelf-head" style="margin-top:26px">
+          <h2>Avisos</h2>
+          <span class="shelf-count" id="avisosCount"></span>
+          <button class="btn small" type="button" id="avisosBack" style="margin-left:auto">Voltar</button>
+        </div>
+        <div id="avisosList"></div>
+        <div class="empty-state" id="avisosEmpty" hidden>
+          <strong>Nenhum aviso por aqui</strong>
+          <span>Quando o dono mandar um aviso pra geral ou pra você, ele aparece aqui — e o sino lá em cima acende com o número de avisos novos.</span>
+        </div>
       </section>
 
       <!-- Meu perfil: cada cliente edita o próprio nome e avatar e vê a assinatura -->
@@ -1044,7 +1074,7 @@
 
       <!-- Painel adm: filmes dos seus próprios servidores -->
       <section class="manager" id="admPanel" aria-label="Painel do administrador" hidden>
-        <h2>Painel adm — Meus filmes</h2>
+        <h2>Meus filmes</h2>
         <p>Subiu um filme pro <strong>seu próprio servidor</strong>? Cadastre ele aqui com o link direto do vídeo e ele entra no catálogo, na prateleira <strong>Meus filmes</strong>, pra assistir na hora — com direito a voltar e avançar o vídeo. Vale pra arquivo <strong>.mp4</strong> (toca direto) e pra link <strong>.m3u8</strong>. Com você <strong>logado como dono</strong> e o Supabase conectado (status logo abaixo), os filmes são <strong>salvos na nuvem</strong> e aparecem pra todo mundo que abrir o app, em qualquer aparelho. Sem login, nada de clientes nem de gestão aparece — é a proteção dos dados dos seus clientes. Adicione só filmes seus ou de domínio público. Logo abaixo ficam <strong>clientes, quem está online e mensagens</strong>.</p>
         <form class="adm-form" id="admForm">
           <label>Título *
@@ -2555,6 +2585,7 @@ insert into public.owners (user_id)
         else if (key === "favoritos") state.favoritesOnly = true;
         else if (key === "historico") state.historyOnly = true;
         else if (key === "guia") { syncNavUI(); showScreen("guia"); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        else if (key === "adm") { syncNavUI(); showScreen("adm"); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
         else if (key === "perfil") {
           syncNavUI();
           showScreen("perfil");
@@ -2575,7 +2606,7 @@ insert into public.owners (user_id)
       var topSearchBtn = document.getElementById("topSearchBtn");
       if (topSearchBtn) topSearchBtn.addEventListener("click", function () { var s = document.getElementById("search"); s.scrollIntoView({ behavior: "smooth", block: "center" }); s.focus(); });
       var topBellBtn = document.getElementById("topBellBtn");
-      if (topBellBtn) topBellBtn.addEventListener("click", function () { goNav("inicio"); setTimeout(function () { var ib = document.getElementById("inbox"); if (ib && !ib.hidden) ib.scrollIntoView({ behavior: "smooth" }); }, 350); });
+      if (topBellBtn) topBellBtn.addEventListener("click", function () { openAvisos(); });
       var topGearBtn = document.getElementById("topGearBtn");
       if (topGearBtn) topGearBtn.addEventListener("click", function () { openSettings(); });
       /* ---------- Configurações: as partes técnicas moram aqui dentro ---------- */
@@ -2600,8 +2631,10 @@ insert into public.owners (user_id)
         var slotA = document.getElementById("settingsSlotAdm");
         var at = document.getElementById("admToggle");
         if (slotA && at) slotA.appendChild(at);
+        /* O painel do dono NÃO mora mais nas Configurações: ele tem tela própria */
         var adm = document.getElementById("admPanel");
-        if (adm && settingsSection) settingsSection.appendChild(adm);
+        var admSlot = document.getElementById("admScreenSlot");
+        if (adm && admSlot) { admSlot.appendChild(adm); adm.hidden = false; }
       })();
       /* ---------- Telas: cada aba é uma tela própria, sem página única rolando ---------- */
       var playerShellEl = document.querySelector(".player-shell");
@@ -2622,6 +2655,10 @@ insert into public.owners (user_id)
         var ps = document.getElementById("profileSection");
         if (ps) ps.hidden = name !== "perfil";
         if (settingsSection) settingsSection.hidden = name !== "config";
+        var as = document.getElementById("admScreen");
+        if (as) as.hidden = name !== "adm";
+        var av = document.getElementById("avisosSection");
+        if (av) av.hidden = name !== "avisos";
         if (!isContent) {
           shelvesEl.hidden = true;
           grid.hidden = true;
@@ -2636,6 +2673,24 @@ insert into public.owners (user_id)
         showScreen("config");
         if (settingsSection) settingsSection.scrollIntoView({ behavior: "smooth", block: "start" });
       }
+      /* Painel do dono: tela própria, fora das Configurações */
+      function openAdmScreen() {
+        state.navKey = "adm"; syncNavUI();
+        showScreen("adm");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      /* Avisos: tela própria, aberta pelo sino; abrir marca tudo como lido */
+      function openAvisos() {
+        state.navKey = "avisos"; syncNavUI();
+        showScreen("avisos");
+        if (typeof renderAvisos === "function") renderAvisos();
+        if (typeof markAvisosSeen === "function") markAvisosSeen();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      var admScreenBackBtn = document.getElementById("admScreenBack");
+      if (admScreenBackBtn) admScreenBackBtn.addEventListener("click", function () { goNav("inicio"); });
+      var avisosBackBtn = document.getElementById("avisosBack");
+      if (avisosBackBtn) avisosBackBtn.addEventListener("click", function () { goNav("inicio"); });
       function closeSettings() { if (state.screen === "config") showScreen("inicio"); }
       function hideProfile() { if (state.screen === "perfil") showScreen("inicio"); }
       var settingsBackBtn = document.getElementById("settingsBack");
@@ -2664,8 +2719,7 @@ insert into public.owners (user_id)
         if (heroEl) { heroEl.classList.remove("hero-cycle"); void heroEl.offsetWidth; heroEl.classList.add("hero-cycle"); }
         updateHero();
       }, 9000);
-      /* Sino acende quando há avisos */
-      setInterval(function () { var bd = document.getElementById("bellDot"); var ib = document.getElementById("inbox"); if (bd && ib) bd.hidden = ib.hidden; }, 2000);
+      /* O sino é atualizado por updateBell() a cada carga de avisos (ponto + número de não lidos) */
 
       /* ---------- EPG: botões ---------- */
       var epgLoadBtn = document.getElementById("epgLoadBtn");
@@ -2740,10 +2794,7 @@ insert into public.owners (user_id)
       function isVodUrl(u) { return !/\.m3u8?($|[?#])/i.test(u); }
 
       admToggle.addEventListener("click", function () {
-        var open = admPanel.hidden;
-        admPanel.hidden = !open;
-        admToggle.setAttribute("aria-expanded", open ? "true" : "false");
-        if (open) admPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+        openAdmScreen();
       });
 
       function renderAdmList() {
@@ -3466,30 +3517,78 @@ insert into public.owners (user_id)
         });
       }
 
-      /* ---------- Caixa de avisos do espectador ---------- */
+      /* ---------- Caixa de avisos do espectador + sino ----------
+         O sino mostra ponto + número de avisos NÃO lidos. Abrir a tela de
+         Avisos (pelo sino) marca tudo como lido e o sino apaga; aviso novo
+         que chegar depois acende de novo. O "lido" vale só nesta visita. */
+      var seenMsgIds = {};
+      function msgKey(m) { return String(m.id != null ? m.id : (m.title || "") + "|" + (m.created_at || "")); }
+      function myMessages() {
+        return sbMessages.filter(function (m) {
+          return m.target_client_id == null || (sbViewerId && String(m.target_client_id) === String(sbViewerId));
+        });
+      }
+      function unreadCount() {
+        return myMessages().filter(function (m) { return !seenMsgIds[msgKey(m)]; }).length;
+      }
+      function updateBell() {
+        var bd = document.getElementById("bellDot");
+        var bb = document.getElementById("bellBadge");
+        var n = unreadCount();
+        if (bd) bd.hidden = n === 0;
+        if (bb) { bb.hidden = n === 0; bb.textContent = n > 9 ? "9+" : String(n); }
+        var btn = document.getElementById("topBellBtn");
+        if (btn) btn.setAttribute("aria-label", n ? "Avisos — " + n + " novo" + (n === 1 ? "" : "s") : "Avisos");
+      }
+      function markAvisosSeen() {
+        myMessages().forEach(function (m) { seenMsgIds[msgKey(m)] = true; });
+        updateBell();
+      }
+      function buildInboxItem(m, withNew) {
+        var item = document.createElement("div");
+        item.className = "inbox-item" + (withNew ? " unread" : "");
+        if (withNew) {
+          var nw = document.createElement("span");
+          nw.className = "inbox-new";
+          nw.textContent = "Novo";
+          item.appendChild(nw);
+        }
+        var tag = document.createElement("span");
+        tag.className = "inbox-tag";
+        tag.textContent = m.target_client_id == null ? "Aviso geral" : "Aviso pra você";
+        var st = document.createElement("strong");
+        st.textContent = m.title || "Aviso";
+        var p = document.createElement("p");
+        p.textContent = m.body || "";
+        item.appendChild(tag);
+        item.appendChild(st);
+        item.appendChild(p);
+        return item;
+      }
       function renderInbox() {
         if (!inboxEl || !inboxListEl) return;
-        var mine = sbMessages.filter(function (m) {
-          return m.target_client_id == null || (sbViewerId && String(m.target_client_id) === String(sbViewerId));
-        }).slice(0, 5);
+        var mine = myMessages().slice(0, 5);
         inboxEl.hidden = !mine.length || isGridMode();
         inboxListEl.innerHTML = "";
         if (inboxCountEl) inboxCountEl.textContent = mine.length ? mine.length + (mine.length === 1 ? " aviso" : " avisos") : "";
         mine.forEach(function (m) {
-          var item = document.createElement("div");
-          item.className = "inbox-item";
-          var tag = document.createElement("span");
-          tag.className = "inbox-tag";
-          tag.textContent = m.target_client_id == null ? "Aviso geral" : "Aviso pra você";
-          var st = document.createElement("strong");
-          st.textContent = m.title || "Aviso";
-          var p = document.createElement("p");
-          p.textContent = m.body || "";
-          item.appendChild(tag);
-          item.appendChild(st);
-          item.appendChild(p);
-          inboxListEl.appendChild(item);
+          inboxListEl.appendChild(buildInboxItem(m, !seenMsgIds[msgKey(m)]));
         });
+        updateBell();
+      }
+      /* Tela de Avisos (sino): todos os avisos, sem corte de 5 */
+      function renderAvisos() {
+        var list = document.getElementById("avisosList");
+        var empty = document.getElementById("avisosEmpty");
+        var count = document.getElementById("avisosCount");
+        if (!list) return;
+        var mine = myMessages();
+        list.innerHTML = "";
+        mine.forEach(function (m) {
+          list.appendChild(buildInboxItem(m, !seenMsgIds[msgKey(m)]));
+        });
+        if (empty) empty.hidden = mine.length > 0;
+        if (count) count.textContent = mine.length ? mine.length + (mine.length === 1 ? " aviso" : " avisos") : "";
       }
 
       /* ---------- Meu perfil: nome e avatar editáveis + assinatura do cliente ---------- */
@@ -3548,7 +3647,7 @@ insert into public.owners (user_id)
             noLink.hidden = false;
             var nl = document.getElementById("profileNoLinkText");
             if (nl) nl.textContent = sbIsOwner
-              ? "Você entrou como dono. Escolha um cliente em Configurações → “Assistindo como” pra ver o perfil e a assinatura dele aqui — a gestão completa fica em Configurações → Painel do dono."
+              ? "Você entrou como dono. Escolha um cliente em Configurações → “Assistindo como” pra ver o perfil e a assinatura dele aqui — a gestão completa fica no Painel do dono."
               : "Você entrou, mas sua conta ainda não está ligada a uma assinatura. Fala com o dono: ele liga o seu login ao seu cadastro e aí seu perfil, seu status e sua data limite aparecem aqui.";
           }
           if (body) body.hidden = true;
@@ -3656,13 +3755,7 @@ insert into public.owners (user_id)
           file.value = "";
         });
         var admBtn = document.getElementById("profileAdmBtn");
-        if (admBtn) admBtn.addEventListener("click", function () {
-          if (typeof admPanel !== "undefined" && admPanel && typeof admToggle !== "undefined" && admToggle) {
-            openSettings();
-            if (admPanel.hidden) admToggle.click();
-            else admPanel.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-        });
+        if (admBtn) admBtn.addEventListener("click", function () { openAdmScreen(); });
         var save = document.getElementById("profileSaveBtn");
         if (save) save.addEventListener("click", function () {
           var c = myClient();
@@ -3686,14 +3779,14 @@ insert into public.owners (user_id)
               if (updates.avatar_url && /avatar_url/i.test(r.error.message || "")) {
                 /* Coluna do avatar ainda não existe: salva só o nome e avisa */
                 sb.from("clients").update({ name: name }).eq("id", c.id).then(function (r2) {
-                  if (r2 && r2.error) { appliedLocally("Nome atualizado neste aparelho. Pra guardar na nuvem pra sempre, o dono precisa rodar o SQL atualizado (Configurações → Painel do dono)."); return; }
+                  if (r2 && r2.error) { appliedLocally("Nome atualizado neste aparelho. Pra guardar na nuvem pra sempre, o dono precisa rodar o SQL atualizado (no Painel do dono)."); return; }
                   c.name = name; profilePendingAvatar = null;
                   renderClients();
                   setProfileMsg("Nome salvo na nuvem! A foto/avatar entra depois que o dono rodar o SQL atualizado do perfil.", false);
                 }, function () { appliedLocally("Nome atualizado neste aparelho."); });
                 return;
               }
-              appliedLocally("Perfil atualizado neste aparelho. Pra salvar na nuvem, o dono precisa rodar o SQL atualizado (Configurações → Painel do dono).");
+              appliedLocally("Perfil atualizado neste aparelho. Pra salvar na nuvem, o dono precisa rodar o SQL atualizado (no Painel do dono).");
               return;
             }
             appliedLocally("Perfil salvo! Seu nome e avatar já estão na nuvem, em qualquer aparelho.");
@@ -3719,13 +3812,10 @@ insert into public.owners (user_id)
         }).then(function () {
           if (sbIsOwner) sbLoadSessions();
           if (typeof renderProfile === "function") renderProfile();
-          /* Dono que acabou de entrar pela tela de login cai direto no painel dele */
+          /* Dono que acabou de entrar pela tela de login cai direto na tela do painel dele */
           if (gateLoginPending) {
             gateLoginPending = false;
-            if (sbIsOwner && typeof openSettings === "function") {
-              openSettings();
-              if (typeof admPanel !== "undefined" && admPanel && admPanel.hidden && typeof admToggle !== "undefined" && admToggle) admToggle.click();
-            }
+            if (sbIsOwner && typeof openAdmScreen === "function") openAdmScreen();
           }
         });
       }
