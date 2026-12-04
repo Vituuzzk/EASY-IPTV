@@ -101,11 +101,13 @@
 
       .player-status {
         position: absolute; left: 12px; bottom: 12px; right: 12px; z-index: 3;
-        display: none; align-items: flex-start; gap: 10px;
-        background: rgba(10,10,13,.92); color: #f3f3f0;
+        display: none; align-items: flex-start; gap: 8px; flex-wrap: wrap;
+        background: rgba(10,10,13,.94); color: #f3f3f0;
         border: 1px solid rgba(255,255,255,.18);
-        border-radius: 10px; padding: 10px 12px; font-size: .9rem;
+        border-radius: 10px; padding: 10px 12px; font-size: .88rem;
       }
+      .player-status span { flex: 1 1 100%; }
+      @media (min-width: 640px) { .player-status span { flex: 1 1 auto; } .player-status { flex-wrap: nowrap; } }
       .player-status.show { display: flex; }
       .player-status button {
         flex: none; background: #fff; color: #0b0b0d; border: 0; border-radius: 8px;
@@ -140,6 +142,48 @@
         display: grid; place-items: center;
       }
       .fav-btn[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+
+      /* ---------- Sub-reprodutor / ferramentas do player ---------- */
+      .player-tools {
+        display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+        padding: 10px 14px 14px; background: #101013; border-top: 1px solid #1e1e24;
+      }
+      .player-tools .tools-label { font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+      .engine-group {
+        display: inline-flex; background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 999px; padding: 3px; gap: 2px;
+      }
+      .engine-group button {
+        border: 0; background: transparent; color: var(--ink-2); border-radius: 999px;
+        padding: 6px 12px; font-size: .85rem; font-weight: 700; cursor: pointer; min-height: 2rem; white-space: nowrap;
+      }
+      .engine-group button[aria-pressed="true"] { background: var(--ink); color: #0b0b0d; }
+      .engine-group button:hover { color: var(--ink); }
+      .engine-group button[aria-pressed="true"]:hover { color: #0b0b0d; }
+      .tool-btn {
+        display: inline-flex; align-items: center; gap: 7px;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 7px 13px; font-size: .85rem; font-weight: 700; cursor: pointer; min-height: 2.1rem;
+        text-decoration: none;
+      }
+      .tool-btn:hover { border-color: var(--accent); }
+      .tool-btn:disabled { opacity: .45; cursor: not-allowed; }
+      .tool-btn.copied { border-color: #2ecc71; color: #7ee2a8; }
+      .player-hint { width: 100%; font-size: .82rem; color: var(--ink-2); line-height: 1.45; }
+      .player-hint strong { color: var(--ink); }
+      .fallback-panel {
+        margin-top: 14px; border: 1px solid #3a2f14; background: #1c180d; border-radius: 14px; padding: 16px;
+        display: none;
+      }
+      .fallback-panel.show { display: block; }
+      .fallback-panel h3 { margin: 0 0 6px; font-size: 1rem; font-weight: 800; }
+      .fallback-panel p { margin: 0 0 12px; color: #d8c9a3; font-size: .9rem; line-height: 1.5; }
+      .fallback-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+      .test-strip {
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px;
+        padding-top: 12px; border-top: 1px dashed #3a341f;
+      }
+      .test-strip span { font-size: .82rem; color: var(--ink-2); font-weight: 700; }
 
       /* ---------- Toolbar ---------- */
       .toolbar { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
@@ -329,6 +373,7 @@
           </div>
           <div class="player-status" id="playerStatus" role="alert">
             <span id="playerStatusText" style="flex:1"></span>
+            <button type="button" id="playerAltBtn">Usar player alternativo</button>
             <button type="button" id="playerRetry">Tentar de novo</button>
           </div>
         </div>
@@ -344,7 +389,35 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>
           </button>
         </div>
+        <div class="player-tools" aria-label="Opções do reprodutor">
+          <span class="tools-label">Reprodutor</span>
+          <div class="engine-group" role="group" aria-label="Escolher reprodutor">
+            <button type="button" id="enginePadrao" aria-pressed="true">Principal</button>
+            <button type="button" id="engineCompat" aria-pressed="false">Alternativo</button>
+            <button type="button" id="engineNativo" aria-pressed="false">Nativo</button>
+          </div>
+          <button class="tool-btn" type="button" id="copyStreamBtn" disabled>Copiar link do canal</button>
+          <a class="tool-btn" id="openStreamLink" href="#" target="_blank" rel="noopener" hidden>Abrir stream direto ↗</a>
+          <span class="player-hint" id="engineHint"><strong>Principal:</strong> melhor qualidade. Se um canal travar ou der erro em todos, troque pro <strong>Alternativo</strong> — ele tenta mais vezes, com outra configuração, e costuma abrir canais que o principal não abre.</span>
+        </div>
       </section>
+
+      <!-- Painel quando nenhum player abre o canal -->
+      <div class="fallback-panel" id="fallbackPanel" role="region" aria-label="O que fazer quando o canal não abre">
+        <h3>Esse canal não abriu em nenhum reprodutor</h3>
+        <p id="fallbackText">Isso geralmente não é o app: o servidor do canal bloqueia reprodução fora do país, exige outro aplicativo ou está fora do ar. Você ainda pode tentar fora do navegador — lá não tem a trava de CORS que bloqueia aqui dentro.</p>
+        <div class="fallback-actions">
+          <button class="btn primary" type="button" id="fallbackAlt">Tentar no player alternativo</button>
+          <button class="btn" type="button" id="fallbackCopy">Copiar link pra VLC / outro app</button>
+          <button class="btn" type="button" id="fallbackTest">Testar se o player funciona</button>
+        </div>
+        <div class="test-strip">
+          <span>Teste rápido do player:</span>
+          <button class="btn small" type="button" data-test-stream="mux">Vídeo de teste 1</button>
+          <button class="btn small" type="button" data-test-stream="apple">Vídeo de teste 2</button>
+          <span style="font-weight:500">Se o teste tocar, o player está OK e o problema é o canal.</span>
+        </div>
+      </div>
 
       <!-- Toolbar -->
       <div class="toolbar">
@@ -387,7 +460,7 @@
           <input type="file" id="fileInput" accept=".m3u,.m3u8,text/plain" hidden />
         </form>
         <div class="load-msg" id="loadMsg" role="status"></div>
-        <p class="note">As listas prontas vêm do <a href="https://iptv-org.github.io/" target="_blank" rel="noopener">iptv-org</a>, um projeto aberto que reúne apenas canais públicos e gratuitos. Alguns canais podem ficar fora do ar ou ser bloqueados fora do país de origem — se um não tocar, tente outro. Canais marcados como HTTP podem não abrir no navegador por segurança; os HTTPS funcionam direto.</p>
+        <p class="note">As listas prontas vêm do <a href="https://iptv-org.github.io/" target="_blank" rel="noopener">iptv-org</a>, um projeto aberto que reúne apenas canais públicos e gratuitos. Alguns canais podem ficar fora do ar ou ser bloqueados fora do país de origem. <strong>Se todos derem erro:</strong> troque pro reprodutor <strong>Alternativo</strong> logo abaixo do vídeo, toque em “Testar se o player funciona” — se o teste tocar, o player está OK e são os canais que estão bloqueados/fora do ar. Nesse caso, copie o link do canal e abra no VLC ou em outro app de IPTV, onde não existe a trava do navegador. Canais marcados como HTTP não abrem no navegador por segurança; os HTTPS são os que têm chance de tocar aqui.</p>
       </section>
 
       <footer>
@@ -520,6 +593,11 @@
       }
 
       /* ---------- State ---------- */
+      var TEST_STREAMS = {
+        mux: { name: "Teste do player — Mux", group: "Teste", logo: "", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
+        apple: { name: "Teste do player — Apple", group: "Teste", logo: "", url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8" }
+      };
+
       var state = {
         channels: [],
         listLabel: "Lista gratuita do Brasil · iptv-org",
@@ -530,7 +608,10 @@
         visible: 60,
         favorites: {}, /* url -> true, só nesta sessão */
         current: null,
-        featured: null
+        featured: null,
+        playerMode: "padrao", /* padrao | compat | nativo */
+        autoTried: {}, /* url -> {compat:bool, nativo:bool} nesta tentativa */
+        stallTimer: null
       };
 
       /* ---------- Elements ---------- */
@@ -559,27 +640,183 @@
       var loadMsg = document.getElementById("loadMsg");
       var hls = null;
 
-      /* ---------- Player ---------- */
+      /* ---------- Player (principal + sub-reprodutor alternativo + nativo) ---------- */
+      var fallbackPanel = document.getElementById("fallbackPanel");
+      var fallbackText = document.getElementById("fallbackText");
+      var engineHint = document.getElementById("engineHint");
+      var copyStreamBtn = document.getElementById("copyStreamBtn");
+      var openStreamLink = document.getElementById("openStreamLink");
+      var engineBtns = {
+        padrao: document.getElementById("enginePadrao"),
+        compat: document.getElementById("engineCompat"),
+        nativo: document.getElementById("engineNativo")
+      };
+      var ENGINE_HINTS = {
+        padrao: "<strong>Principal:</strong> melhor qualidade. Se um canal travar ou der erro em todos, troque pro <strong>Alternativo</strong> — ele tenta mais vezes, com outra configuração, e costuma abrir canais que o principal não abre.",
+        compat: "<strong>Alternativo ativo:</strong> configuração de compatibilidade — mais tentativas, buffer maior e sem travas de baixa latência. É o sub-reprodutor pra canais difíceis. Se ele abrir, deixe nele.",
+        nativo: "<strong>Nativo ativo:</strong> usa o player do próprio navegador (Safari/iPhone usa esse por padrão). Bom pra testar se o problema é do HLS.js."
+      };
       function showStatus(msg) {
         playerStatusText.textContent = msg;
         playerStatus.classList.add("show");
       }
       function hideStatus() { playerStatus.classList.remove("show"); }
+      function showFallback(reason) {
+        if (reason) fallbackText.textContent = reason;
+        fallbackPanel.classList.add("show");
+      }
+      function hideFallback() { fallbackPanel.classList.remove("show"); }
+      function clearStall() { if (state.stallTimer) { clearTimeout(state.stallTimer); state.stallTimer = null; } }
+      function armStallWatch(ch, modeUsed) {
+        clearStall();
+        state.stallTimer = setTimeout(function () {
+          if (!state.current || state.current.url !== ch.url) return;
+          if (video.readyState >= 2 && !video.paused) return;
+          /* travou carregando: tenta o próximo motor automaticamente uma vez */
+          handleFatal(ch, modeUsed, "timeout");
+        }, 14000);
+      }
+      video.addEventListener("playing", function () { clearStall(); hideStatus(); hideFallback(); });
+      video.addEventListener("canplay", function () { clearStall(); });
 
       function destroyHls() {
         if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
       }
+      function setEngineUI(mode) {
+        state.playerMode = mode;
+        Object.keys(engineBtns).forEach(function (k) {
+          if (engineBtns[k]) engineBtns[k].setAttribute("aria-pressed", k === mode ? "true" : "false");
+        });
+        if (engineHint) engineHint.innerHTML = ENGINE_HINTS[mode] || ENGINE_HINTS.padrao;
+      }
+      function copyText(text, btn) {
+        function done() {
+          if (!btn) return;
+          var old = btn.textContent;
+          btn.textContent = "Link copiado ✓";
+          btn.classList.add("copied");
+          setTimeout(function () { btn.textContent = old; btn.classList.remove("copied"); }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+        } else { fallbackCopy(text); done(); }
+        function fallbackCopy(t) {
+          var ta = document.createElement("textarea");
+          ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      }
 
-      function playChannel(ch) {
+      function handleFatal(ch, modeUsed, kind) {
+        clearStall();
+        var tried = state.autoTried[ch.url] || (state.autoTried[ch.url] = {});
+        /* Cadeia automática: principal -> alternativo -> nativo -> painel final */
+        if (modeUsed === "padrao" && !tried.compat) {
+          tried.compat = true;
+          showStatus("O player principal não abriu esse canal. Tentando no player alternativo…");
+          startPlayback(ch, "compat", true);
+          return;
+        }
+        if (modeUsed === "compat" && !tried.nativo) {
+          tried.nativo = true;
+          /* Nativo só faz sentido se o navegador suporta HLS nativo; senão vai direto pro painel */
+          if (video.canPlayType("application/vnd.apple.mpegurl")) {
+            showStatus("O player alternativo também não abriu. Tentando no player nativo do navegador…");
+            startPlayback(ch, "nativo", true);
+            return;
+          }
+        }
+        var isHttp = !isHttps(ch.url);
+        var msg = isHttp
+          ? "Este canal é HTTP e o navegador bloqueia vídeo HTTP dentro de página HTTPS. Ele não vai tocar aqui dentro — copie o link e abra no VLC ou em outro app de IPTV no celular."
+          : "Este canal não respondeu em nenhum reprodutor. Ele pode estar fora do ar, ser bloqueado na sua região (Brasil) ou não permitir reprodução no navegador (CORS). Tente outro canal ou abra o link fora do navegador.";
+        showStatus(msg);
+        showFallback(isHttp
+          ? "Canal em HTTP: o bloqueio é do navegador, não do canal. No VLC, TiviMate ou outro player de IPTV esse mesmo link costuma tocar normalmente. Copie o link abaixo e cole lá."
+          : "Testamos o principal, o alternativo e o nativo e nenhum abriu “" + ch.name + "”. Se o vídeo de teste aqui embaixo tocar, seu player está funcionando — o problema é esse canal específico (fora do ar ou bloqueado na região). Nesse caso, copie o link e tente num app externo, ou escolha outro canal da lista.");
+      }
+
+      function startPlayback(ch, mode, isAutoRetry) {
+        destroyHls();
+        try { video.pause(); } catch (e) {}
+        video.removeAttribute("src");
+        video.onerror = null;
+        video.load();
+        if (!isAutoRetry) hideFallback();
+
+        var tryPlay = function () {
+          var p = video.play();
+          if (p && p.catch) p.catch(function () {});
+        };
+
+        if (mode === "nativo") {
+          if (!video.canPlayType("application/vnd.apple.mpegurl")) {
+            if (!isAutoRetry) showStatus("Seu navegador não tem player nativo pra HLS. Voltando pro player principal…");
+            if (!isAutoRetry) startPlayback(ch, "padrao", true);
+            return;
+          }
+          video.src = ch.url;
+          video.addEventListener("loadedmetadata", tryPlay, { once: true });
+          video.onerror = function () { handleFatal(ch, "nativo", "error"); };
+          armStallWatch(ch, "nativo");
+          return;
+        }
+
+        if (window.Hls && Hls.isSupported()) {
+          var cfg = mode === "compat"
+            ? {
+                enableWorker: false, lowLatencyMode: false,
+                maxBufferLength: 60, maxMaxBufferLength: 120, backBufferLength: 90,
+                manifestLoadingMaxRetry: 4, manifestLoadingRetryDelay: 800, manifestLoadingMaxRetryTimeout: 8000,
+                levelLoadingMaxRetry: 6, levelLoadingRetryDelay: 800,
+                fragLoadingMaxRetry: 6, fragLoadingRetryDelay: 1000, fragLoadingMaxRetryTimeout: 12000,
+                startLevel: -1, capLevelToPlayerSize: false
+              }
+            : { maxBufferLength: 30, manifestLoadingMaxRetry: 2, levelLoadingMaxRetry: 3, fragLoadingMaxRetry: 3 };
+          hls = new Hls(cfg);
+          hls.loadSource(ch.url);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.MANIFEST_PARSED, function () { tryPlay(); });
+          hls.on(Hls.Events.ERROR, function (evt, data) {
+            if (!data) return;
+            if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !data.fatal) {
+              try { hls.recoverMediaError(); } catch (e) {}
+              return;
+            }
+            if (data.fatal) {
+              if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                try { hls.recoverMediaError(); setTimeout(function(){ if (video.readyState < 2) handleFatal(ch, mode, data.details || "media"); }, 2500); return; } catch (e) {}
+              }
+              handleFatal(ch, mode, data.details || data.type || "fatal");
+            }
+          });
+          armStallWatch(ch, mode);
+        } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+          startPlayback(ch, "nativo", true);
+        } else {
+          showStatus("Não foi possível iniciar o player neste navegador. Verifique sua conexão e tente de novo, ou abra a página em um navegador atualizado (Chrome, Edge ou Safari).");
+          showFallback();
+        }
+      }
+
+      function playChannel(ch, opts) {
         if (!ch) return;
+        opts = opts || {};
         state.current = ch;
+        if (!opts.keepTried) state.autoTried[ch.url] = {};
         hideStatus();
+        hideFallback();
         playerEmpty.style.display = "none";
         nowName.textContent = ch.name;
-        nowSub.textContent = catLabel(ch.group) + " · " + state.listLabel;
+        nowSub.textContent = catLabel(ch.group) + " · " + (ch.group === "Teste" ? "stream de teste (deve tocar)" : state.listLabel);
         liveBadge.hidden = false;
-        nowFav.hidden = false;
+        nowFav.hidden = ch.group === "Teste";
         nowFav.setAttribute("aria-pressed", state.favorites[ch.url] ? "true" : "false");
+        copyStreamBtn.disabled = false;
+        openStreamLink.hidden = false;
+        openStreamLink.href = ch.url;
         if (ch.logo) {
           nowLogo.src = ch.logo;
           nowLogo.hidden = false;
@@ -593,36 +830,7 @@
           nowInitials.style.display = "grid";
           nowInitials.textContent = initials(ch.name);
         }
-
-        destroyHls();
-        try { video.pause(); } catch (e) {}
-        video.removeAttribute("src");
-        video.load();
-
-        var failed = function () {
-          showStatus("Este canal não respondeu. Ele pode estar fora do ar, ser bloqueado na sua região ou não permitir reprodução no navegador. Tente outro canal.");
-        };
-
-        if (window.Hls && Hls.isSupported()) {
-          hls = new Hls({ maxBufferLength: 30 });
-          hls.loadSource(ch.url);
-          hls.attachMedia(video);
-          hls.on(Hls.Events.MANIFEST_PARSED, function () {
-            var p = video.play();
-            if (p && p.catch) p.catch(function () {});
-          });
-          hls.on(Hls.Events.ERROR, function (evt, data) {
-            if (data && data.fatal) failed();
-          });
-        } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-          video.src = ch.url;
-          var p2 = video.play();
-          if (p2 && p2.catch) p2.catch(function () {});
-          video.onerror = failed;
-        } else {
-          showStatus("Não foi possível iniciar o player neste navegador. Verifique sua conexão e tente de novo, ou abra a página em um navegador atualizado (Chrome, Edge ou Safari).");
-        }
-
+        startPlayback(ch, opts.mode || state.playerMode, false);
         markPlaying();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -634,9 +842,42 @@
         }
       }
 
-      document.getElementById("playerRetry").addEventListener("click", function () {
-        if (state.current) playChannel(state.current);
+      /* Controles do sub-reprodutor */
+      Object.keys(engineBtns).forEach(function (mode) {
+        if (!engineBtns[mode]) return;
+        engineBtns[mode].addEventListener("click", function () {
+          setEngineUI(mode);
+          if (state.current) { state.autoTried[state.current.url] = {}; playChannel(state.current, { mode: mode }); }
+        });
       });
+      document.getElementById("playerRetry").addEventListener("click", function () {
+        if (state.current) { state.autoTried[state.current.url] = {}; playChannel(state.current); }
+      });
+      document.getElementById("playerAltBtn").addEventListener("click", function () {
+        setEngineUI("compat");
+        if (state.current) { state.autoTried[state.current.url] = { compat: true }; playChannel(state.current, { mode: "compat", keepTried: true }); }
+      });
+      copyStreamBtn.addEventListener("click", function () {
+        if (state.current) copyText(state.current.url, copyStreamBtn);
+      });
+      document.getElementById("fallbackAlt").addEventListener("click", function () {
+        setEngineUI("compat");
+        if (state.current) { state.autoTried[state.current.url] = { compat: true }; hideFallback(); playChannel(state.current, { mode: "compat", keepTried: true }); }
+      });
+      document.getElementById("fallbackCopy").addEventListener("click", function (e) {
+        if (state.current) copyText(state.current.url, e.currentTarget);
+      });
+      document.getElementById("fallbackTest").addEventListener("click", function () {
+        playChannel(TEST_STREAMS.mux, { mode: state.playerMode });
+      });
+      var testBtns = document.querySelectorAll("[data-test-stream]");
+      for (var ti = 0; ti < testBtns.length; ti++) {
+        testBtns[ti].addEventListener("click", function () {
+          var key = this.getAttribute("data-test-stream");
+          if (TEST_STREAMS[key]) playChannel(TEST_STREAMS[key], { mode: state.playerMode });
+        });
+      }
+      setEngineUI("padrao");
       nowFav.addEventListener("click", function () {
         if (!state.current) return;
         toggleFav(state.current.url);
