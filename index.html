@@ -14,7 +14,7 @@
     <style>
       :root {
         color-scheme: dark;
-        --bg: #141414;
+        --bg: #0a0a0b;
         --surface: #1f1f1f;
         --surface-2: #2a2a2a;
         --ink: #ffffff;
@@ -485,6 +485,37 @@
         padding: 16px; margin-top: 18px;
       }
 
+      /* ---------- Guia de programação (EPG) ---------- */
+      .epg-section { margin-top: 28px; }
+      .epg-now-line { font-size: .86rem; color: var(--ink-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .epg-now-line strong { color: #fff; }
+      .epg-now-line .epg-next { color: #ff8f96; }
+      .epg-progress { height: 4px; background: #333; border-radius: 99px; overflow: hidden; margin-top: 6px; max-width: 520px; }
+      .epg-progress i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+      .epg-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+      .epg-toolbar input[type="url"] { flex: 1 1 260px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); min-height: 2.6rem; }
+      .epg-list { display: flex; flex-direction: column; gap: 8px; }
+      .epg-row { display: grid; grid-template-columns: 150px 1fr; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; align-items: start; }
+      @media (max-width: 640px) { .epg-row { grid-template-columns: 1fr; } }
+      .epg-row .epg-ch { font-weight: 800; font-size: .92rem; line-height: 1.25; }
+      .epg-row .epg-ch small { display: block; color: var(--ink-2); font-weight: 600; margin-top: 2px; }
+      .epg-prog { border-left: 3px solid var(--line); padding-left: 12px; }
+      .epg-prog.now { border-left-color: var(--accent); }
+      .epg-prog + .epg-prog { margin-top: 10px; }
+      .epg-prog .epg-time { font-size: .76rem; font-weight: 800; letter-spacing: .06em; color: #ff8f96; text-transform: uppercase; }
+      .epg-prog .epg-title { font-weight: 700; font-size: .95rem; margin-top: 1px; }
+      .epg-prog .epg-desc { color: var(--ink-2); font-size: .85rem; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .epg-empty { border: 1px dashed var(--line); background: var(--surface); border-radius: 12px; padding: 18px; color: var(--ink-2); font-size: .92rem; line-height: 1.55; }
+      .epg-empty strong { color: #fff; }
+      /* ---------- Colar M3U rápido ---------- */
+      .quick-box { margin-top: 16px; border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 14px; }
+      .quick-box label { font-weight: 800; font-size: .9rem; display: block; margin-bottom: 6px; }
+      .quick-box p { margin: 0 0 10px; font-size: .86rem; color: var(--ink-2); }
+      .quick-box textarea { width: 100%; min-height: 110px; resize: vertical; border-radius: 10px; border: 1px solid var(--line); background: #0f0f11; color: var(--ink); padding: 10px 12px; font-family: ui-monospace, monospace; font-size: .8rem; line-height: 1.45; }
+      .quick-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+      .quick-actions .hint { font-size: .82rem; color: var(--ink-2); }
+      .drop-active { outline: 2px dashed var(--accent); outline-offset: 4px; }
+
       footer { margin-top: 44px; padding: 28px 16px 8px; border-top: 1px solid #2a2a2a; color: var(--ink-2); font-size: .85rem; text-align: center; }
       footer a { color: #ff6b73; }
       .footer-brand {
@@ -494,11 +525,97 @@
       }
       .footer-brand em { color: var(--accent); font-style: normal; }
       footer p { margin: 4px 0; }
+      /* ---------- Visual novo: topo, pílulas, lateral, barra inferior ---------- */
+      body { background: #0a0a0b; padding-bottom: 76px; }
+      @media (min-width: 1024px) { body { padding-bottom: 0; } .wrap { max-width: 1280px; margin-left: 208px; margin-right: auto; } }
+      .app-topbar { position: sticky; top: 0; z-index: 80; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(10,10,11,.96); border-bottom: 1px solid #1e1e22; }
+      @media (min-width: 1024px) { .app-topbar { margin-left: 208px; padding: 12px 22px; } }
+      .brand { font-family: "Archivo Expanded","Archivo",sans-serif; font-weight: 800; font-size: 1.65rem; letter-spacing: -.02em; color: #fff; line-height: 1; flex: none; text-decoration: none; }
+      .brand em { color: var(--accent); font-style: normal; }
+      .top-clock { margin-left: auto; text-align: right; line-height: 1.15; display: none; }
+      @media (min-width: 760px) { .top-clock { display: block; } }
+      .top-clock strong { display: block; font-size: 1.05rem; }
+      .top-clock span { color: var(--ink-2); font-size: .78rem; font-weight: 600; }
+      .icon-btn { position: relative; width: 42px; height: 42px; min-height: 42px; border-radius: 50%; border: 0; background: transparent; color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; padding: 0; }
+      .icon-btn:hover { background: #222; }
+      .icon-btn .dot-notif { position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid #0a0a0b; }
+      .pill-nav { display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px 2px; scrollbar-width: none; }
+      .pill-nav::-webkit-scrollbar { display: none; }
+      @media (min-width: 1024px) { .pill-nav { margin-left: 208px; padding-left: 22px; padding-right: 22px; } }
+      .pill { flex: none; display: inline-flex; align-items: center; gap: 7px; border: 0; background: #232326; color: #e8e8e8; border-radius: 999px; padding: 9px 16px; font-weight: 700; font-size: .9rem; cursor: pointer; min-height: 2.5rem; }
+      .pill[aria-pressed="true"] { background: var(--accent); color: #fff; box-shadow: 0 6px 18px rgba(229,9,20,.35); }
+      .sidebar { display: none; }
+      @media (min-width: 1024px) {
+        .sidebar { display: flex; flex-direction: column; gap: 2px; position: fixed; left: 0; top: 0; bottom: 0; width: 208px; z-index: 90; background: #0d0d0f; border-right: 1px solid #1e1e22; padding: 76px 10px 18px; overflow-y: auto; }
+        .sidebar button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; border-left: 3px solid transparent; background: transparent; color: #c9c9cd; border-radius: 8px; padding: 11px 12px; font-weight: 600; font-size: .93rem; cursor: pointer; min-height: 2.7rem; }
+        .sidebar button:hover { color: #fff; background: #1a1a1d; }
+        .sidebar button[aria-pressed="true"] { color: #fff; border-left-color: var(--accent); background: #1a1a1d; }
+        .sidebar .side-sep { border: 0; border-top: 1px solid #26262a; margin: 14px 6px; }
+        .sidebar .side-brand { position: absolute; top: 14px; left: 16px; }
+      }
+      .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: grid; grid-template-columns: repeat(5,1fr); background: rgba(10,10,11,.98); border-top: 1px solid #26262a; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+      @media (min-width: 1024px) { .bottom-nav { display: none; } }
+      .bottom-nav button { border: 0; background: transparent; color: #9a9aa0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .68rem; font-weight: 700; cursor: pointer; padding: 5px 2px; min-height: 3rem; border-radius: 8px; }
+      .bottom-nav button[aria-pressed="true"] { color: var(--accent); }
+      .hero-kicker { background: var(--accent); color: #fff; border-radius: 999px; padding: 5px 12px; letter-spacing: .04em; text-transform: none; font-size: .8rem; }
+      .hero-kicker::before { display: none; }
+      .btn-watch { border-radius: 999px; }
+      .btn-info { width: 48px; height: 48px; min-height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(20,20,22,.55); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; flex: none; }
+      .hero-dots { display: flex; gap: 7px; margin-top: 16px; }
+      .hero-dots button { width: 9px; height: 9px; min-height: 9px; border-radius: 50%; border: 0; background: rgba(255,255,255,.4); cursor: pointer; padding: 0; }
+      .hero-dots button[aria-pressed="true"] { background: var(--accent); width: 22px; border-radius: 99px; }
+      .shelf-head h2 { font-size: 1.28rem; }
+      .ver-mais { margin-left: auto; border: 0; background: transparent; color: var(--ink-2); font-weight: 700; font-size: .88rem; cursor: pointer; padding: 6px 4px; min-height: 2.25rem; white-space: nowrap; }
+      .ver-mais:hover { color: #fff; }
+      .shelf-head .shelf-nav { margin-left: 0; }
+      .poster .art { border-radius: 10px; }
+      .player-shell { border-radius: 0; border-left: 0; border-right: 0; }
+      @media (min-width: 760px) { .player-shell { border-radius: 14px; border: 1px solid #1d1d22; } .player-box { aspect-ratio: 16/8.2; } }
+
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       [hidden] { display: none !important; }
     </style>
   </head>
   <body>
+    <header class="app-topbar">
+      <a class="brand" href="#" id="brandHome">IP<em>TV</em></a>
+      <span style="flex:1"></span>
+      <div class="top-clock" aria-hidden="true"><strong id="topClock">--:--</strong><span id="topDate"></span></div>
+      <button class="icon-btn" type="button" id="topSearchBtn" aria-label="Buscar"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+      <button class="icon-btn" type="button" id="topBellBtn" aria-label="Avisos"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="dot-notif" id="bellDot" hidden></span></button>
+      <button class="icon-btn" type="button" id="topGearBtn" aria-label="Configurações e painel do dono"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
+    </header>
+    <nav class="pill-nav" id="pillNav" aria-label="Seções">
+      <button class="pill" type="button" data-nav="inicio" aria-pressed="true">⌂ Início</button>
+      <button class="pill" type="button" data-nav="tv" aria-pressed="false">▣ TV ao Vivo</button>
+      <button class="pill" type="button" data-nav="filmes" aria-pressed="false">🎬 Filmes</button>
+      <button class="pill" type="button" data-nav="series" aria-pressed="false">▷ Séries</button>
+      <button class="pill" type="button" data-nav="infantil" aria-pressed="false">☺ Infantil</button>
+      <button class="pill" type="button" data-nav="esportes" aria-pressed="false">🏆 Esportes</button>
+      <button class="pill" type="button" data-nav="favoritos" aria-pressed="false">★ Favoritos</button>
+      <button class="pill" type="button" data-nav="guia" aria-pressed="false">🕐 Guia TV</button>
+    </nav>
+    <aside class="sidebar" aria-label="Menu lateral">
+      <span class="brand side-brand">IP<em>TV</em></span>
+      <button type="button" data-nav="inicio" aria-pressed="true">▣ Início</button>
+      <button type="button" data-nav="tv" aria-pressed="false">🖥 TV ao Vivo</button>
+      <button type="button" data-nav="filmes" aria-pressed="false">🎬 Filmes</button>
+      <button type="button" data-nav="series" aria-pressed="false">▷ Séries</button>
+      <button type="button" data-nav="infantil" aria-pressed="false">☺ Infantil</button>
+      <button type="button" data-nav="esportes" aria-pressed="false">🏆 Esportes</button>
+      <button type="button" data-nav="favoritos" aria-pressed="false">★ Favoritos</button>
+      <button type="button" data-nav="historico" aria-pressed="false">↺ Histórico</button>
+      <button type="button" data-nav="guia" aria-pressed="false">🕐 Guia TV</button>
+      <hr class="side-sep" />
+      <button type="button" data-nav="perfil" aria-pressed="false">ⓘ Perfil / Dono</button>
+    </aside>
+    <nav class="bottom-nav" aria-label="Navegação inferior">
+      <button type="button" data-nav="inicio" aria-pressed="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg>Início</button>
+      <button type="button" data-nav="tv" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg>TV ao Vivo</button>
+      <button type="button" data-nav="favoritos" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>Favoritos</button>
+      <button type="button" data-nav="historico" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>Histórico</button>
+      <button type="button" data-nav="perfil" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>Perfil</button>
+    </nav>
     <main class="wrap">
       <!-- Hero / Player -->
       <section class="player-shell" aria-label="Player de vídeo">
@@ -523,9 +640,11 @@
                 </button>
                 <button class="btn-ghost" id="heroFav" type="button" aria-pressed="false">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>
-                  Favoritar
+                  Minha Lista
                 </button>
+                <button class="btn-info" id="heroInfo" type="button" aria-label="Informações do destaque" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".5" fill="currentColor"/></svg></button>
               </div>
+              <div class="hero-dots" id="heroDots" role="group" aria-label="Trocar destaque"></div>
             </div>
           </div>
           <span class="rating-chip" id="ratingChip">L · Livre</span>
@@ -541,6 +660,8 @@
           <div class="now-meta">
             <div class="name" id="nowName">Nenhum canal tocando</div>
             <div class="sub" id="nowSub">Lista gratuita do Brasil · iptv-org</div>
+            <div class="epg-now-line" id="epgNowLine" hidden></div>
+            <div class="epg-progress" id="epgProgress" hidden><i id="epgProgressBar" style="width:0%"></i></div>
           </div>
           <span class="live-badge" id="liveBadge" hidden><span class="dot"></span>AO VIVO</span>
           <button class="fav-btn" id="nowFav" type="button" aria-pressed="false" aria-label="Favoritar canal atual" hidden>
@@ -604,6 +725,24 @@
         <div class="chips" id="chips" role="group" aria-label="Navegar por categoria" hidden></div>
       </div>
 
+      <!-- Guia de programação (EPG / XMLTV) -->
+      <section class="epg-section" id="epgSection" aria-label="Guia de programação">
+        <div class="shelf-head">
+          <h2>Guia de programação</h2>
+          <span class="shelf-count" id="epgCount">Agora e a seguir nos seus canais</span>
+        </div>
+        <div class="epg-toolbar">
+          <label class="sr-only" for="epgUrlInput">Link do guia EPG (XMLTV)</label>
+          <input type="url" id="epgUrlInput" placeholder="Link do EPG XMLTV — ex.: https://…/epg.xml ou .xml.gz" inputmode="url" />
+          <button class="btn primary small" type="button" id="epgLoadBtn" style="min-height:2.6rem">Carregar guia</button>
+          <button class="btn small" type="button" id="epgNowBtn" style="min-height:2.6rem">Só o que tá passando agora</button>
+        </div>
+        <p style="margin:0 0 12px;color:var(--ink-2);font-size:.86rem">Se sua lista M3U já trouxer o guia no cabeçalho (<code style="color:#fff">x-tvg-url</code>), ele carrega sozinho quando você coloca a lista. Sem guia carregado, o app mostra os canais sem horário — é só colar o link do EPG aqui.</p>
+        <div class="epg-empty" id="epgEmpty"><strong>Nenhum guia carregado ainda.</strong><br />Cole o link de um EPG XMLTV acima, ou coloque uma lista M3U que já traga o guia embutido. Quando carregar, aqui aparece o que está passando agora e o que vem a seguir em cada canal, com barra de progresso.</div>
+        <div class="epg-list" id="epgList"></div>
+        <div class="load-msg" id="epgMsg" role="status"></div>
+      </section>
+
       <!-- Avisos (gerais e pessoais) vindos do Supabase -->
       <section class="inbox" id="inbox" aria-label="Avisos" hidden>
         <div class="shelf-head">
@@ -642,6 +781,19 @@
           <input type="file" id="fileInput" accept=".m3u,.m3u8,text/plain" hidden />
         </form>
         <div class="load-msg" id="loadMsg" role="status"></div>
+
+        <div class="quick-box" id="quickBox">
+          <label for="quickM3uText">Colar M3U — só colocar</label>
+          <p>Cole o conteúdo da lista, um link .m3u ou solte um arquivo aqui. Sem formulário, sem pergunta: colocou, entrou. Se a lista trouxer guia (EPG), ele carrega junto.</p>
+          <textarea id="quickM3uText" placeholder="#EXTM3U x-tvg-url=&quot;https://…/epg.xml&quot;&#10;#EXTINF:-1 tvg-id=&quot;…&quot; tvg-logo=&quot;…&quot; group-title=&quot;Filmes&quot;,Nome do canal&#10;https://…/canal.m3u8" spellcheck="false"></textarea>
+          <div class="quick-actions">
+            <button class="btn primary" type="button" id="quickPutBtn">Só colocar</button>
+            <button class="btn" type="button" id="quickClearBtn">Limpar</button>
+            <span class="hint" id="quickHint">Também aceita arrastar e soltar o arquivo .m3u em qualquer lugar da página.</span>
+          </div>
+          <div class="load-msg" id="quickMsg" role="status"></div>
+        </div>
+
         <p class="note">As listas prontas vêm do <a href="https://iptv-org.github.io/" target="_blank" rel="noopener">iptv-org</a>, um projeto aberto que reúne apenas canais públicos e gratuitos. Alguns canais podem ficar fora do ar ou ser bloqueados fora do país de origem. <strong>Se todos derem erro:</strong> troque pro reprodutor <strong>Alternativo</strong> logo abaixo do vídeo, toque em “Testar se o player funciona” — se o teste tocar, o player está OK e são os canais que estão bloqueados/fora do ar. Nesse caso, copie o link do canal e abra no VLC ou em outro app de IPTV, onde não existe a trava do navegador. Canais marcados como HTTP não abrem no navegador por segurança; os HTTPS são os que têm chance de tocar aqui.</p>
       </section>
 
@@ -913,8 +1065,13 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
       function isHttps(u) { return /^https:\/\//i.test(u); }
 
       /* ---------- M3U parser ---------- */
-      function parseM3U(text) {
-        var lines = String(text || "").split(/\r?\n/);
+      function parseM3U(text) { return parseM3UFull(text).channels; }
+      function parseM3UFull(text) {
+        var raw = String(text || "");
+        var epgUrl = "";
+        var headM = raw.match(/x-tvg-url="([^"]+)"/i) || raw.match(/url-tvg="([^"]+)"/i);
+        if (headM) epgUrl = headM[1].trim();
+        var lines = raw.split(/\r?\n/);
         var out = [];
         var pending = null;
         for (var i = 0; i < lines.length; i++) {
@@ -923,12 +1080,16 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
           if (line.indexOf("#EXTINF") === 0) {
             var logoM = line.match(/tvg-logo="([^"]*)"/i);
             var groupM = line.match(/group-title="([^"]*)"/i);
+            var idM = line.match(/tvg-id="([^"]*)"/i);
+            var nameM = line.match(/tvg-name="([^"]*)"/i);
             var comma = line.lastIndexOf(",");
             var name = comma >= 0 ? line.slice(comma + 1).trim() : "Canal";
             pending = {
               name: name || "Canal",
               logo: logoM ? logoM[1] : "",
-              group: groupM ? groupM[1] : ""
+              group: groupM ? groupM[1] : "",
+              tvgId: idM ? idM[1] : "",
+              tvgName: nameM ? nameM[1] : ""
             };
           } else if (line.charAt(0) === "#") {
             continue;
@@ -936,9 +1097,175 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
             pending.url = line;
             out.push(pending);
             pending = null;
+          } else if (/^https?:\/\//i.test(line)) {
+            out.push({ name: line.split("/").pop() || "Canal", logo: "", group: "", url: line, tvgId: "", tvgName: "" });
           }
         }
-        return out;
+        return { channels: out, epgUrl: epgUrl };
+      }
+
+      /* ---------- EPG (XMLTV) ---------- */
+      var epgState = { byId: {}, byName: {}, url: "", loadedAt: null, onlyNow: false };
+      function normName(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+      function parseXmltvDate(s) {
+        if (!s) return null;
+        var m = String(s).trim().match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-]\d{4})?/);
+        if (!m) return null;
+        var iso = m[1] + "-" + m[2] + "-" + m[3] + "T" + m[4] + ":" + m[5] + ":" + (m[6] || "00");
+        if (m[7]) iso += m[7].slice(0, 3) + ":" + m[7].slice(3);
+        else iso += "Z";
+        var d = new Date(iso);
+        return isNaN(d.getTime()) ? null : d;
+      }
+      function fmtTime(d) { if (!d) return ""; return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+      function parseXMLTV(xmlText) {
+        var doc = new DOMParser().parseFromString(xmlText, "text/xml");
+        if (doc.querySelector("parsererror")) throw new Error("XML inválido");
+        var names = {};
+        doc.querySelectorAll("channel").forEach(function (ch) {
+          var id = ch.getAttribute("id") || "";
+          var dn = ch.querySelector("display-name");
+          if (id && dn) names[id] = dn.textContent.trim();
+        });
+        var byId = {}, byName = {};
+        doc.querySelectorAll("programme").forEach(function (p) {
+          var chId = p.getAttribute("channel") || "";
+          var start = parseXmltvDate(p.getAttribute("start"));
+          var stop = parseXmltvDate(p.getAttribute("stop"));
+          if (!start) return;
+          var titleEl = p.querySelector("title");
+          var descEl = p.querySelector("desc");
+          var prog = { start: start, stop: stop, title: titleEl ? titleEl.textContent.trim() : "Sem título", desc: descEl ? descEl.textContent.trim() : "", channelId: chId, channelName: names[chId] || chId };
+          if (!byId[chId]) byId[chId] = [];
+          byId[chId].push(prog);
+          var nk = normName(prog.channelName);
+          if (nk) { if (!byName[nk]) byName[nk] = []; byName[nk].push(prog); }
+        });
+        Object.keys(byId).forEach(function (k) { byId[k].sort(function (a, b) { return a.start - b.start; }); });
+        Object.keys(byName).forEach(function (k) { byName[k].sort(function (a, b) { return a.start - b.start; }); });
+        return { byId: byId, byName: byName, names: names };
+      }
+      function epgForChannel(ch) {
+        if (!ch) return [];
+        if (ch.tvgId && epgState.byId[ch.tvgId]) return epgState.byId[ch.tvgId];
+        var keys = [ch.tvgName, ch.name].map(normName).filter(Boolean);
+        for (var i = 0; i < keys.length; i++) { if (epgState.byName[keys[i]]) return epgState.byName[keys[i]]; }
+        /* match parcial */
+        var allKeys = Object.keys(epgState.byName);
+        for (var j = 0; j < keys.length; j++) {
+          for (var k = 0; k < allKeys.length; k++) {
+            if (allKeys[k].indexOf(keys[j]) !== -1 || keys[j].indexOf(allKeys[k]) !== -1) return epgState.byName[allKeys[k]];
+          }
+        }
+        return [];
+      }
+      function epgNowNext(ch) {
+        var list = epgForChannel(ch);
+        var now = new Date();
+        var cur = null, nxt = null;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].start <= now && (!list[i].stop || list[i].stop > now)) { cur = list[i]; nxt = list[i + 1] || null; break; }
+          if (list[i].start > now) { nxt = list[i]; break; }
+        }
+        return { now: cur, next: nxt, has: list.length > 0 };
+      }
+      function setEpgMsg(text, isErr) {
+        var el = document.getElementById("epgMsg");
+        if (!el) return;
+        el.textContent = text; el.className = "load-msg show" + (isErr ? " err" : "");
+      }
+      function renderEpgGuide() {
+        var listEl = document.getElementById("epgList");
+        var emptyEl = document.getElementById("epgEmpty");
+        var countEl = document.getElementById("epgCount");
+        if (!listEl) return;
+        var hasEpg = Object.keys(epgState.byId).length > 0;
+        if (emptyEl) emptyEl.style.display = hasEpg ? "none" : "";
+        listEl.innerHTML = "";
+        if (!hasEpg) { if (countEl) countEl.textContent = "Agora e a seguir nos seus canais"; return; }
+        var pool = (state.myItems.length ? state.myItems.concat(visibleChannels()) : visibleChannels()).slice(0, 80);
+        var shown = 0;
+        var now = new Date();
+        pool.forEach(function (ch) {
+          var nn = epgNowNext(ch);
+          if (!nn.has) return;
+          if (epgState.onlyNow && !nn.now) return;
+          shown++;
+          var row = document.createElement("div"); row.className = "epg-row";
+          var left = document.createElement("div"); left.className = "epg-ch";
+          left.textContent = ch.name;
+          var small = document.createElement("small"); small.textContent = catLabel(ch.group) + (nn.now ? " · até " + fmtTime(nn.now.stop) : "");
+          left.appendChild(small);
+          var playBtn = document.createElement("button"); playBtn.type = "button"; playBtn.className = "btn small primary"; playBtn.style.marginTop = "8px"; playBtn.textContent = "Assistir";
+          playBtn.addEventListener("click", function () { playChannel(ch); });
+          left.appendChild(playBtn);
+          row.appendChild(left);
+          var right = document.createElement("div");
+          function progBlock(label, prog, isNow) {
+            if (!prog) return;
+            var d = document.createElement("div"); d.className = "epg-prog" + (isNow ? " now" : "");
+            var t = document.createElement("div"); t.className = "epg-time"; t.textContent = label + " · " + fmtTime(prog.start) + (prog.stop ? "–" + fmtTime(prog.stop) : "");
+            var ti = document.createElement("div"); ti.className = "epg-title"; ti.textContent = prog.title;
+            d.appendChild(t); d.appendChild(ti);
+            if (prog.desc) { var de = document.createElement("div"); de.className = "epg-desc"; de.textContent = prog.desc; d.appendChild(de); }
+            if (isNow && prog.stop) {
+              var total = prog.stop - prog.start; var done = now - prog.start; var pct = total > 0 ? Math.max(0, Math.min(100, Math.round(done / total * 100))) : 0;
+              var bar = document.createElement("div"); bar.className = "epg-progress"; bar.innerHTML = "<i style=\"width:" + pct + "%\"></i>"; d.appendChild(bar);
+            }
+            right.appendChild(d);
+          }
+          progBlock("Agora", nn.now, true);
+          progBlock("A seguir", nn.next, false);
+          if (!right.children.length) {
+            var nd = document.createElement("div"); nd.className = "epg-prog"; nd.innerHTML = "<div class=\"epg-title\" style=\"color:var(--ink-2);font-weight:600\">Sem programa neste horário no guia</div>"; right.appendChild(nd);
+          }
+          row.appendChild(right);
+          listEl.appendChild(row);
+        });
+        if (countEl) countEl.textContent = shown ? shown + (shown === 1 ? " canal com guia" : " canais com guia") + (epgState.loadedAt ? " · atualizado às " + fmtTime(epgState.loadedAt) : "") : "Guia carregado — nenhum canal da lista atual casou com o guia";
+        if (!shown && hasEpg) {
+          var note = document.createElement("div"); note.className = "epg-empty"; note.innerHTML = "<strong>Guia carregado, mas nenhum canal casou.</strong><br />Isso acontece quando o <code>tvg-id</code> da sua lista é diferente do id do EPG. Troque a lista por uma que use o mesmo EPG, ou confira se o link do guia é o da mesma fonte da lista.";
+          listEl.appendChild(note);
+        }
+        updateNowEpg();
+      }
+      function updateNowEpg() {
+        var line = document.getElementById("epgNowLine");
+        var wrap = document.getElementById("epgProgress");
+        var bar = document.getElementById("epgProgressBar");
+        if (!line || !state.current) { if (line) line.hidden = true; if (wrap) wrap.hidden = true; return; }
+        var nn = epgNowNext(state.current);
+        if (!nn.now && !nn.next) { line.hidden = true; if (wrap) wrap.hidden = true; return; }
+        line.hidden = false;
+        line.innerHTML = "";
+        if (nn.now) {
+          var s = document.createElement("strong"); s.textContent = "Agora: " + nn.now.title + " (" + fmtTime(nn.now.start) + "–" + fmtTime(nn.now.stop) + ")";
+          line.appendChild(s);
+          if (nn.now.stop) {
+            var total = nn.now.stop - nn.now.start; var pct = total > 0 ? Math.max(0, Math.min(100, Math.round((Date.now() - nn.now.start) / total * 100))) : 0;
+            if (wrap && bar) { wrap.hidden = false; bar.style.width = pct + "%"; }
+          }
+        }
+        if (nn.next) {
+          var n = document.createElement("span"); n.className = "epg-next"; n.textContent = (nn.now ? "  ·  " : "") + "A seguir: " + nn.next.title + " às " + fmtTime(nn.next.start);
+          line.appendChild(n);
+        }
+      }
+      function loadEpgFromUrl(url) {
+        if (!url) { setEpgMsg("Cole o link do EPG primeiro.", true); return Promise.resolve(false); }
+        setEpgMsg("Carregando guia…", false);
+        return fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }).then(function (txt) {
+          var parsed = parseXMLTV(txt);
+          epgState.byId = parsed.byId; epgState.byName = parsed.byName; epgState.url = url; epgState.loadedAt = new Date();
+          var inp = document.getElementById("epgUrlInput"); if (inp && !inp.value) inp.value = url;
+          setEpgMsg("Guia pronto: " + Object.keys(parsed.byId).length + " canais com programação.", false);
+          renderEpgGuide();
+          return true;
+        }).catch(function () {
+          setEpgMsg("Não consegui carregar esse EPG. Confira se o link é XMLTV (.xml) público e acessível pelo navegador (CORS). Arquivo .gz precisa ser descompactado pelo provedor.", true);
+          renderEpgGuide();
+          return false;
+        });
       }
 
       /* ---------- State ---------- */
@@ -955,6 +1282,10 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         chipsOpen: false,
         query: "",
         favoritesOnly: false,
+        historyOnly: false,
+        history: [],
+        featuredIdx: 0,
+        navKey: "inicio",
         showHttp: false,
         visible: 60,
         favorites: {}, /* url -> true, só nesta sessão */
@@ -1175,6 +1506,7 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         if (!ch) return;
         opts = opts || {};
         state.current = ch;
+        if (ch.group !== "Teste") { state.history = [ch.url].concat(state.history.filter(function (u) { return u !== ch.url; })).slice(0, 30); }
         if (!opts.keepTried) state.autoTried[ch.url] = {};
         hideStatus();
         hideFallback();
@@ -1204,6 +1536,7 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         }
         startPlayback(ch, opts.mode || state.playerMode, false);
         markPlaying();
+        if (typeof updateNowEpg === "function") updateNowEpg();
         if (typeof presenceBeat === "function") presenceBeat();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -1276,7 +1609,27 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
       }
 
       /* ---------- Hero ---------- */
+      function featuredPool() {
+        var pool = state.channels.filter(function (c) { return isHttps(c.url); });
+        var out = [], used = {};
+        FEATURED.forEach(function (f) { for (var j = 0; j < pool.length; j++) { if (!used[pool[j].url] && pool[j].name.toLowerCase().indexOf(f.match) !== -1) { out.push({ ch: pool[j], desc: f.desc }); used[pool[j].url] = true; break; } } });
+        pool.slice(0, 5).forEach(function (c) { if (!used[c.url]) { out.push({ ch: c, desc: "Canal público e gratuito, ao vivo agora na sua lista." }); used[c.url] = true; } });
+        return out.slice(0, 5);
+      }
+      function renderHeroDots() {
+        var box = document.getElementById("heroDots"); if (!box) return;
+        var items = featuredPool(); box.innerHTML = "";
+        items.forEach(function (it, idx) {
+          var b = document.createElement("button"); b.type = "button";
+          b.setAttribute("aria-pressed", idx === state.featuredIdx ? "true" : "false");
+          b.setAttribute("aria-label", "Destaque: " + it.ch.name);
+          b.addEventListener("click", function () { state.featuredIdx = idx; updateHero(); });
+          box.appendChild(b);
+        });
+      }
       function pickFeatured() {
+        var fp = featuredPool();
+        if (fp.length) return fp[Math.min(state.featuredIdx, fp.length - 1)];
         var pool = state.channels.filter(function (c) { return isHttps(c.url); });
         for (var i = 0; i < FEATURED.length; i++) {
           for (var j = 0; j < pool.length; j++) {
@@ -1314,6 +1667,7 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
       }
 
       function updateHero() {
+        renderHeroDots();
         var f = pickFeatured();
         state.featured = f ? f.ch : null;
         if (!f) {
@@ -1365,6 +1719,7 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
       function filtered() {
         var q = state.query.trim().toLowerCase();
         function matches(ch) {
+          if (state.historyOnly && state.history.indexOf(ch.url) === -1) return false;
           if (state.favoritesOnly && !state.favorites[ch.url]) return false;
           if (state.category !== "Todos" && catLabel(ch.group) !== state.category) return false;
           if (q && ch.name.toLowerCase().indexOf(q) === -1) return false;
@@ -1374,7 +1729,7 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         return state.myItems.filter(matches).concat(visibleChannels().filter(matches));
       }
       function isGridMode() {
-        return state.favoritesOnly || state.category !== "Todos" || state.query.trim() !== "";
+        return state.historyOnly || state.favoritesOnly || state.category !== "Todos" || state.query.trim() !== "";
       }
       function categories() {
         var counts = {};
@@ -1502,6 +1857,23 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         cnt.className = "shelf-count";
         cnt.textContent = items.length ? items.length + (items.length === 1 ? " título" : " títulos") : "";
         head.appendChild(cnt);
+        if (items.length) {
+          var vm = document.createElement("button");
+          vm.type = "button"; vm.className = "ver-mais"; vm.textContent = "Ver mais ›";
+          vm.setAttribute("aria-label", "Ver mais de " + title);
+          vm.addEventListener("click", function () {
+            if (title === "Minha lista") { goNav("favoritos"); return; }
+            if (title === "Meus filmes") { state.category = "Filmes"; }
+            else {
+              var found = null;
+              Object.keys(SHELF_TITLES).forEach(function (k) { if (SHELF_TITLES[k] === title) found = k; });
+              state.category = found || (categories().some(function (c) { return c.label === title; }) ? title : "Todos");
+            }
+            state.favoritesOnly = false; state.historyOnly = false; state.visible = 60; syncNavUI(); render();
+            document.getElementById("grid").scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+          head.appendChild(vm);
+        }
 
         var nav = document.createElement("div");
         nav.className = "shelf-nav";
@@ -1550,6 +1922,10 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         } else {
           shelvesEl.appendChild(makeShelf("Minha lista", [], soonTile("Em breve na sua lista", "Favorite um canal com a estrela e ele aparece aqui. Novos títulos estão a caminho.")));
         }
+
+        /* Em Alta: os destaques da lista, em cartões */
+        var alta = top10Items();
+        if (alta.length >= 3) shelvesEl.appendChild(makeShelf("Em Alta", alta, null));
 
         /* Top 10 com números gigantes, estilo Netflix */
         var top = top10Items();
@@ -1647,7 +2023,7 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         }
         var home = mkChip("Início", !isGridMode());
         home.addEventListener("click", function () {
-          state.category = "Todos"; state.favoritesOnly = false; state.query = "";
+          state.category = "Todos"; state.favoritesOnly = false; state.historyOnly = false; state.navKey = "inicio"; syncNavUI(); state.query = "";
           document.getElementById("search").value = "";
           state.visible = 60; state.chipsOpen = false; render();
         });
@@ -1656,14 +2032,14 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         var favCount = Object.keys(state.favorites).length;
         var fav = mkChip("★ Minha lista", state.favoritesOnly, favCount);
         fav.addEventListener("click", function () {
-          state.favoritesOnly = true; state.visible = 60; state.chipsOpen = false; render();
+          state.favoritesOnly = true; state.historyOnly = false; state.navKey = "favoritos"; syncNavUI(); state.visible = 60; state.chipsOpen = false; render();
         });
         chipsEl.appendChild(fav);
 
         cats.forEach(function (c) {
           var chip = mkChip(shelfTitle(c.label), state.category === c.label && !state.favoritesOnly, c.n);
           chip.addEventListener("click", function () {
-            state.category = c.label; state.favoritesOnly = false; state.visible = 60; state.chipsOpen = false; render();
+            state.category = c.label; state.favoritesOnly = false; state.historyOnly = false; state.visible = 60; state.chipsOpen = false; render();
           });
           chipsEl.appendChild(chip);
         });
@@ -1707,7 +2083,9 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
 
         emptyState.hidden = list.length !== 0;
         if (list.length === 0) {
-          emptyText.textContent = state.favoritesOnly
+          emptyText.textContent = state.historyOnly
+            ? "Você ainda não assistiu nada nesta sessão. Toque em um canal e ele aparece aqui no Histórico."
+            : state.favoritesOnly
             ? "Em breve aqui: você ainda não favoritou nenhum canal nesta sessão. Toque na estrela de um canal pra ele aparecer aqui."
             : "Nada por aqui ainda — em breve novos títulos. Tente outra busca ou volte pro Início.";
         }
@@ -1735,14 +2113,19 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
       }
       function clearLoadMsg() { loadMsg.className = "load-msg"; loadMsg.textContent = ""; }
 
-      function applyChannels(channels, label) {
+      function applyChannels(channels, label, epgUrl) {
         state.channels = channels;
         state.listLabel = label;
         state.category = "Todos";
         state.favoritesOnly = false;
+        state.historyOnly = false;
+        state.navKey = "inicio";
+        if (typeof syncNavUI === "function") syncNavUI();
         state.visible = 60;
         nowSub.textContent = label;
         render();
+        if (typeof renderEpgGuide === "function") renderEpgGuide();
+        if (epgUrl) loadEpgFromUrl(epgUrl);
       }
 
       function loadFromUrl(url, label) {
@@ -1751,10 +2134,10 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
           if (!r.ok) throw new Error("HTTP " + r.status);
           return r.text();
         }).then(function (text) {
-          var channels = parseM3U(text);
-          if (!channels.length) throw new Error("Lista vazia");
-          applyChannels(channels, label);
-          return channels.length;
+          var full = parseM3UFull(text);
+          if (!full.channels.length) throw new Error("Lista vazia");
+          applyChannels(full.channels, label, full.epgUrl);
+          return full.channels.length;
         });
       }
 
@@ -1795,18 +2178,123 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         if (!f) return;
         var reader = new FileReader();
         reader.onload = function () {
-          var channels = parseM3U(String(reader.result || ""));
-          if (!channels.length) {
+          var full = parseM3UFull(String(reader.result || ""));
+          if (!full.channels.length) {
             setLoadMsg("Esse arquivo não parece uma lista M3U válida.", true);
             return;
           }
-          applyChannels(channels, "Arquivo: " + f.name);
-          setLoadMsg("Arquivo carregado: " + channels.length + " canais.", false);
+          applyChannels(full.channels, "Arquivo: " + f.name, full.epgUrl);
+          setLoadMsg("Arquivo carregado: " + full.channels.length + " canais.", false);
         };
         reader.onerror = function () { setLoadMsg("Não consegui ler esse arquivo.", true); };
         reader.readAsText(f);
         e.target.value = "";
       });
+
+      /* ---------- Navegação nova: pílulas, lateral e barra inferior ---------- */
+      function syncNavUI() {
+        document.querySelectorAll("[data-nav]").forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-nav") === state.navKey ? "true" : "false");
+        });
+        if (typeof syncChipsPanel === "function") {
+          chipsToggleCur.textContent = state.historyOnly ? "Histórico" : state.favoritesOnly ? "Minha lista" : (state.category === "Todos" ? "Todas" : shelfTitle(state.category));
+        }
+      }
+      function goNav(key) {
+        state.navKey = key;
+        state.query = ""; var si = document.getElementById("search"); if (si) si.value = "";
+        state.visible = 60; state.historyOnly = false; state.favoritesOnly = false; state.category = "Todos";
+        if (key === "filmes") state.category = "Filmes";
+        else if (key === "series") state.category = "Séries";
+        else if (key === "infantil") state.category = "Infantil";
+        else if (key === "esportes") state.category = "Esportes";
+        else if (key === "favoritos") state.favoritesOnly = true;
+        else if (key === "historico") state.historyOnly = true;
+        else if (key === "guia") { syncNavUI(); document.getElementById("epgSection").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+        else if (key === "perfil") {
+          syncNavUI();
+          if (admPanel.hidden) admToggle.click();
+          else admPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        /* "tv" e "inicio" voltam pras prateleiras */
+        syncNavUI(); render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      document.querySelectorAll("[data-nav]").forEach(function (b) {
+        b.addEventListener("click", function () { goNav(b.getAttribute("data-nav")); });
+      });
+      var brandHome = document.getElementById("brandHome");
+      if (brandHome) brandHome.addEventListener("click", function (e) { e.preventDefault(); goNav("inicio"); });
+      var topSearchBtn = document.getElementById("topSearchBtn");
+      if (topSearchBtn) topSearchBtn.addEventListener("click", function () { var s = document.getElementById("search"); s.scrollIntoView({ behavior: "smooth", block: "center" }); s.focus(); });
+      var topBellBtn = document.getElementById("topBellBtn");
+      if (topBellBtn) topBellBtn.addEventListener("click", function () { var ib = document.getElementById("inbox"); if (ib && !ib.hidden) ib.scrollIntoView({ behavior: "smooth" }); else document.getElementById("epgSection").scrollIntoView({ behavior: "smooth" }); });
+      var topGearBtn = document.getElementById("topGearBtn");
+      if (topGearBtn) topGearBtn.addEventListener("click", function () { goNav("perfil"); });
+      var heroInfoBtn = document.getElementById("heroInfo");
+      if (heroInfoBtn) heroInfoBtn.addEventListener("click", function () {
+        var open = heroInfoBtn.getAttribute("aria-expanded") === "true";
+        heroInfoBtn.setAttribute("aria-expanded", open ? "false" : "true");
+        heroDesc.style.display = open ? "" : "block";
+        if (!open) document.getElementById("epgSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+      function tickClock() {
+        var c = document.getElementById("topClock"), d = document.getElementById("topDate");
+        if (!c) return;
+        var now = new Date();
+        c.textContent = pad2(now.getHours()) + ":" + pad2(now.getMinutes());
+        if (d) d.textContent = now.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", weekday: "short" });
+      }
+      tickClock(); setInterval(tickClock, 30000);
+      /* Sino acende quando há avisos */
+      setInterval(function () { var bd = document.getElementById("bellDot"); var ib = document.getElementById("inbox"); if (bd && ib) bd.hidden = ib.hidden; }, 2000);
+
+      /* ---------- EPG: botões ---------- */
+      var epgLoadBtn = document.getElementById("epgLoadBtn");
+      if (epgLoadBtn) epgLoadBtn.addEventListener("click", function () { loadEpgFromUrl(document.getElementById("epgUrlInput").value.trim()); });
+      var epgNowBtn = document.getElementById("epgNowBtn");
+      if (epgNowBtn) epgNowBtn.addEventListener("click", function () {
+        epgState.onlyNow = !epgState.onlyNow;
+        epgNowBtn.textContent = epgState.onlyNow ? "Mostrar agora + a seguir" : "Só o que tá passando agora";
+        renderEpgGuide();
+      });
+      setInterval(function () { if (Object.keys(epgState.byId).length) { renderEpgGuide(); } }, 60000);
+
+      /* ---------- Colar M3U: só colocar (sem formulário) ---------- */
+      function setQuickMsg(t, err) { var el = document.getElementById("quickMsg"); if (!el) return; el.textContent = t; el.className = "load-msg show" + (err ? " err" : ""); }
+      function putM3UText(text, label) {
+        var full = parseM3UFull(text);
+        if (!full.channels.length) { setQuickMsg("Não achei nenhum canal aí. Confira se colou a lista completa, começando com #EXTM3U.", true); return false; }
+        applyChannels(full.channels, label || "Lista colada");
+        setQuickMsg("Pronto: " + full.channels.length + " canais no ar." + (full.epgUrl ? " Guia de programação carregando junto…" : ""));
+        return true;
+      }
+      var quickPutBtn = document.getElementById("quickPutBtn");
+      if (quickPutBtn) quickPutBtn.addEventListener("click", function () {
+        var ta = document.getElementById("quickM3uText");
+        var v = (ta.value || "").trim();
+        if (!v) { setQuickMsg("Cole a lista ou o link .m3u primeiro.", true); return; }
+        if (/^https?:\/\/\S+\.m3u8?(\?\S*)?$/i.test(v)) {
+          setQuickMsg("Carregando pelo link…", false);
+          loadFromUrl(v, "Sua lista pelo link").then(function (n) { setQuickMsg("Pronto: " + n + " canais no ar."); ta.value = ""; }).catch(function () { setQuickMsg("Não consegui abrir esse link (CORS ou link inválido). Cole o conteúdo da lista aqui que vai.", true); });
+          return;
+        }
+        if (putM3UText(v)) ta.value = "";
+      });
+      var quickClearBtn = document.getElementById("quickClearBtn");
+      if (quickClearBtn) quickClearBtn.addEventListener("click", function () { document.getElementById("quickM3uText").value = ""; setQuickMsg("", false); document.getElementById("quickMsg").className = "load-msg"; });
+      /* Arrastar e soltar .m3u em qualquer lugar */
+      ["dragover", "dragenter"].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); document.body.classList.add("drop-active"); }); });
+      ["dragleave", "drop"].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); if (ev === "drop" || e.relatedTarget === null) document.body.classList.remove("drop-active"); }); });
+      document.addEventListener("drop", function (e) {
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!f) return;
+        var r = new FileReader();
+        r.onload = function () { putM3UText(String(r.result || ""), "Arquivo: " + f.name); window.scrollTo({ top: 0, behavior: "smooth" }); };
+        r.readAsText(f);
+      });
+      syncNavUI();
 
       /* ---------- Barra de navegação fixa: escurece ao rolar ---------- */
       var toolbarEl = document.getElementById("toolbar");
