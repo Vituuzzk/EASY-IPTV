@@ -539,9 +539,10 @@
       .icon-btn { position: relative; width: 42px; height: 42px; min-height: 42px; border-radius: 50%; border: 0; background: transparent; color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; padding: 0; }
       .icon-btn:hover { background: #222; }
       .icon-btn .dot-notif { position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid #0a0a0b; }
-      .pill-nav { display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px 2px; scrollbar-width: none; }
+      /* Navegação sem duplicar: no celular só a barra inferior; as pílulas do topo são só do computador */
+      .pill-nav { display: none; gap: 8px; overflow-x: auto; padding: 10px 14px 2px; scrollbar-width: none; }
       .pill-nav::-webkit-scrollbar { display: none; }
-      @media (min-width: 1024px) { .pill-nav { margin-left: 208px; padding-left: 22px; padding-right: 22px; } }
+      @media (min-width: 1024px) { .pill-nav { display: flex; margin-left: 208px; padding-left: 22px; padding-right: 22px; } }
       .pill { flex: none; display: inline-flex; align-items: center; gap: 7px; border: 0; background: #232326; color: #e8e8e8; border-radius: 999px; padding: 9px 16px; font-weight: 700; font-size: .9rem; cursor: pointer; min-height: 2.5rem; }
       .pill[aria-pressed="true"] { background: var(--accent); color: #fff; box-shadow: 0 6px 18px rgba(229,9,20,.35); }
       .sidebar { display: none; }
@@ -572,6 +573,90 @@
       .player-shell { border-radius: 0; border-left: 0; border-right: 0; }
       @media (min-width: 760px) { .player-shell { border-radius: 14px; border: 1px solid #1d1d22; } .player-box { aspect-ratio: 16/8.2; } }
 
+      /* ---------- Netflix motion: banners vivos, ícones lisos, hover suave ---------- */
+      .pill svg, .sidebar button svg { width: 19px; height: 19px; flex: none; }
+      .pill { transition: background .25s ease, color .25s ease, transform .2s ease, box-shadow .25s ease; }
+      .pill:hover { background: #333338; transform: translateY(-1px); }
+      .pill[aria-pressed="true"]:hover { background: #f6121d; }
+      .pill:active { transform: scale(.97); }
+      .sidebar button { transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease; }
+      .sidebar button:hover { transform: translateX(2px); }
+      .icon-btn { transition: background .2s ease, transform .2s ease; }
+      .icon-btn:hover { transform: scale(1.08); }
+      .icon-btn:active { transform: scale(.94); }
+      .bottom-nav button { transition: color .2s ease, transform .2s ease; }
+      .bottom-nav button:active { transform: scale(.92); }
+      .app-topbar { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: rgba(10,10,11,.88); }
+      .toolbar { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+      .btn-watch { transition: background .2s ease, transform .22s cubic-bezier(.21,.61,.35,1), box-shadow .22s ease; box-shadow: 0 8px 24px rgba(229,9,20,.35); }
+      .btn-watch:hover { transform: scale(1.04); box-shadow: 0 12px 32px rgba(229,9,20,.5); }
+      .btn-watch:active { transform: scale(.97); }
+      .btn-ghost, .btn-info { transition: background .2s ease, transform .22s cubic-bezier(.21,.61,.35,1), border-color .2s ease, color .2s ease; }
+      .btn-ghost:hover, .btn-info:hover { transform: scale(1.04); background: rgba(255,255,255,.22); }
+      .btn, .tool-btn, .chip { transition: border-color .2s ease, background .2s ease, color .2s ease, transform .18s ease; }
+      .btn:active, .tool-btn:active, .chip:active { transform: scale(.97); }
+      .hero-dots button { transition: width .35s cubic-bezier(.21,.61,.35,1), background .25s ease; }
+      .shelf-row { scroll-behavior: smooth; }
+      .shelf-nav button { transition: border-color .2s ease, color .2s ease, transform .2s ease, background .2s ease; }
+      .shelf-nav button:hover { transform: scale(1.1); }
+      .poster .art { transition: transform .38s cubic-bezier(.21,.61,.35,1), box-shadow .38s ease, border-color .25s ease; will-change: transform; }
+      .poster .art::after {
+        content: ""; position: absolute; inset: 0; z-index: 1;
+        background: linear-gradient(0deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 55%);
+        opacity: 0; transition: opacity .3s ease; pointer-events: none;
+      }
+      .poster:hover .art::after, .poster:focus-visible .art::after { opacity: 1; }
+      .poster .star { transition: transform .2s ease, color .2s ease, border-color .2s ease, background .2s ease; opacity: .88; }
+      .poster:hover .star, .poster:focus-visible .star, .poster .star[aria-pressed="true"] { opacity: 1; }
+      .poster .star:hover { transform: scale(1.18); }
+      .ver-mais { transition: color .2s ease, transform .2s ease; }
+      .ver-mais:hover { transform: translateX(3px); }
+      @media (prefers-reduced-motion: no-preference) {
+        .hero-backdrop { animation: heroKenBurns 26s ease-in-out infinite alternate; }
+        @keyframes heroKenBurns { from { transform: scale(1) translateX(0); } to { transform: scale(1.12) translateX(-1.5%); } }
+        .hero-cycle > div { animation: heroContentIn .7s cubic-bezier(.21,.61,.35,1) both; }
+        @keyframes heroContentIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+        .hero-logo, .hero-title { animation: heroTitleIn .8s cubic-bezier(.21,.61,.35,1) both; }
+        @keyframes heroTitleIn { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .shelf { animation: shelfIn .55s cubic-bezier(.21,.61,.35,1) both; }
+        .shelf:nth-child(2) { animation-delay: .06s; } .shelf:nth-child(3) { animation-delay: .12s; }
+        .shelf:nth-child(4) { animation-delay: .18s; } .shelf:nth-child(5) { animation-delay: .24s; }
+        .shelf:nth-child(n+6) { animation-delay: .3s; }
+        @keyframes shelfIn { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+        .poster { animation: posterIn .5s cubic-bezier(.21,.61,.35,1) both; }
+        @keyframes posterIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .poster:hover .art { transform: scale(1.07) translateY(-4px); box-shadow: 0 18px 38px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.08); z-index: 3; }
+        .top10-item:hover .top10-num { color: #1c1c1c; -webkit-text-stroke-color: var(--accent); transition: all .3s ease; }
+        .live-badge .dot, .poster .tag-live .dot { animation: pulse 1.6s ease-in-out infinite; }
+        .inbox-item, .epg-row, .adm-item { animation: shelfIn .45s cubic-bezier(.21,.61,.35,1) both; }
+        .player-shell { animation: shelfIn .5s cubic-bezier(.21,.61,.35,1) both; }
+      }
+      .top10-num { transition: all .3s ease; }
+      /* ---------- Meu perfil (editável pelo cliente) ---------- */
+      .profile-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+      .profile-head { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+      .avatar-big { width: 96px; height: 96px; border-radius: 50%; flex: none; overflow: hidden; display: grid; place-items: center; color: #fff; font-family: "Archivo Expanded","Archivo",sans-serif; font-weight: 800; font-size: 2rem; border: 3px solid rgba(255,255,255,.18); box-shadow: 0 10px 26px rgba(0,0,0,.5); }
+      .avatar-big img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .profile-head .p-meta { flex: 1 1 220px; min-width: 0; }
+      .profile-head .p-name { font-size: 1.45rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; overflow-wrap: anywhere; }
+      .profile-head .p-sub { color: var(--ink-2); font-size: .9rem; margin-top: 3px; }
+      .profile-grid { display: grid; gap: 14px; margin-top: 18px; }
+      @media (min-width: 760px) { .profile-grid { grid-template-columns: 1fr 1fr; } }
+      .profile-box { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+      .profile-box h3 { margin: 0 0 10px; font-size: 1rem; font-weight: 800; }
+      .profile-box label { display: flex; flex-direction: column; gap: 5px; font-size: .85rem; font-weight: 700; color: var(--ink-2); margin-bottom: 12px; }
+      .profile-box input[type="text"], .profile-box input[type="url"] { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); min-height: 2.75rem; font-weight: 500; width: 100%; }
+      .avatar-swatches { display: flex; gap: 9px; flex-wrap: wrap; margin: 4px 0 14px; }
+      .avatar-swatches button { width: 42px; height: 42px; min-height: 42px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; transition: transform .18s ease, border-color .18s ease; }
+      .avatar-swatches button:hover { transform: scale(1.12); }
+      .avatar-swatches button[aria-pressed="true"] { border-color: #fff; transform: scale(1.12); }
+      .sub-line { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .93rem; }
+      .sub-line:last-child { border-bottom: 0; }
+      .sub-line span { color: var(--ink-2); }
+      .sub-line strong { text-align: right; }
+      .profile-note { font-size: .86rem; color: var(--ink-2); line-height: 1.55; margin-top: 14px; }
+      .profile-note strong { color: var(--ink); }
+      @media (prefers-reduced-motion: no-preference) { .profile-card { animation: shelfIn .5s cubic-bezier(.21,.61,.35,1) both; } }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       [hidden] { display: none !important; }
     </style>
@@ -586,28 +671,30 @@
       <button class="icon-btn" type="button" id="topGearBtn" aria-label="Configurações e painel do dono"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
     </header>
     <nav class="pill-nav" id="pillNav" aria-label="Seções">
-      <button class="pill" type="button" data-nav="inicio" aria-pressed="true">⌂ Início</button>
-      <button class="pill" type="button" data-nav="tv" aria-pressed="false">▣ TV ao Vivo</button>
-      <button class="pill" type="button" data-nav="filmes" aria-pressed="false">🎬 Filmes</button>
-      <button class="pill" type="button" data-nav="series" aria-pressed="false">▷ Séries</button>
-      <button class="pill" type="button" data-nav="infantil" aria-pressed="false">☺ Infantil</button>
-      <button class="pill" type="button" data-nav="esportes" aria-pressed="false">🏆 Esportes</button>
-      <button class="pill" type="button" data-nav="favoritos" aria-pressed="false">★ Favoritos</button>
-      <button class="pill" type="button" data-nav="guia" aria-pressed="false">🕐 Guia TV</button>
+      <button class="pill" type="button" data-nav="inicio" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.8"/></svg>Início</button>
+      <button class="pill" type="button" data-nav="tv" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="13" rx="2"/><path d="m17 2.5-5 4.5-5-4.5"/></svg>TV ao Vivo</button>
+      <button class="pill" type="button" data-nav="filmes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3.6 4.2A1 1 0 0 1 4.5 3.5h15.2a1 1 0 0 1 .9 1.2L20 10H3.4Z"/><path d="m7.5 4-1 6M12.5 4l-1 6M17.5 4l-1 6"/></svg>Filmes</button>
+      <button class="pill" type="button" data-nav="series" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m10.2 9.3 5 2.7-5 2.7Z" fill="currentColor" stroke="none"/></svg>Séries</button>
+      <button class="pill" type="button" data-nav="animes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.9 8.6 19 10.5l-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"/><path d="M18.8 15.8l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8Z"/></svg>Animes</button>
+      <button class="pill" type="button" data-nav="infantil" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.4 14.2c.9 1.3 2.1 2 3.6 2s2.7-.7 3.6-2"/><circle cx="9" cy="9.8" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="9.8" r=".9" fill="currentColor" stroke="none"/></svg>Infantil</button>
+      <button class="pill" type="button" data-nav="esportes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17.5V21M7.5 3.5h9V9a4.5 4.5 0 0 1-9 0Z"/><path d="M7.5 5.5H4.2a2.3 2.3 0 0 0 .4 4.6h2.9M16.5 5.5h3.3a2.3 2.3 0 0 1-.4 4.6h-2.9"/></svg>Esportes</button>
+      <button class="pill" type="button" data-nav="favoritos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.8 2.5 5.1 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8Z"/></svg>Favoritos</button>
+      <button class="pill" type="button" data-nav="guia" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 1.9"/></svg>Guia TV</button>
     </nav>
     <aside class="sidebar" aria-label="Menu lateral">
       <span class="brand side-brand">IP<em>TV</em></span>
-      <button type="button" data-nav="inicio" aria-pressed="true">▣ Início</button>
-      <button type="button" data-nav="tv" aria-pressed="false">🖥 TV ao Vivo</button>
-      <button type="button" data-nav="filmes" aria-pressed="false">🎬 Filmes</button>
-      <button type="button" data-nav="series" aria-pressed="false">▷ Séries</button>
-      <button type="button" data-nav="infantil" aria-pressed="false">☺ Infantil</button>
-      <button type="button" data-nav="esportes" aria-pressed="false">🏆 Esportes</button>
-      <button type="button" data-nav="favoritos" aria-pressed="false">★ Favoritos</button>
-      <button type="button" data-nav="historico" aria-pressed="false">↺ Histórico</button>
-      <button type="button" data-nav="guia" aria-pressed="false">🕐 Guia TV</button>
+      <button type="button" data-nav="inicio" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.8"/></svg>Início</button>
+      <button type="button" data-nav="tv" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="13" rx="2"/><path d="m17 2.5-5 4.5-5-4.5"/></svg>TV ao Vivo</button>
+      <button type="button" data-nav="filmes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3.6 4.2A1 1 0 0 1 4.5 3.5h15.2a1 1 0 0 1 .9 1.2L20 10H3.4Z"/><path d="m7.5 4-1 6M12.5 4l-1 6M17.5 4l-1 6"/></svg>Filmes</button>
+      <button type="button" data-nav="series" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m10.2 9.3 5 2.7-5 2.7Z" fill="currentColor" stroke="none"/></svg>Séries</button>
+      <button type="button" data-nav="animes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.9 8.6 19 10.5l-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"/><path d="M18.8 15.8l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8Z"/></svg>Animes</button>
+      <button type="button" data-nav="infantil" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.4 14.2c.9 1.3 2.1 2 3.6 2s2.7-.7 3.6-2"/><circle cx="9" cy="9.8" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="9.8" r=".9" fill="currentColor" stroke="none"/></svg>Infantil</button>
+      <button type="button" data-nav="esportes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17.5V21M7.5 3.5h9V9a4.5 4.5 0 0 1-9 0Z"/><path d="M7.5 5.5H4.2a2.3 2.3 0 0 0 .4 4.6h2.9M16.5 5.5h3.3a2.3 2.3 0 0 1-.4 4.6h-2.9"/></svg>Esportes</button>
+      <button type="button" data-nav="favoritos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.8 2.5 5.1 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8Z"/></svg>Favoritos</button>
+      <button type="button" data-nav="historico" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 3.8v4.7h4.7"/><path d="M12 7.5V12l3 1.8"/></svg>Histórico</button>
+      <button type="button" data-nav="guia" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 1.9"/></svg>Guia TV</button>
       <hr class="side-sep" />
-      <button type="button" data-nav="perfil" aria-pressed="false">ⓘ Perfil / Dono</button>
+      <button type="button" data-nav="perfil" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg>Perfil / Dono</button>
     </aside>
     <nav class="bottom-nav" aria-label="Navegação inferior">
       <button type="button" data-nav="inicio" aria-pressed="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg>Início</button>
@@ -716,7 +803,7 @@
           <select id="viewerSelect">
             <option value="">Visitante (sem nome)</option>
           </select>
-          <span class="presence-note" id="presenceNote">Escolha seu nome na lista pra aparecer online e receber seus avisos pessoais.</span>
+          <span class="presence-note" id="presenceNote">Quem tem conta entra na aba Perfil e aparece aqui com o próprio nome; sem conta, você assiste como visitante.</span>
         </div>
         <button class="chips-toggle" id="chipsToggle" type="button" aria-expanded="false" aria-controls="chips">
           Categorias <span class="cur" id="chipsToggleCur">Todas</span>
@@ -725,8 +812,29 @@
         <div class="chips" id="chips" role="group" aria-label="Navegar por categoria" hidden></div>
       </div>
 
+      <!-- Configurações: tudo que é técnico mora aqui dentro, longe da tela principal -->
+      <section id="settingsSection" aria-label="Configurações" hidden>
+        <div class="shelf-head">
+          <h2>Configurações</h2>
+          <span class="shelf-count">Listas, guia de programação e opções avançadas</span>
+          <button class="btn small" type="button" id="settingsBack" style="margin-left:auto">Voltar</button>
+        </div>
+        <p style="margin:0 0 6px;color:var(--ink-2);font-size:.92rem">Aqui ficam as partes técnicas do app — trocar a lista de canais, colar uma lista M3U, ligar o guia de programação (EPG) e abrir o painel do dono. Na tela principal fica só o conteúdo pra assistir, sem complicação.</p>
+        <div id="settingsSlotLists"></div>
+        <div class="manager" style="margin-top:18px">
+          <h2>Guia de programação (EPG)</h2>
+          <p>O link do guia mora aqui nas Configurações; a grade com os programas aparece na tela <strong>Guia TV</strong>.</p>
+          <div id="settingsSlotEpg"></div>
+        </div>
+        <div class="manager" style="margin-top:18px">
+          <h2>Painel do dono</h2>
+          <p>Gestão de filmes, clientes, quem está online e avisos. Fica protegido pelo login do dono.</p>
+          <div id="settingsSlotAdm"></div>
+        </div>
+      </section>
+
       <!-- Guia de programação (EPG / XMLTV) -->
-      <section class="epg-section" id="epgSection" aria-label="Guia de programação">
+      <section class="epg-section" id="epgSection" aria-label="Guia de programação" hidden>
         <div class="shelf-head">
           <h2>Guia de programação</h2>
           <span class="shelf-count" id="epgCount">Agora e a seguir nos seus canais</span>
@@ -752,6 +860,82 @@
         <div id="inboxList"></div>
       </section>
 
+      <!-- Meu perfil: cada cliente edita o próprio nome e avatar e vê a assinatura -->
+      <section id="profileSection" aria-label="Meu perfil" hidden>
+        <div class="shelf-head">
+          <h2>Meu perfil</h2>
+          <span class="shelf-count">Seu nome, sua foto e sua assinatura</span>
+        </div>
+        <div class="profile-card">
+          <div id="profileLogin">
+            <p style="margin:0 0 12px;color:var(--ink-2);line-height:1.55">Entre com o e-mail e a senha da sua conta pra ver e editar seu perfil e acompanhar sua assinatura.</p>
+            <form class="adm-form" id="profileLoginForm">
+              <label>Seu e-mail
+                <input type="email" id="profileEmail" placeholder="voce@email.com" autocomplete="username" required />
+              </label>
+              <label>Sua senha
+                <input type="password" id="profilePass" placeholder="Senha da sua conta" autocomplete="current-password" required />
+              </label>
+              <div class="full">
+                <button class="btn primary" type="submit">Entrar</button>
+              </div>
+            </form>
+            <div class="load-msg" id="profileLoginMsg" role="status"></div>
+            <p class="profile-note"><strong>Acesso só com autorização do dono:</strong> não tem cadastro aberto nem login com Google. Quem cria a conta de cada cliente é o dono — você entra com o e-mail e a senha que ele te passar. Sem conta criada por ele, não entra.</p>
+          </div>
+          <div id="profileNoLink" hidden>
+            <p id="profileNoLinkText" style="margin:0 0 12px;color:var(--ink-2);line-height:1.55"></p>
+            <button class="btn" type="button" id="profileOutBtn1">Sair da conta</button>
+          </div>
+          <div id="profileBody" hidden>
+            <div class="profile-head">
+              <div class="avatar-big" id="profileAvatar" aria-hidden="true">?</div>
+              <div class="p-meta">
+                <div class="p-name" id="profileNameShow">Cliente</div>
+                <div class="p-sub" id="profileSubShow"></div>
+                <div class="ai-badges" id="profileBadges" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+              </div>
+            </div>
+            <div class="profile-grid">
+              <div class="profile-box">
+                <h3>Editar perfil</h3>
+                <label>Seu nome
+                  <input type="text" id="profileNameInput" autocomplete="off" maxlength="60" />
+                </label>
+                <div style="font-size:.85rem;font-weight:700;color:var(--ink-2);margin-bottom:4px">Cor do avatar</div>
+                <div class="avatar-swatches" id="profileSwatches" role="group" aria-label="Escolher a cor do avatar"></div>
+                <label>Link da sua foto (opcional)
+                  <input type="url" id="profilePhotoInput" placeholder="https://…/minha-foto.jpg" inputmode="url" />
+                </label>
+                <label class="file-label" for="profileFileInput" style="min-height:2.6rem">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5l5 5"/><path d="M4 20h16"/></svg>
+                  Enviar uma foto
+                </label>
+                <input type="file" id="profileFileInput" accept="image/*" hidden />
+                <div class="adm-actions">
+                  <button class="btn primary" type="button" id="profileSaveBtn">Salvar perfil</button>
+                  <button class="btn" type="button" id="profileAdmBtn">Painel do dono</button>
+                  <button class="btn" type="button" id="profileOutBtn">Sair</button>
+                </div>
+                <div class="load-msg" id="profileMsg" role="status"></div>
+              </div>
+              <div class="profile-box">
+                <h3>Minha assinatura</h3>
+                <div id="profileSubLines"></div>
+                <p class="profile-note">Pra renovar, pausar ou mudar qualquer coisa da assinatura, fala direto com o dono — é ele quem controla os prazos e libera as contas.</p>
+              </div>
+            </div>
+            <p class="profile-note"><strong>Sua conta foi criada pelo dono:</strong> sem cadastro aberto e sem login com Google. Você entra com o e-mail e a senha que ele te passar — ninguém entra sem a autorização dele.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cabeçalho da tela atual (nas telas de categoria) -->
+      <div class="shelf-head" id="screenHead" hidden style="margin-top:26px">
+        <h2 id="screenTitle">Início</h2>
+        <span class="shelf-count" id="screenSub"></span>
+      </div>
+
       <!-- Shelves -->
       <div id="shelves"></div>
 
@@ -766,7 +950,7 @@
       </div>
 
       <!-- Playlist manager -->
-      <section class="manager" aria-label="Gerenciar listas">
+      <section class="manager" id="listsManager" aria-label="Gerenciar listas">
         <h2>Suas listas</h2>
         <p>Troque a lista com um toque ou cole o link M3U da sua própria lista — de um provedor ou montada por você. <strong>Filmes e animes:</strong> quando a lista tiver itens nas categorias Filmes e Animação, eles ganham prateleira própria lá em cima, do jeitinho streaming.</p>
         <div class="preset-row" id="presetRow"></div>
@@ -843,17 +1027,27 @@
         <div class="sb-status" id="sbStatus" role="status"><span class="dot"></span><span id="sbStatusText">Conectando ao Supabase…</span></div>
         <details style="margin-top:12px">
           <summary style="cursor:pointer;font-weight:700;min-height:2.25rem">Configuração do Supabase (só na primeira vez)</summary>
-          <p class="note" style="margin-top:8px">O app já está ligado ao projeto <strong>easy-iptv</strong> no Supabase. Pra liberar o acesso certo de cada tabela — o público vê só o básico (catálogo, avisos gerais e os nomes pra presença, <strong>sem contato nem vencimento de ninguém</strong>) e a gestão completa fica só pro seu login de dono — rode este SQL <strong>uma única vez</strong> no painel do Supabase, em <strong>SQL Editor → New query</strong>, e clique em <strong>Run</strong>:</p>
+          <p class="note" style="margin-top:8px">O app já está ligado ao projeto <strong>easy-iptv</strong> no Supabase. Com este SQL, o acesso fica assim: <strong>visitante não vê nada de clientes</strong> (nem nome, nem vencimento); cada cliente entra com o login que <strong>você</strong> cria e só enxerga a <strong>própria</strong> assinatura e o próprio perfil; e a gestão completa é só de quem está marcado como dono. Rode <strong>uma única vez</strong> no painel do Supabase, em <strong>SQL Editor → New query</strong>, e clique em <strong>Run</strong> — antes de rodar, troque <strong>SEU_EMAIL_AQUI</strong> na última linha pelo e-mail da sua conta de dono:</p>
           <pre id="sbSql" style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-size:.78rem;line-height:1.5;white-space:pre-wrap">-- Easy IPTV: permissões do Supabase (rode uma vez)
--- Público (anon): só catálogo, avisos gerais, nomes dos clientes e presença.
--- Dono (authenticated, o seu login): gerencia tudo.
+-- Visitante (anon): só catálogo, avisos gerais e presença. NADA de clientes.
+-- Cliente logado: vê e edita SÓ a própria linha (nome e avatar) e a própria assinatura.
+-- Dono (quem estiver na tabela owners): gerencia tudo.
+
+alter table public.clients add column if not exists avatar_url text;
+alter table public.clients add column if not exists user_id uuid;
+
+create table if not exists public.owners (user_id uuid primary key);
+alter table public.owners enable row level security;
+drop policy if exists "easy_iptv_eu" on public.owners;
+create policy "easy_iptv_eu" on public.owners for select to authenticated using (user_id = auth.uid());
 
 grant select on public.movies to anon;
 grant select on public.messages to anon;
-grant select (id, name, status) on public.clients to anon;
 grant insert, update on public.sessions to anon;
+revoke select, update on public.clients from anon;
 
 grant select, insert, update, delete on public.movies, public.clients, public.messages, public.sessions to authenticated;
+grant select on public.owners to authenticated;
 grant usage, select on all sequences in schema public to anon, authenticated;
 
 alter table public.movies enable row level security;
@@ -863,7 +1057,11 @@ alter table public.sessions enable row level security;
 
 drop policy if exists "easy_iptv_anon" on public.movies;
 drop policy if exists "easy_iptv_anon" on public.clients;
+drop policy if exists "easy_iptv_perfil" on public.clients;
+drop policy if exists "easy_iptv_cliente_sel" on public.clients;
+drop policy if exists "easy_iptv_cliente_upd" on public.clients;
 drop policy if exists "easy_iptv_avisos" on public.messages;
+drop policy if exists "easy_iptv_avisos_logado" on public.messages;
 drop policy if exists "easy_iptv_presenca_ins" on public.sessions;
 drop policy if exists "easy_iptv_presenca_upd" on public.sessions;
 drop policy if exists "easy_iptv_dono" on public.movies;
@@ -873,22 +1071,74 @@ drop policy if exists "easy_iptv_dono" on public.sessions;
 
 create policy "easy_iptv_anon" on public.movies for select to anon using (true);
 create policy "easy_iptv_avisos" on public.messages for select to anon using (target_client_id is null);
-create policy "easy_iptv_anon" on public.clients for select to anon using (true);
 create policy "easy_iptv_presenca_ins" on public.sessions for insert to anon with check (true);
 create policy "easy_iptv_presenca_upd" on public.sessions for update to anon using (true) with check (true);
 
-create policy "easy_iptv_dono" on public.movies for all to authenticated using (true) with check (true);
-create policy "easy_iptv_dono" on public.clients for all to authenticated using (true) with check (true);
-create policy "easy_iptv_dono" on public.messages for all to authenticated using (true) with check (true);
-create policy "easy_iptv_dono" on public.sessions for all to authenticated using (true) with check (true);</pre>
+-- Cliente logado: enxerga a própria assinatura (e o dono enxerga todas)
+create policy "easy_iptv_cliente_sel" on public.clients for select to authenticated
+  using (user_id = auth.uid() or exists (select 1 from public.owners o where o.user_id = auth.uid()));
+-- Cliente logado: edita só a própria linha
+create policy "easy_iptv_cliente_upd" on public.clients for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+-- Avisos de quem logou: os gerais + os feitos pra ele
+create policy "easy_iptv_avisos_logado" on public.messages for select to authenticated
+  using (target_client_id is null or exists (select 1 from public.clients c where c.id = target_client_id and c.user_id = auth.uid()));
+
+-- Dono: tudo, mas só pra quem está em owners
+create policy "easy_iptv_dono" on public.movies for all to authenticated
+  using (exists (select 1 from public.owners o where o.user_id = auth.uid()))
+  with check (exists (select 1 from public.owners o where o.user_id = auth.uid()));
+create policy "easy_iptv_dono" on public.clients for all to authenticated
+  using (exists (select 1 from public.owners o where o.user_id = auth.uid()))
+  with check (exists (select 1 from public.owners o where o.user_id = auth.uid()));
+create policy "easy_iptv_dono" on public.messages for all to authenticated
+  using (exists (select 1 from public.owners o where o.user_id = auth.uid()))
+  with check (exists (select 1 from public.owners o where o.user_id = auth.uid()));
+create policy "easy_iptv_dono" on public.sessions for all to authenticated
+  using (exists (select 1 from public.owners o where o.user_id = auth.uid()))
+  with check (exists (select 1 from public.owners o where o.user_id = auth.uid()));
+
+-- Trava: sem ser dono, ninguém muda vencimento, status, contato nem o vínculo da própria linha
+create or replace function public.protect_client_cols() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.owners o where o.user_id = auth.uid()) then
+    if new.expires_at is distinct from old.expires_at
+       or new.status is distinct from old.status
+       or new.contact is distinct from old.contact then
+      raise exception 'so o dono muda a assinatura';
+    end if;
+    if new.user_id is distinct from old.user_id
+       and not (old.user_id is null and new.user_id = auth.uid()) then
+      raise exception 'vinculo invalido';
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists trg_protect_client_cols on public.clients;
+create trigger trg_protect_client_cols before update on public.clients
+  for each row execute function public.protect_client_cols();
+
+-- Ligar a conta do cliente à assinatura pelo e-mail do login (o app chama no 1º login)
+create or replace function public.claim_my_client() returns void
+language sql security definer set search_path = public as $$
+  update public.clients set user_id = auth.uid()
+  where user_id is null and lower(coalesce(contact, '')) = lower(coalesce(auth.jwt() ->> 'email', ''));
+$$;
+grant execute on function public.claim_my_client() to authenticated;
+
+-- VIRE DONO: troque pelo e-mail da SUA conta de dono e rode esta linha junto:
+insert into public.owners (user_id)
+  select id from auth.users where email = 'SEU_EMAIL_AQUI'
+  on conflict do nothing;</pre>
           <button class="btn" type="button" id="sbSqlCopy">Copiar o SQL</button>
-          <p class="note">Depois de rodar, crie o seu usuário de dono no Supabase em <strong>Authentication → Users → Add user</strong> (seu e-mail e uma senha) — é com ele que você entra no painel aqui no app. Aí recarregue esta página: o status acima vira “Conectado ao Supabase”. Visitantes <strong>não</strong> veem contato, vencimento nem a lista de quem está online: isso só aparece depois do seu login.</p>
+          <p class="note">Ordem das coisas: <strong>1)</strong> crie a sua conta de dono em <strong>Authentication → Users → Add user</strong> (seu e-mail e uma senha); <strong>2)</strong> rode o SQL acima já com o seu e-mail na última linha — é isso que te marca como dono; <strong>3)</strong> pra cada cliente, crie a conta dele no mesmo lugar (e-mail e senha que você passa pra ele) e, no cadastro do cliente aqui no painel, deixe o <strong>mesmo e-mail no campo Contato</strong> (ou cole o ID do usuário dele no campo “ID do login”): a conta se liga à assinatura sozinha no primeiro login dele. Sem login, ninguém vê nome, vencimento ou perfil de cliente nenhum — e cliente logado só mexe no próprio nome e avatar.</p>
         </details>
 
         <!-- Login do dono (Supabase Auth) -->
         <div class="auth-box" id="authBox">
-          <h3 style="margin:0 0 4px;font-size:1.08rem;font-weight:800">Acesso do dono</h3>
-          <p style="margin:0 0 14px;color:var(--ink-2);font-size:.9rem">Filmes, clientes, quem está online e mensagens ficam <strong style="color:var(--ink)">protegidos</strong>: só aparecem depois que você entra com o usuário criado no Supabase (Authentication → Users). Quem só assiste vê o catálogo, os avisos gerais e pode escolher o nome em “Assistindo como”.</p>
+          <h3 style="margin:0 0 4px;font-size:1.08rem;font-weight:800">Acesso — dono e clientes</h3>
+          <p style="margin:0 0 14px;color:var(--ink-2);font-size:.9rem">Filmes, clientes, quem está online e mensagens ficam <strong style="color:var(--ink)">protegidos</strong>: a gestão só aparece pro login marcado como <strong style="color:var(--ink)">dono</strong>; cliente logado vê só o próprio perfil e a própria assinatura, na aba Perfil. As contas (a sua e as dos clientes) são criadas por você no Supabase (Authentication → Users) — sem cadastro aberto e sem login com Google. Quem só assiste, sem conta, vê o catálogo e os avisos gerais, como visitante.</p>
           <form class="adm-form" id="authForm">
             <label>Seu e-mail
               <input type="email" id="authEmail" placeholder="voce@exemplo.com" autocomplete="username" required />
@@ -911,8 +1161,11 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
           <label>Nome do cliente *
             <input type="text" id="clName" placeholder="Ex.: Maria Silva" autocomplete="off" required />
           </label>
-          <label>Contato (WhatsApp, e-mail…)
-            <input type="text" id="clContact" placeholder="Ex.: (88) 99999-0000" autocomplete="off" />
+          <label>Contato — use o e-mail do login do cliente pra conta se ligar sozinha
+            <input type="text" id="clContact" placeholder="Ex.: cliente@email.com" autocomplete="off" />
+          </label>
+          <label>ID do login (opcional — UUID do usuário em Authentication)
+            <input type="text" id="clUserId" placeholder="Ex.: 8f3c… (pode deixar vazio)" autocomplete="off" />
           </label>
           <label>Assinatura vence em
             <input type="date" id="clExpires" />
@@ -1283,9 +1536,12 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         query: "",
         favoritesOnly: false,
         historyOnly: false,
+        onlyMine: false, /* abas Filmes/Séries/Animes: só títulos do catálogo, nada de canal ao vivo */
+        liveOnly: false, /* aba Canais: só canais ao vivo, nada de título do catálogo */
         history: [],
         featuredIdx: 0,
         navKey: "inicio",
+        screen: "inicio", /* inicio | grid | guia | perfil | config — cada aba é uma tela */
         showHttp: false,
         visible: 60,
         favorites: {}, /* url -> true, só nesta sessão */
@@ -1505,6 +1761,13 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
       function playChannel(ch, opts) {
         if (!ch) return;
         opts = opts || {};
+        /* Tocar num título leva pra tela do player (a tela Início) */
+        if (state.screen !== "inicio") {
+          state.navKey = "inicio"; state.category = "Todos";
+          state.onlyMine = false; state.liveOnly = false; state.favoritesOnly = false; state.historyOnly = false;
+          state.query = ""; var si2 = document.getElementById("search"); if (si2) si2.value = "";
+          showScreen("inicio"); syncNavUI(); render();
+        }
         state.current = ch;
         if (ch.group !== "Teste") { state.history = [ch.url].concat(state.history.filter(function (u) { return u !== ch.url; })).slice(0, 30); }
         if (!opts.keepTried) state.autoTried[ch.url] = {};
@@ -1623,7 +1886,7 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
           var b = document.createElement("button"); b.type = "button";
           b.setAttribute("aria-pressed", idx === state.featuredIdx ? "true" : "false");
           b.setAttribute("aria-label", "Destaque: " + it.ch.name);
-          b.addEventListener("click", function () { state.featuredIdx = idx; updateHero(); });
+          b.addEventListener("click", function () { state.featuredIdx = idx; var he = document.getElementById("playerEmpty"); if (he) { he.classList.remove("hero-cycle"); void he.offsetWidth; he.classList.add("hero-cycle"); } updateHero(); });
           box.appendChild(b);
         });
       }
@@ -1719,6 +1982,8 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
       function filtered() {
         var q = state.query.trim().toLowerCase();
         function matches(ch) {
+          if (state.onlyMine && !ch.mine) return false;
+          if (state.liveOnly && ch.mine) return false;
           if (state.historyOnly && state.history.indexOf(ch.url) === -1) return false;
           if (state.favoritesOnly && !state.favorites[ch.url]) return false;
           if (state.category !== "Todos" && catLabel(ch.group) !== state.category) return false;
@@ -1729,7 +1994,7 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         return state.myItems.filter(matches).concat(visibleChannels().filter(matches));
       }
       function isGridMode() {
-        return state.historyOnly || state.favoritesOnly || state.category !== "Todos" || state.query.trim() !== "";
+        return state.onlyMine || state.liveOnly || state.historyOnly || state.favoritesOnly || state.category !== "Todos" || state.query.trim() !== "";
       }
       function categories() {
         var counts = {};
@@ -1863,13 +2128,15 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
           vm.setAttribute("aria-label", "Ver mais de " + title);
           vm.addEventListener("click", function () {
             if (title === "Minha lista") { goNav("favoritos"); return; }
-            if (title === "Meus filmes") { state.category = "Filmes"; }
-            else {
-              var found = null;
-              Object.keys(SHELF_TITLES).forEach(function (k) { if (SHELF_TITLES[k] === title) found = k; });
-              state.category = found || (categories().some(function (c) { return c.label === title; }) ? title : "Todos");
-            }
-            state.favoritesOnly = false; state.historyOnly = false; state.visible = 60; syncNavUI(); render();
+            if (title === "Meus filmes" || title === "Filmes") { goNav("filmes"); return; }
+            if (title === "Animes e desenhos") { goNav("animes"); return; }
+            if (title === "Séries") { goNav("series"); return; }
+            if (title === "Infantil") { goNav("infantil"); return; }
+            if (title === "Esportes") { goNav("esportes"); return; }
+            var found = null;
+            Object.keys(SHELF_TITLES).forEach(function (k) { if (SHELF_TITLES[k] === title) found = k; });
+            state.category = found || (categories().some(function (c) { return c.label === title; }) ? title : "Todos");
+            state.favoritesOnly = false; state.historyOnly = false; state.onlyMine = false; state.liveOnly = false; state.visible = 60; syncNavUI(); render();
             document.getElementById("grid").scrollIntoView({ behavior: "smooth", block: "start" });
           });
           head.appendChild(vm);
@@ -2023,23 +2290,23 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         }
         var home = mkChip("Início", !isGridMode());
         home.addEventListener("click", function () {
-          state.category = "Todos"; state.favoritesOnly = false; state.historyOnly = false; state.navKey = "inicio"; syncNavUI(); state.query = "";
+          state.category = "Todos"; state.favoritesOnly = false; state.historyOnly = false; state.onlyMine = false; state.liveOnly = false; state.navKey = "inicio"; syncNavUI(); state.query = "";
           document.getElementById("search").value = "";
-          state.visible = 60; state.chipsOpen = false; render();
+          state.visible = 60; state.chipsOpen = false; showScreen("inicio"); render();
         });
         chipsEl.appendChild(home);
 
         var favCount = Object.keys(state.favorites).length;
-        var fav = mkChip("★ Minha lista", state.favoritesOnly, favCount);
+        var fav = mkChip("Minha lista", state.favoritesOnly, favCount);
         fav.addEventListener("click", function () {
-          state.favoritesOnly = true; state.historyOnly = false; state.navKey = "favoritos"; syncNavUI(); state.visible = 60; state.chipsOpen = false; render();
+          state.favoritesOnly = true; state.historyOnly = false; state.onlyMine = false; state.liveOnly = false; state.navKey = "favoritos"; syncNavUI(); state.visible = 60; state.chipsOpen = false; showScreen("grid"); render();
         });
         chipsEl.appendChild(fav);
 
         cats.forEach(function (c) {
           var chip = mkChip(shelfTitle(c.label), state.category === c.label && !state.favoritesOnly, c.n);
           chip.addEventListener("click", function () {
-            state.category = c.label; state.favoritesOnly = false; state.historyOnly = false; state.visible = 60; state.chipsOpen = false; render();
+            state.category = c.label; state.favoritesOnly = false; state.historyOnly = false; state.onlyMine = false; state.liveOnly = false; state.visible = 60; state.chipsOpen = false; showScreen("grid"); render();
           });
           chipsEl.appendChild(chip);
         });
@@ -2056,6 +2323,20 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
       function render() {
         renderChips();
         updateHero();
+        /* Cabeçalho da tela atual: cada tela de categoria se apresenta sozinha */
+        if (typeof screenHeadEl !== "undefined" && screenHeadEl) {
+          var scrTitles = { tv: "TV ao Vivo · Canais", filmes: "Filmes", series: "Séries", animes: "Animes", infantil: "Infantil", esportes: "Esportes", favoritos: "Minha lista", historico: "Histórico" };
+          var scrSubs = { tv: "Só canais ao vivo", filmes: "Só filmes do catálogo — canais ficam na tela Canais", series: "Só séries do catálogo — canais ficam na tela Canais", animes: "Só animes do catálogo — canais ficam na tela Canais", infantil: "Só conteúdo infantil", esportes: "Só esportes" };
+          if (isGridMode() && state.screen === "grid") {
+            screenHeadEl.hidden = false;
+            var tt = document.getElementById("screenTitle");
+            if (tt) tt.textContent = state.query.trim() ? "Resultados da busca" : (scrTitles[state.navKey] || shelfTitle(state.category));
+            var ss = document.getElementById("screenSub");
+            if (ss) ss.textContent = state.query.trim() ? "" : (scrSubs[state.navKey] || "");
+          } else {
+            screenHeadEl.hidden = true;
+          }
+        }
         if (typeof renderInbox === "function") renderInbox();
         var totalHttps = state.channels.filter(function (c) { return isHttps(c.url); }).length;
 
@@ -2085,6 +2366,12 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         if (list.length === 0) {
           emptyText.textContent = state.historyOnly
             ? "Você ainda não assistiu nada nesta sessão. Toque em um canal e ele aparece aqui no Histórico."
+            : state.onlyMine
+            ? (state.navKey === "series"
+              ? "Nenhuma série no catálogo ainda. Séries de verdade (do catálogo do dono) aparecem aqui — canais ao vivo ficam só na aba Canais."
+              : state.navKey === "animes"
+              ? "Nenhum anime no catálogo ainda. Animes de verdade (do catálogo do dono) aparecem aqui — canais ao vivo ficam só na aba Canais."
+              : "Nenhum filme no catálogo ainda. Filmes de verdade (do catálogo do dono) aparecem aqui — canais ao vivo ficam só na aba Canais.")
             : state.favoritesOnly
             ? "Em breve aqui: você ainda não favoritou nenhum canal nesta sessão. Toque na estrela de um canal pra ele aparecer aqui."
             : "Nada por aqui ainda — em breve novos títulos. Tente outra busca ou volte pro Início.";
@@ -2102,7 +2389,10 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         clearTimeout(searchTimer);
         var v = e.target.value;
         searchTimer = setTimeout(function () {
-          state.query = v; state.visible = 60; render();
+          state.query = v; state.visible = 60;
+          if (v.trim() && state.screen === "inicio") showScreen("grid");
+          else if (!v.trim() && state.screen === "grid" && state.navKey === "inicio") showScreen("inicio");
+          render();
         }, 160);
       });
 
@@ -2204,20 +2494,26 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         state.navKey = key;
         state.query = ""; var si = document.getElementById("search"); if (si) si.value = "";
         state.visible = 60; state.historyOnly = false; state.favoritesOnly = false; state.category = "Todos";
-        if (key === "filmes") state.category = "Filmes";
-        else if (key === "series") state.category = "Séries";
+        state.onlyMine = false; state.liveOnly = false;
+        /* Cada aba só com o conteúdo dela: canal ao vivo não entra em Filmes/Séries/Animes */
+        if (key === "tv") state.liveOnly = true;
+        else if (key === "filmes") { state.category = "Filmes"; state.onlyMine = true; }
+        else if (key === "series") { state.category = "Séries"; state.onlyMine = true; }
+        else if (key === "animes") { state.category = "Animação"; state.onlyMine = true; }
         else if (key === "infantil") state.category = "Infantil";
         else if (key === "esportes") state.category = "Esportes";
         else if (key === "favoritos") state.favoritesOnly = true;
         else if (key === "historico") state.historyOnly = true;
-        else if (key === "guia") { syncNavUI(); document.getElementById("epgSection").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+        else if (key === "guia") { syncNavUI(); showScreen("guia"); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
         else if (key === "perfil") {
           syncNavUI();
-          if (admPanel.hidden) admToggle.click();
-          else admPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+          showScreen("perfil");
+          if (typeof renderProfile === "function") renderProfile();
+          window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
-        /* "tv" e "inicio" voltam pras prateleiras */
+        /* Cada aba abre a tela dela: Início com banner e prateleiras; as outras, só o conteúdo delas */
+        showScreen(key === "inicio" ? "inicio" : "grid");
         syncNavUI(); render();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -2229,15 +2525,70 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
       var topSearchBtn = document.getElementById("topSearchBtn");
       if (topSearchBtn) topSearchBtn.addEventListener("click", function () { var s = document.getElementById("search"); s.scrollIntoView({ behavior: "smooth", block: "center" }); s.focus(); });
       var topBellBtn = document.getElementById("topBellBtn");
-      if (topBellBtn) topBellBtn.addEventListener("click", function () { var ib = document.getElementById("inbox"); if (ib && !ib.hidden) ib.scrollIntoView({ behavior: "smooth" }); else document.getElementById("epgSection").scrollIntoView({ behavior: "smooth" }); });
+      if (topBellBtn) topBellBtn.addEventListener("click", function () { goNav("inicio"); setTimeout(function () { var ib = document.getElementById("inbox"); if (ib && !ib.hidden) ib.scrollIntoView({ behavior: "smooth" }); }, 350); });
       var topGearBtn = document.getElementById("topGearBtn");
-      if (topGearBtn) topGearBtn.addEventListener("click", function () { goNav("perfil"); });
+      if (topGearBtn) topGearBtn.addEventListener("click", function () { openSettings(); });
+      /* ---------- Configurações: as partes técnicas moram aqui dentro ---------- */
+      var settingsSection = document.getElementById("settingsSection");
+      (function moveTechnicalIntoSettings() {
+        var slotL = document.getElementById("settingsSlotLists");
+        var lm = document.getElementById("listsManager");
+        if (slotL && lm) slotL.appendChild(lm);
+        /* Da guia, só a parte técnica (link do EPG) vai pras Configurações;
+           a grade de programas fica na tela Guia TV. */
+        var slotE = document.getElementById("settingsSlotEpg");
+        var ep = document.getElementById("epgSection");
+        if (slotE && ep) {
+          var tb = ep.querySelector(".epg-toolbar");
+          if (tb) slotE.appendChild(tb);
+          var note = ep.querySelector("p");
+          if (note) slotE.appendChild(note);
+        }
+        var slotA = document.getElementById("settingsSlotAdm");
+        var at = document.getElementById("admToggle");
+        if (slotA && at) slotA.appendChild(at);
+        var adm = document.getElementById("admPanel");
+        if (adm && settingsSection) settingsSection.appendChild(adm);
+      })();
+      /* ---------- Telas: cada aba é uma tela própria, sem página única rolando ---------- */
+      var playerShellEl = document.querySelector(".player-shell");
+      var screenHeadEl = document.getElementById("screenHead");
+      function showScreen(name) {
+        state.screen = name;
+        var isHome = name === "inicio";
+        var isContent = isHome || name === "grid";
+        if (playerShellEl) playerShellEl.hidden = !isHome;
+        if (typeof fallbackPanel !== "undefined" && fallbackPanel) fallbackPanel.style.display = isHome ? "" : "none";
+        var tb = document.getElementById("toolbar");
+        if (tb) tb.hidden = !isContent;
+        var ep = document.getElementById("epgSection");
+        if (ep) ep.hidden = name !== "guia";
+        var ps = document.getElementById("profileSection");
+        if (ps) ps.hidden = name !== "perfil";
+        if (settingsSection) settingsSection.hidden = name !== "config";
+        if (!isContent) {
+          shelvesEl.hidden = true;
+          grid.hidden = true;
+          emptyState.hidden = true;
+          moreRow.hidden = true;
+          if (screenHeadEl) screenHeadEl.hidden = true;
+          var ib = document.getElementById("inbox");
+          if (ib) ib.hidden = true;
+        }
+      }
+      function openSettings() {
+        showScreen("config");
+        if (settingsSection) settingsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      function closeSettings() { if (state.screen === "config") showScreen("inicio"); }
+      function hideProfile() { if (state.screen === "perfil") showScreen("inicio"); }
+      var settingsBackBtn = document.getElementById("settingsBack");
+      if (settingsBackBtn) settingsBackBtn.addEventListener("click", function () { goNav("inicio"); });
       var heroInfoBtn = document.getElementById("heroInfo");
       if (heroInfoBtn) heroInfoBtn.addEventListener("click", function () {
         var open = heroInfoBtn.getAttribute("aria-expanded") === "true";
         heroInfoBtn.setAttribute("aria-expanded", open ? "false" : "true");
         heroDesc.style.display = open ? "" : "block";
-        if (!open) document.getElementById("epgSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
       function tickClock() {
         var c = document.getElementById("topClock"), d = document.getElementById("topDate");
@@ -2247,6 +2598,16 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         if (d) d.textContent = now.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", weekday: "short" });
       }
       tickClock(); setInterval(tickClock, 30000);
+      /* Banner estilo Netflix: troca o destaque sozinho a cada 9s, com fade/slide */
+      setInterval(function () {
+        if (document.hidden || state.current) return;
+        var pool = featuredPool();
+        if (pool.length < 2) return;
+        state.featuredIdx = (state.featuredIdx + 1) % pool.length;
+        var heroEl = document.getElementById("playerEmpty");
+        if (heroEl) { heroEl.classList.remove("hero-cycle"); void heroEl.offsetWidth; heroEl.classList.add("hero-cycle"); }
+        updateHero();
+      }, 9000);
       /* Sino acende quando há avisos */
       setInterval(function () { var bd = document.getElementById("bellDot"); var ib = document.getElementById("inbox"); if (bd && ib) bd.hidden = ib.hidden; }, 2000);
 
@@ -2308,6 +2669,7 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
       }
       window.addEventListener("scroll", onScroll, { passive: true });
       onScroll();
+      showScreen("inicio");
 
       /* ---------- Painel adm: seus filmes, seus servidores ---------- */
       var admPanel = document.getElementById("admPanel");
@@ -2493,7 +2855,8 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(SB_URL, SB_KEY);
       } catch (e) { sb = null; }
 
-      var sbUser = null; /* dono logado via Supabase Auth */
+      var sbUser = null; /* quem logou via Supabase Auth (dono ou cliente) */
+      var sbIsOwner = false; /* true só se o login estiver na tabela owners */
       var sbClients = [];
       var sbMessages = [];
       var sbSessions = [];
@@ -2621,6 +2984,21 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         }
         return null;
       }
+      /* A linha do cliente dono deste login (user_id ligado pelo dono ou pelo 1º login) */
+      function myClientRow() {
+        if (!sbUser) return null;
+        for (var i = 0; i < sbClients.length; i++) {
+          if (sbClients[i].user_id && String(sbClients[i].user_id) === String(sbUser.id)) return sbClients[i];
+        }
+        return null;
+      }
+      /* Quem o perfil mostra: o próprio cliente logado; pro dono, o cliente escolhido */
+      function myClient() {
+        var mine = myClientRow();
+        if (mine) return mine;
+        if (sbIsOwner && sbViewerId) return clientById(sbViewerId);
+        return null;
+      }
       function sortClients(rows) {
         return rows.slice().sort(function (a, b) {
           var da = a.expires_at ? String(a.expires_at) : "9999";
@@ -2628,35 +3006,32 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
           return da < db ? -1 : da > db ? 1 : 0;
         });
       }
-      /* Leitura pública: só id, nome e status (nunca contato/vencimento) —
-         alimenta o seletor "Assistindo como" de quem assiste. */
+      /* Clientes NÃO são públicos: sem login, ninguém vê nome, vencimento ou perfil.
+         Com login, o banco devolve todas as linhas pro dono e só a própria pro cliente. */
       function sbLoadClients() {
         if (!sb) return Promise.resolve();
-        return sb.from("clients").select("id,name,status").then(function (r) {
-          if (r && r.error) {
-            if (String(r.error.code) === "42501" || /permission denied/i.test(r.error.message || "")) { sbPermError = true; sbStatusSummary(); }
-            return;
-          }
-          /* Se já temos os dados completos (dono logado), não rebaixa pra versão pública */
-          var hasFull = sbClients.some(function (c) { return typeof c.expires_at !== "undefined"; });
-          if (!hasFull) sbClients = sortClients((r && r.data) || []);
+        if (!sbUser) {
+          sbClients = [];
           renderClients();
           renderOnline();
-          renderInbox();
+          if (typeof renderProfile === "function") renderProfile();
           sbStatusSummary();
-        }, function () {});
-      }
-      /* Leitura completa (contato, vencimento): só com o dono logado. */
-      function sbLoadClientsFull() {
-        if (!sb || !sbUser) return Promise.resolve();
+          return Promise.resolve();
+        }
         return sbList("clients").then(function (rows) {
-          if (rows.length || !sbClients.length) sbClients = sortClients(rows);
+          sbClients = sortClients(rows);
+          if (!sbIsOwner) {
+            var mine = myClientRow();
+            if (mine) sbViewerId = String(mine.id);
+          }
           renderClients();
           renderOnline();
           renderInbox();
+          if (typeof renderProfile === "function") renderProfile();
           sbStatusSummary();
         });
       }
+      function sbLoadClientsFull() { return sbLoadClients(); }
       function syncClientSelects() {
         /* Destino das mensagens */
         if (msgTargetEl) {
@@ -2691,6 +3066,7 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
       }
       function renderClients() {
         syncClientSelects();
+        if (typeof renderProfile === "function") renderProfile();
         if (!clientListEl) return;
         clientListEl.innerHTML = "";
         if (!sbClients.length) {
@@ -2813,10 +3189,12 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
           var contact = document.getElementById("clContact").value.trim();
           var expires = clExpiresEl.value || null;
           var status = document.getElementById("clStatus").value;
+          var userIdEl = document.getElementById("clUserId");
+          var userId = userIdEl ? userIdEl.value.trim() : "";
           if (!name) { setClientMsg("Preencha o nome do cliente.", true); return; }
-          sb.from("clients").insert({
-            name: name, contact: contact || null, expires_at: expires, status: status
-          }).then(function (r) {
+          var payload = { name: name, contact: contact || null, expires_at: expires, status: status };
+          if (userId) payload.user_id = userId;
+          sb.from("clients").insert(payload).then(function (r) {
             if (r && r.error) { setClientMsg("Não consegui salvar o cliente: " + r.error.message, true); return; }
             e.target.reset();
             var nd = new Date(); nd.setDate(nd.getDate() + 30);
@@ -2830,7 +3208,7 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
       /* ---------- Quem está online (sessions) ---------- */
       function sbLoadSessions() {
         /* A lista de quem está online é só do dono logado — visitante não lê sessions. */
-        if (!sbUser) { sbSessions = []; sbOnlineCount = 0; renderOnline(); return Promise.resolve(); }
+        if (!sbIsOwner) { sbSessions = []; sbOnlineCount = 0; renderOnline(); return Promise.resolve(); }
         return sbList("sessions").then(function (rows) {
           sbSessions = rows.slice().sort(function (a, b) {
             return String(b.last_seen || "") < String(a.last_seen || "") ? -1 : 1;
@@ -2947,6 +3325,7 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
           sbViewerId = viewerSelectEl.value || "";
           presenceBeat();
           renderInbox();
+          if (typeof renderProfile === "function") renderProfile();
         });
       }
       setInterval(presenceBeat, 30000);
@@ -3057,11 +3436,261 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         });
       }
 
-      /* ---------- Login do dono: a gestão só aparece depois de entrar ---------- */
+      /* ---------- Meu perfil: nome e avatar editáveis + assinatura do cliente ---------- */
+      var profilePendingAvatar = null; /* null = sem mudança; "hue:N" | URL | data: */
+      var profileSwatchHues = [8, 28, 48, 95, 140, 190, 220, 265, 320];
+      function profileAvatarOf(c) {
+        if (profilePendingAvatar !== null) return profilePendingAvatar;
+        return (c && c.avatar_url) ? String(c.avatar_url) : "";
+      }
+      function paintProfileAvatar(c) {
+        var box = document.getElementById("profileAvatar");
+        if (!box || !c) return;
+        var v = profileAvatarOf(c);
+        box.innerHTML = "";
+        if (/^(https?:|data:image)/i.test(v)) {
+          var im = document.createElement("img");
+          im.src = v; im.alt = "";
+          im.onerror = function () { paintProfileAvatarFallback(c); };
+          box.style.background = "#222";
+          box.appendChild(im);
+        } else { paintProfileAvatarFallback(c); }
+        /* marca a cor escolhida nos swatches */
+        var sw = document.getElementById("profileSwatches");
+        if (sw) {
+          var cur = v.indexOf("hue:") === 0 ? v.slice(4) : "";
+          sw.querySelectorAll("button").forEach(function (b) {
+            b.setAttribute("aria-pressed", b.getAttribute("data-hue") === cur ? "true" : "false");
+          });
+        }
+      }
+      function paintProfileAvatarFallback(c) {
+        var box = document.getElementById("profileAvatar");
+        if (!box) return;
+        var v = profileAvatarOf(c);
+        var hue = v.indexOf("hue:") === 0 ? parseInt(v.slice(4), 10) : artHue(c.name || "C");
+        if (isNaN(hue)) hue = artHue(c.name || "C");
+        box.style.background = "linear-gradient(140deg, hsl(" + hue + ",62%,42%) 0%, hsl(" + ((hue + 40) % 360) + ",58%,22%) 100%)";
+        box.textContent = initials(c.name || "C");
+      }
+      function renderProfile() {
+        var sec = document.getElementById("profileSection");
+        if (!sec) return;
+        var loginBox = document.getElementById("profileLogin");
+        var noLink = document.getElementById("profileNoLink");
+        var body = document.getElementById("profileBody");
+        var c = myClient();
+        if (!sbUser) {
+          if (loginBox) loginBox.hidden = false;
+          if (noLink) noLink.hidden = true;
+          if (body) body.hidden = true;
+          return;
+        }
+        if (!c) {
+          if (loginBox) loginBox.hidden = true;
+          if (noLink) {
+            noLink.hidden = false;
+            var nl = document.getElementById("profileNoLinkText");
+            if (nl) nl.textContent = sbIsOwner
+              ? "Você entrou como dono. Escolha um cliente em “Assistindo como” pra ver o perfil e a assinatura dele aqui — a gestão completa fica em Configurações → Painel do dono."
+              : "Você entrou, mas sua conta ainda não está ligada a uma assinatura. Fala com o dono: ele liga o seu login ao seu cadastro e aí seu perfil, seu status e sua data limite aparecem aqui.";
+          }
+          if (body) body.hidden = true;
+          return;
+        }
+        if (loginBox) loginBox.hidden = true;
+        if (noLink) noLink.hidden = true;
+        if (body) body.hidden = false;
+        paintProfileAvatar(c);
+        var nameShow = document.getElementById("profileNameShow");
+        if (nameShow) nameShow.textContent = c.name || "Cliente";
+        var subShow = document.getElementById("profileSubShow");
+        if (subShow) subShow.textContent = (c.user_id && String(c.user_id) === String(sbUser.id)) ? "É você quem está assistindo agora" : "Perfil deste cliente (visão do dono)";
+        var badges = document.getElementById("profileBadges");
+        if (badges) {
+          badges.innerHTML = "";
+          var st = String(c.status || "ativo").toLowerCase();
+          badges.appendChild(mkBadge(st === "cancelado" ? "Assinatura cancelada" : "Assinatura ativa", st === "cancelado" ? "bad" : "ok"));
+          var dl = daysLeft(c.expires_at);
+          if (typeof c.expires_at !== "undefined" && c.expires_at && dl !== null && st !== "cancelado") {
+            badges.appendChild(mkBadge(dl < 0 ? "Vencida há " + Math.abs(dl) + "d" : dl === 0 ? "Vence hoje" : "Vence em " + dl + "d", dl < 0 ? "bad" : dl <= 7 ? "warn" : ""));
+          }
+        }
+        var nameInput = document.getElementById("profileNameInput");
+        if (nameInput && document.activeElement !== nameInput) nameInput.value = c.name || "";
+        var photoInput = document.getElementById("profilePhotoInput");
+        if (photoInput && document.activeElement !== photoInput) {
+          var av = (c.avatar_url && /^https?:/i.test(c.avatar_url)) ? c.avatar_url : "";
+          photoInput.value = profilePendingAvatar && /^https?:/i.test(profilePendingAvatar) ? profilePendingAvatar : av;
+        }
+        var lines = document.getElementById("profileSubLines");
+        if (lines) {
+          lines.innerHTML = "";
+          function line(label, value) {
+            var d = document.createElement("div"); d.className = "sub-line";
+            var s = document.createElement("span"); s.textContent = label;
+            var b = document.createElement("strong"); b.textContent = value;
+            d.appendChild(s); d.appendChild(b); lines.appendChild(d);
+          }
+          var st2 = String(c.status || "ativo").toLowerCase();
+          line("Status", st2 === "cancelado" ? "Cancelada" : "Ativa");
+          if (typeof c.expires_at === "undefined") line("Data limite", "Não carregou neste aparelho");
+          else if (!c.expires_at) line("Data limite", "Sem data definida");
+          else line("Data limite", fmtDate(c.expires_at));
+          var dl2 = daysLeft(c.expires_at);
+          if (c.expires_at && dl2 !== null) line("Tempo restante", dl2 < 0 ? "Venceu há " + Math.abs(dl2) + (Math.abs(dl2) === 1 ? " dia" : " dias") : dl2 === 0 ? "Vence hoje" : dl2 + (dl2 === 1 ? " dia" : " dias"));
+        }
+      }
+      function setProfileMsg(t, err) { var el = document.getElementById("profileMsg"); if (!el) return; el.textContent = t; el.className = "load-msg show" + (err ? " err" : ""); }
+      (function initProfile() {
+        var sw = document.getElementById("profileSwatches");
+        if (sw) {
+          profileSwatchHues.forEach(function (h) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.setAttribute("data-hue", String(h));
+            b.setAttribute("aria-pressed", "false");
+            b.setAttribute("aria-label", "Avatar nesta cor");
+            b.style.background = "linear-gradient(140deg, hsl(" + h + ",62%,42%), hsl(" + ((h + 40) % 360) + ",58%,22%))";
+            b.addEventListener("click", function () {
+              profilePendingAvatar = "hue:" + h;
+              var c = myClient();
+              if (c) paintProfileAvatar(c);
+            });
+            sw.appendChild(b);
+          });
+        }
+        var loginForm = document.getElementById("profileLoginForm");
+        if (loginForm) loginForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          sbSignIn(document.getElementById("profileEmail").value.trim(), document.getElementById("profilePass").value, setProfileLoginMsg);
+        });
+        ["profileOutBtn", "profileOutBtn1"].forEach(function (id) {
+          var ob = document.getElementById(id);
+          if (ob) ob.addEventListener("click", function () { sbSignOut(); });
+        });
+        var photo = document.getElementById("profilePhotoInput");
+        if (photo) photo.addEventListener("input", function () {
+          var v = photo.value.trim();
+          profilePendingAvatar = v ? v : null;
+          var c = myClient();
+          if (c) paintProfileAvatar(c);
+        });
+        var file = document.getElementById("profileFileInput");
+        if (file) file.addEventListener("change", function () {
+          var f = file.files && file.files[0];
+          if (!f) return;
+          var url = URL.createObjectURL(f);
+          var img = new Image();
+          img.onload = function () {
+            var cv = document.createElement("canvas");
+            cv.width = 160; cv.height = 160;
+            var ctx = cv.getContext("2d");
+            var side = Math.min(img.width, img.height);
+            ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 160, 160);
+            URL.revokeObjectURL(url);
+            profilePendingAvatar = cv.toDataURL("image/jpeg", 0.82);
+            var c = myClient();
+            if (c) paintProfileAvatar(c);
+            setProfileMsg("Foto pronta — toque em “Salvar perfil” pra guardar.", false);
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); setProfileMsg("Não consegui ler essa foto. Tente outra.", true); };
+          img.src = url;
+          file.value = "";
+        });
+        var admBtn = document.getElementById("profileAdmBtn");
+        if (admBtn) admBtn.addEventListener("click", function () {
+          if (typeof admPanel !== "undefined" && admPanel && typeof admToggle !== "undefined" && admToggle) {
+            openSettings();
+            if (admPanel.hidden) admToggle.click();
+            else admPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+        var save = document.getElementById("profileSaveBtn");
+        if (save) save.addEventListener("click", function () {
+          var c = myClient();
+          if (!c) { setProfileMsg("Entre com sua conta e tenha uma assinatura ligada a ela pra salvar o perfil.", true); return; }
+          var name = document.getElementById("profileNameInput").value.trim();
+          if (!name) { setProfileMsg("O nome não pode ficar vazio.", true); return; }
+          var updates = { name: name };
+          if (profilePendingAvatar !== null) updates.avatar_url = profilePendingAvatar;
+          function appliedLocally(note) {
+            c.name = name;
+            if (profilePendingAvatar !== null) c.avatar_url = profilePendingAvatar;
+            profilePendingAvatar = null;
+            renderClients();
+            if (typeof presenceBeat === "function") presenceBeat();
+            setProfileMsg(note, false);
+          }
+          if (!sb) { appliedLocally("Perfil atualizado aqui neste aparelho (sem conexão com a nuvem agora)."); return; }
+          setProfileMsg("Salvando…", false);
+          sb.from("clients").update(updates).eq("id", c.id).then(function (r) {
+            if (r && r.error) {
+              if (updates.avatar_url && /avatar_url/i.test(r.error.message || "")) {
+                /* Coluna do avatar ainda não existe: salva só o nome e avisa */
+                sb.from("clients").update({ name: name }).eq("id", c.id).then(function (r2) {
+                  if (r2 && r2.error) { appliedLocally("Nome atualizado neste aparelho. Pra guardar na nuvem pra sempre, o dono precisa rodar o SQL atualizado (Configurações → Painel do dono)."); return; }
+                  c.name = name; profilePendingAvatar = null;
+                  renderClients();
+                  setProfileMsg("Nome salvo na nuvem! A foto/avatar entra depois que o dono rodar o SQL atualizado do perfil.", false);
+                }, function () { appliedLocally("Nome atualizado neste aparelho."); });
+                return;
+              }
+              appliedLocally("Perfil atualizado neste aparelho. Pra salvar na nuvem, o dono precisa rodar o SQL atualizado (Configurações → Painel do dono).");
+              return;
+            }
+            appliedLocally("Perfil salvo! Seu nome e avatar já estão na nuvem, em qualquer aparelho.");
+          }, function () { appliedLocally("Perfil atualizado neste aparelho (a nuvem não respondeu agora)."); });
+        });
+      })();
+
+      /* ---------- Login (dono e clientes): a conta é criada pelo dono, sem cadastro aberto ---------- */
       var authMsgEl = document.getElementById("authMsg");
+      function setProfileLoginMsg(t, err) { var el = document.getElementById("profileLoginMsg"); if (!el) return; el.textContent = t; el.className = "load-msg show" + (err ? " err" : ""); }
+      /* Depois de logar: descobre se é o dono (tabela owners), liga a conta à assinatura
+         pelo e-mail (claim) e carrega só o que esse login pode ver. */
+      function sbAfterAuth() {
+        if (!sb || !sbUser) { sbIsOwner = false; applyAuthUI(); return Promise.resolve(); }
+        var claimP = sb.rpc ? sb.rpc("claim_my_client") : null;
+        return Promise.resolve(claimP).then(function () {}, function () {}).then(function () {
+          return sb.from("owners").select("user_id").eq("user_id", sbUser.id);
+        }).then(function (r) {
+          sbIsOwner = !!(r && r.data && r.data.length);
+        }, function () { sbIsOwner = false; }).then(function () {
+          applyAuthUI();
+          return sbLoadClients();
+        }).then(function () {
+          if (sbIsOwner) sbLoadSessions();
+          if (typeof renderProfile === "function") renderProfile();
+        });
+      }
+      function sbSignIn(email, pass, msgFn) {
+        if (!sb || !sb.auth) { if (msgFn) msgFn("Supabase indisponível neste momento — tente recarregar a página.", true); return; }
+        if (msgFn) msgFn("Entrando…", false);
+        sb.auth.signInWithPassword({ email: email, password: pass }).then(function (r) {
+          if (r && r.error) { if (msgFn) msgFn("Não consegui entrar. Confira o e-mail e a senha da conta que o dono criou pra você.", true); return; }
+          sbUser = (r && r.data && r.data.user) || sbUser;
+          if (msgFn) msgFn("Você entrou! Carregando suas coisas…", false);
+          sbAfterAuth();
+          sbLoadMessages();
+          sbLoadMovies();
+        }, function () { if (msgFn) msgFn("Falha de conexão ao entrar. Tente de novo.", true); });
+      }
+      function sbResetSession() {
+        sbUser = null; sbIsOwner = false; sbClients = []; sbViewerId = "";
+        applyAuthUI();
+        renderClients();
+        renderOnline();
+        if (typeof renderProfile === "function") renderProfile();
+        if (typeof sbLoadMessages === "function") sbLoadMessages();
+      }
+      function sbSignOut() {
+        if (!sb || !sb.auth) { sbResetSession(); return; }
+        sb.auth.signOut().then(function () { sbResetSession(); }, function () { sbResetSession(); });
+      }
       var OWNER_IDS = ["admForm", "admMsg", "admList", "admActions", "clientForm", "clientMsg", "clientList", "onlineList", "onlineActions", "msgForm", "msgMsg", "msgList"];
       function applyAuthUI() {
-        var locked = !sbUser;
+        var locked = !sbIsOwner;
         OWNER_IDS.forEach(function (id) {
           var el = document.getElementById(id);
           if (el) el.hidden = locked;
@@ -3076,42 +3705,24 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         var btn = document.getElementById("authBtn");
         if (btn) btn.textContent = sbUser ? "Você já entrou" : "Entrar";
         if (sbUser && authMsgEl) {
-          sbMsg(authMsgEl, "Logado como dono: " + (sbUser.email || "") + " — filmes, clientes, online e mensagens liberados.", false);
+          sbMsg(authMsgEl, sbIsOwner
+            ? "Logado como dono: " + (sbUser.email || "") + " — filmes, clientes, online e mensagens liberados."
+            : "Logado como cliente: " + (sbUser.email || "") + ". Sua assinatura e seu perfil ficam na aba Perfil — a gestão é só do dono.", false);
         }
+        if (typeof renderProfile === "function") renderProfile();
       }
       var authFormEl = document.getElementById("authForm");
       if (authFormEl) {
         authFormEl.addEventListener("submit", function (e) {
           e.preventDefault();
-          if (!sb || !sb.auth) { sbMsg(authMsgEl, "Supabase indisponível neste momento — tente recarregar a página.", true); return; }
-          var email = document.getElementById("authEmail").value.trim();
-          var pass = document.getElementById("authPass").value;
-          sbMsg(authMsgEl, "Entrando…", false);
-          sb.auth.signInWithPassword({ email: email, password: pass }).then(function (r) {
-            if (r && r.error) {
-              sbMsg(authMsgEl, "Não consegui entrar. Confira o e-mail e a senha do usuário criado no Supabase (Authentication → Users).", true);
-              return;
-            }
-            sbUser = (r && r.data && r.data.user) || sbUser;
-            applyAuthUI();
-            sbLoadClientsFull();
-            sbLoadSessions();
-            sbLoadMessages();
-            sbLoadMovies();
-          }, function () { sbMsg(authMsgEl, "Falha de conexão ao entrar. Tente de novo.", true); });
+          sbSignIn(document.getElementById("authEmail").value.trim(), document.getElementById("authPass").value, function (t, err) { sbMsg(authMsgEl, t, err); });
         });
       }
       var authOutEl = document.getElementById("authOut");
       if (authOutEl) {
         authOutEl.addEventListener("click", function () {
-          if (!sb || !sb.auth) return;
-          sb.auth.signOut().then(function () {
-            sbUser = null;
-            applyAuthUI();
-            sbMsg(authMsgEl, "Você saiu. A gestão voltou a ficar protegida.", false);
-            sbLoadClients();
-            renderOnline();
-          }, function () {});
+          sbSignOut();
+          sbMsg(authMsgEl, "Você saiu. A gestão voltou a ficar protegida.", false);
         });
       }
 
@@ -3121,13 +3732,15 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
         if (sbBooted || !sb) return;
         sbBooted = true;
         sbStatusSummary();
-        Promise.all([sbLoadMovies(), sbLoadClients(), sbLoadMessages()]).then(function () {
-          if (sbUser) { sbLoadClientsFull(); sbLoadSessions(); }
+        Promise.all([sbLoadMovies(), sbLoadMessages()]).then(function () {
+          if (sbUser) return sbAfterAuth();
+          return sbLoadClients();
+        }).then(function () {
           sbStatusSummary();
           presenceBeat();
         });
         setInterval(function () {
-          if (sbUser) sbLoadSessions();
+          if (sbIsOwner) sbLoadSessions();
           sbLoadMessages();
         }, 60000);
       }
@@ -3144,8 +3757,8 @@ create policy "easy_iptv_dono" on public.sessions for all to authenticated using
             var wasId = sbUser && sbUser.id;
             sbUser = u;
             applyAuthUI();
-            if (u && u.id !== wasId) { sbLoadClientsFull(); sbLoadSessions(); sbLoadMessages(); }
-            if (!u && wasId) { sbLoadClients(); renderOnline(); }
+            if (u && u.id !== wasId) { sbAfterAuth(); sbLoadMessages(); }
+            if (!u && wasId) { sbResetSession(); }
           });
         }
       } else if (sb) {
