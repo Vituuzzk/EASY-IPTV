@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Archivo+Expanded:wght@700;800&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <style>
       :root {
         color-scheme: dark;
@@ -439,6 +440,51 @@
       .adm-item .ai-sub { color: var(--ink-2); font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .adm-item .btn { flex: none; }
 
+      /* ---------- Supabase: presença, avisos, clientes ---------- */
+      .presence-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .presence-row label { font-size: .82rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+      .presence-row select {
+        padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink); min-height: 2.5rem; font-weight: 600; max-width: 100%;
+      }
+      .presence-note { font-size: .82rem; color: var(--ink-2); }
+      .inbox { margin-top: 26px; }
+      .inbox-item {
+        background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+        border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;
+      }
+      .inbox-item strong { display: block; font-size: .98rem; margin-bottom: 2px; }
+      .inbox-item p { margin: 0; color: var(--ink-2); font-size: .9rem; white-space: pre-wrap; }
+      .inbox-item .inbox-tag { font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #ff6b73; }
+      .adm-div { border: 0; border-top: 1px solid var(--line); margin: 28px 0 6px; }
+      .adm-h { margin: 20px 0 4px; font-size: 1.08rem; font-weight: 800; letter-spacing: -.01em; }
+      .adm-sub { margin: 0 0 14px; color: var(--ink-2); font-size: .9rem; }
+      .adm-sub strong { color: var(--ink); }
+      .sb-status {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+        padding: 10px 12px; font-size: .88rem; font-weight: 600; color: var(--ink-2); margin-top: 14px;
+      }
+      .sb-status .dot { width: 9px; height: 9px; border-radius: 50%; background: #2ecc71; flex: none; }
+      .badge {
+        display: inline-flex; align-items: center; gap: 5px; flex: none;
+        font-size: .72rem; font-weight: 800; letter-spacing: .04em;
+        border-radius: 999px; padding: 3px 9px; border: 1px solid var(--line); color: var(--ink-2);
+      }
+      .badge.ok { color: #7ee2a8; border-color: #1e5c38; background: rgba(46,204,113,.1); }
+      .badge.bad { color: #ff8a80; border-color: #6e2222; background: rgba(229,9,20,.12); }
+      .badge.warn { color: var(--warn-ink); border-color: #57471c; background: var(--warn-bg); }
+      .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: #2ecc71; }
+      .adm-item .row-actions { display: flex; flex-wrap: wrap; gap: 6px; flex: none; }
+      .adm-item.wrap { flex-wrap: wrap; }
+      .adm-item .ai-lines { display: flex; flex-direction: column; gap: 3px; }
+      .adm-item .ai-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+      .msg-body-text { white-space: pre-wrap; }
+      .auth-box {
+        background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+        padding: 16px; margin-top: 18px;
+      }
+
       footer { margin-top: 44px; padding: 28px 16px 8px; border-top: 1px solid #2a2a2a; color: var(--ink-2); font-size: .85rem; text-align: center; }
       footer a { color: #ff6b73; }
       .footer-brand {
@@ -544,12 +590,28 @@
             Modo adm
           </button>
         </div>
+        <div class="presence-row">
+          <label for="viewerSelect">Assistindo como</label>
+          <select id="viewerSelect">
+            <option value="">Visitante (sem nome)</option>
+          </select>
+          <span class="presence-note" id="presenceNote">Escolha seu nome na lista pra aparecer online e receber seus avisos pessoais.</span>
+        </div>
         <button class="chips-toggle" id="chipsToggle" type="button" aria-expanded="false" aria-controls="chips">
           Categorias <span class="cur" id="chipsToggleCur">Todas</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         <div class="chips" id="chips" role="group" aria-label="Navegar por categoria" hidden></div>
       </div>
+
+      <!-- Avisos (gerais e pessoais) vindos do Supabase -->
+      <section class="inbox" id="inbox" aria-label="Avisos" hidden>
+        <div class="shelf-head">
+          <h2>Avisos pra você</h2>
+          <span class="shelf-count" id="inboxCount"></span>
+        </div>
+        <div id="inboxList"></div>
+      </section>
 
       <!-- Shelves -->
       <div id="shelves"></div>
@@ -586,7 +648,7 @@
       <!-- Painel adm: filmes dos seus próprios servidores -->
       <section class="manager" id="admPanel" aria-label="Painel do administrador" hidden>
         <h2>Painel adm — Meus filmes</h2>
-        <p>Subiu um filme pro <strong>seu próprio servidor</strong>? Cadastre ele aqui com o link direto do vídeo e ele entra no catálogo, na prateleira <strong>Meus filmes</strong>, pra assistir na hora — com direito a voltar e avançar o vídeo. Vale pra arquivo <strong>.mp4</strong> (toca direto) e pra link <strong>.m3u8</strong>. Adicione só filmes seus ou de domínio público.</p>
+        <p>Subiu um filme pro <strong>seu próprio servidor</strong>? Cadastre ele aqui com o link direto do vídeo e ele entra no catálogo, na prateleira <strong>Meus filmes</strong>, pra assistir na hora — com direito a voltar e avançar o vídeo. Vale pra arquivo <strong>.mp4</strong> (toca direto) e pra link <strong>.m3u8</strong>. Com você <strong>logado como dono</strong> e o Supabase conectado (status logo abaixo), os filmes são <strong>salvos na nuvem</strong> e aparecem pra todo mundo que abrir o app, em qualquer aparelho. Sem login, nada de clientes nem de gestão aparece — é a proteção dos dados dos seus clientes. Adicione só filmes seus ou de domínio público. Logo abaixo ficam <strong>clientes, quem está online e mensagens</strong>.</p>
         <form class="adm-form" id="admForm">
           <label>Título *
             <input type="text" id="admTitle" placeholder="Ex.: Meu filme" autocomplete="off" required />
@@ -615,7 +677,7 @@
         </form>
         <div class="load-msg" id="admMsg" role="status"></div>
         <div class="adm-list" id="admList"></div>
-        <div class="adm-actions">
+        <div class="adm-actions" id="admActions">
           <button class="btn" type="button" id="admExport">Exportar lista .m3u</button>
           <label class="file-label" for="admFileInput" style="min-height:2.75rem">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5"/><path d="M4 21h16"/></svg>
@@ -623,7 +685,129 @@
           </label>
           <input type="file" id="admFileInput" accept=".m3u,.m3u8,text/plain" hidden />
         </div>
-        <p class="note">Os itens que você adiciona ficam <strong>só neste aparelho, enquanto o app estiver aberto</strong> — nada é enviado pra nenhum servidor. Pra não perder o catálogo, <strong>exporte a lista .m3u</strong>: o arquivo guarda título, capa e categoria de cada filme, e você importa de volta aqui quando quiser (ou abre em outro player). Se um filme não tocar, confira se o seu servidor libera o acesso pro navegador (CORS) — sem isso o navegador bloqueia o vídeo.</p>
+        <p class="note">Logado como dono e com o Supabase conectado, os filmes cadastrados aqui são <strong>salvos na nuvem</strong> e entram no catálogo de todo mundo; se o salvamento na nuvem falhar, o aviso acima te diz e o filme fica só neste aparelho. A <strong>exportação .m3u</strong> continua valendo como cópia de segurança: o arquivo guarda título, capa e categoria de cada filme, e você importa de volta aqui quando quiser (ou abre em outro player). Se um filme não tocar, confira se o seu servidor libera o acesso pro navegador (CORS) — sem isso o navegador bloqueia o vídeo.</p>
+
+        <hr class="adm-div" />
+        <div class="sb-status" id="sbStatus" role="status"><span class="dot"></span><span id="sbStatusText">Conectando ao Supabase…</span></div>
+        <details style="margin-top:12px">
+          <summary style="cursor:pointer;font-weight:700;min-height:2.25rem">Configuração do Supabase (só na primeira vez)</summary>
+          <p class="note" style="margin-top:8px">O app já está ligado ao projeto <strong>easy-iptv</strong> no Supabase. Pra liberar o acesso certo de cada tabela — o público vê só o básico (catálogo, avisos gerais e os nomes pra presença, <strong>sem contato nem vencimento de ninguém</strong>) e a gestão completa fica só pro seu login de dono — rode este SQL <strong>uma única vez</strong> no painel do Supabase, em <strong>SQL Editor → New query</strong>, e clique em <strong>Run</strong>:</p>
+          <pre id="sbSql" style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-size:.78rem;line-height:1.5;white-space:pre-wrap">-- Easy IPTV: permissões do Supabase (rode uma vez)
+-- Público (anon): só catálogo, avisos gerais, nomes dos clientes e presença.
+-- Dono (authenticated, o seu login): gerencia tudo.
+
+grant select on public.movies to anon;
+grant select on public.messages to anon;
+grant select (id, name, status) on public.clients to anon;
+grant insert, update on public.sessions to anon;
+
+grant select, insert, update, delete on public.movies, public.clients, public.messages, public.sessions to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+alter table public.movies enable row level security;
+alter table public.clients enable row level security;
+alter table public.messages enable row level security;
+alter table public.sessions enable row level security;
+
+drop policy if exists "easy_iptv_anon" on public.movies;
+drop policy if exists "easy_iptv_anon" on public.clients;
+drop policy if exists "easy_iptv_avisos" on public.messages;
+drop policy if exists "easy_iptv_presenca_ins" on public.sessions;
+drop policy if exists "easy_iptv_presenca_upd" on public.sessions;
+drop policy if exists "easy_iptv_dono" on public.movies;
+drop policy if exists "easy_iptv_dono" on public.clients;
+drop policy if exists "easy_iptv_dono" on public.messages;
+drop policy if exists "easy_iptv_dono" on public.sessions;
+
+create policy "easy_iptv_anon" on public.movies for select to anon using (true);
+create policy "easy_iptv_avisos" on public.messages for select to anon using (target_client_id is null);
+create policy "easy_iptv_anon" on public.clients for select to anon using (true);
+create policy "easy_iptv_presenca_ins" on public.sessions for insert to anon with check (true);
+create policy "easy_iptv_presenca_upd" on public.sessions for update to anon using (true) with check (true);
+
+create policy "easy_iptv_dono" on public.movies for all to authenticated using (true) with check (true);
+create policy "easy_iptv_dono" on public.clients for all to authenticated using (true) with check (true);
+create policy "easy_iptv_dono" on public.messages for all to authenticated using (true) with check (true);
+create policy "easy_iptv_dono" on public.sessions for all to authenticated using (true) with check (true);</pre>
+          <button class="btn" type="button" id="sbSqlCopy">Copiar o SQL</button>
+          <p class="note">Depois de rodar, crie o seu usuário de dono no Supabase em <strong>Authentication → Users → Add user</strong> (seu e-mail e uma senha) — é com ele que você entra no painel aqui no app. Aí recarregue esta página: o status acima vira “Conectado ao Supabase”. Visitantes <strong>não</strong> veem contato, vencimento nem a lista de quem está online: isso só aparece depois do seu login.</p>
+        </details>
+
+        <!-- Login do dono (Supabase Auth) -->
+        <div class="auth-box" id="authBox">
+          <h3 style="margin:0 0 4px;font-size:1.08rem;font-weight:800">Acesso do dono</h3>
+          <p style="margin:0 0 14px;color:var(--ink-2);font-size:.9rem">Filmes, clientes, quem está online e mensagens ficam <strong style="color:var(--ink)">protegidos</strong>: só aparecem depois que você entra com o usuário criado no Supabase (Authentication → Users). Quem só assiste vê o catálogo, os avisos gerais e pode escolher o nome em “Assistindo como”.</p>
+          <form class="adm-form" id="authForm">
+            <label>Seu e-mail
+              <input type="email" id="authEmail" placeholder="voce@exemplo.com" autocomplete="username" required />
+            </label>
+            <label>Sua senha
+              <input type="password" id="authPass" placeholder="Senha do Supabase" autocomplete="current-password" required />
+            </label>
+            <div class="full" style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn primary" type="submit" id="authBtn">Entrar</button>
+              <button class="btn" type="button" id="authOut" hidden>Sair</button>
+            </div>
+          </form>
+          <div class="load-msg" id="authMsg" role="status"></div>
+        </div>
+
+        <!-- Clientes e assinaturas -->
+        <h3 class="adm-h">Clientes e assinaturas</h3>
+        <p class="adm-sub">Cadastre quem assina o serviço e acompanhe a <strong>data limite</strong> de cada um. Com um toque você <strong>renova por +30 dias</strong> ou <strong>cancela</strong> a assinatura.</p>
+        <form class="adm-form" id="clientForm">
+          <label>Nome do cliente *
+            <input type="text" id="clName" placeholder="Ex.: Maria Silva" autocomplete="off" required />
+          </label>
+          <label>Contato (WhatsApp, e-mail…)
+            <input type="text" id="clContact" placeholder="Ex.: (88) 99999-0000" autocomplete="off" />
+          </label>
+          <label>Assinatura vence em
+            <input type="date" id="clExpires" />
+          </label>
+          <label>Status
+            <select id="clStatus">
+              <option value="ativo">Ativo</option>
+              <option value="cancelado">Cancelado</option>
+            </select>
+          </label>
+          <div class="full">
+            <button class="btn primary" type="submit">Adicionar cliente</button>
+          </div>
+        </form>
+        <div class="load-msg" id="clientMsg" role="status"></div>
+        <div class="adm-list" id="clientList"></div>
+
+        <!-- Quem está online -->
+        <h3 class="adm-h">Quem está online</h3>
+        <p class="adm-sub">Quem está com o app aberto <strong>agora</strong> (visto nos últimos 5 minutos), com o nome escolhido em “Assistindo como” e o canal ou filme que está tocando. A lista se atualiza sozinha a cada minuto.</p>
+        <div class="adm-list" id="onlineList"></div>
+        <div class="adm-actions" id="onlineActions">
+          <button class="btn" type="button" id="onlineRefresh">Atualizar agora</button>
+          <span class="note" id="onlineUpdated" style="margin:0"></span>
+        </div>
+
+        <!-- Mensagens -->
+        <h3 class="adm-h">Mensagens e avisos</h3>
+        <p class="adm-sub">Mande um aviso <strong>pra geral</strong> (todo mundo vê na tela inicial do app) ou <strong>só pra um cliente</strong> — o individual fica registrado aqui no seu painel, vinculado ao cliente, sem ficar público na internet.</p>
+        <form class="adm-form" id="msgForm">
+          <label>Título do aviso *
+            <input type="text" id="msgTitle" placeholder="Ex.: Manutenção hoje à noite" autocomplete="off" required />
+          </label>
+          <label>Enviar para
+            <select id="msgTarget">
+              <option value="">Todo mundo (geral)</option>
+            </select>
+          </label>
+          <label class="full">Mensagem *
+            <textarea id="msgBody" placeholder="Escreva o aviso…" required></textarea>
+          </label>
+          <div class="full">
+            <button class="btn primary" type="submit">Enviar aviso</button>
+          </div>
+        </form>
+        <div class="load-msg" id="msgMsg" role="status"></div>
+        <div class="adm-list" id="msgList"></div>
       </section>
 
       <footer>
@@ -1020,6 +1204,7 @@
         }
         startPlayback(ch, opts.mode || state.playerMode, false);
         markPlaying();
+        if (typeof presenceBeat === "function") presenceBeat();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
@@ -1495,6 +1680,7 @@
       function render() {
         renderChips();
         updateHero();
+        if (typeof renderInbox === "function") renderInbox();
         var totalHttps = state.channels.filter(function (c) { return isHttps(c.url); }).length;
 
         if (!isGridMode()) {
@@ -1704,6 +1890,7 @@
           del.setAttribute("aria-label", "Remover " + item.name);
           del.addEventListener("click", function () {
             state.myItems = state.myItems.filter(function (x) { return x !== item; });
+            if (item.sbId && typeof sbRemoveMovie === "function") sbRemoveMovie(item);
             setAdmMsg("“" + item.name + "” removido do catálogo.", false);
             renderAdmList();
             render();
@@ -1726,14 +1913,24 @@
           setAdmMsg("Esse link já está no seu catálogo.", true);
           return;
         }
-        state.myItems.unshift({
+        var newItem = {
           name: title, group: group, logo: poster, url: url,
           desc: desc, vod: true, mine: true
-        });
+        };
+        state.myItems.unshift(newItem);
         e.target.reset();
-        setAdmMsg("“" + title + "” entrou no catálogo! Tá na prateleira Meus filmes, lá no topo.", false);
         renderAdmList();
         render();
+        if (typeof sbSaveMovie === "function") {
+          sbSaveMovie(newItem, function (ok) {
+            setAdmMsg(ok
+              ? "“" + title + "” entrou no catálogo e foi salvo no Supabase — já aparece pra todo mundo."
+              : "“" + title + "” entrou no catálogo deste aparelho, mas não consegui salvar no Supabase agora. Confira a conexão e tente de novo.", !ok);
+            renderAdmList();
+          });
+        } else {
+          setAdmMsg("“" + title + "” entrou no catálogo! Tá na prateleira Meus filmes, lá no topo.", false);
+        }
       });
 
       /* Exportar: gera o .m3u com título, capa (tvg-logo) e categoria (group-title) */
@@ -1795,6 +1992,681 @@
       });
 
       renderAdmList();
+
+      /* ================================================================
+         Supabase — filmes na nuvem, clientes, quem está online, mensagens
+         Projeto: qcqdxedvjzyfjkxazrmi (chave pública/anon)
+         Tabelas: movies, clients, messages, sessions
+         ================================================================ */
+      var SB_URL = "https://qcqdxedvjzyfjkxazrmi.supabase.co";
+      var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFjcWR4ZWR2anp5ZmpreGF6cm1pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MTQ1NTYsImV4cCI6MjExMTk5MDU1Nn0.57BbPyRmAZDh8smO0KPxnqpEAfi7zoQWjUW1jFloDIs";
+      var sb = null;
+      try {
+        if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(SB_URL, SB_KEY);
+      } catch (e) { sb = null; }
+
+      var sbUser = null; /* dono logado via Supabase Auth */
+      var sbClients = [];
+      var sbMessages = [];
+      var sbSessions = [];
+      var sbViewerId = "";
+      var sbSessionId = null;
+      var sbOnlineCount = 0;
+
+      var sbStatusText = document.getElementById("sbStatusText");
+      var clientListEl = document.getElementById("clientList");
+      var clientMsgEl = document.getElementById("clientMsg");
+      var onlineListEl = document.getElementById("onlineList");
+      var onlineUpdatedEl = document.getElementById("onlineUpdated");
+      var msgListEl = document.getElementById("msgList");
+      var msgMsgEl = document.getElementById("msgMsg");
+      var msgTargetEl = document.getElementById("msgTarget");
+      var viewerSelectEl = document.getElementById("viewerSelect");
+      var inboxEl = document.getElementById("inbox");
+      var inboxListEl = document.getElementById("inboxList");
+      var inboxCountEl = document.getElementById("inboxCount");
+
+      function sbMsg(el, text, isErr) {
+        if (!el) return;
+        el.textContent = text;
+        el.className = "load-msg show" + (isErr ? " err" : "");
+      }
+      function setClientMsg(t, e) { sbMsg(clientMsgEl, t, e); }
+      function setMsgMsg(t, e) { sbMsg(msgMsgEl, t, e); }
+      var sbPermError = false;
+      function sbStatusSummary() {
+        if (!sbStatusText) return;
+        if (!sb) {
+          sbStatusText.textContent = "Supabase indisponível neste momento — o catálogo segue funcionando neste aparelho.";
+          return;
+        }
+        if (sbPermError) {
+          sbStatusText.textContent = "Supabase conectado, mas as tabelas ainda não liberaram o acesso. Abra “Configuração do Supabase (só na primeira vez)” logo abaixo e rode o SQL uma vez — depois recarregue a página.";
+          return;
+        }
+        sbStatusText.textContent = "Conectado ao Supabase · " + sbClients.length + (sbClients.length === 1 ? " cliente" : " clientes") +
+          " · " + sbOnlineCount + " online agora · " + sbMessages.length + (sbMessages.length === 1 ? " aviso enviado" : " avisos enviados");
+      }
+      function sbList(table) {
+        if (!sb) return Promise.resolve([]);
+        return sb.from(table).select("*").then(function (r) {
+          if (r && r.error) {
+            if (String(r.error.code) === "42501" || /permission denied/i.test(r.error.message || "")) {
+              sbPermError = true;
+              sbStatusSummary();
+            }
+            return [];
+          }
+          return (r && r.data) || [];
+        }, function () { return []; });
+      }
+
+      /* ---------- Datas ---------- */
+      function pad2(n) { return (n < 10 ? "0" : "") + n; }
+      function toDateStr(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+      function fmtDate(s) {
+        if (!s) return "sem data";
+        var p = String(s).slice(0, 10).split("-");
+        if (p.length !== 3) return String(s);
+        return p[2] + "/" + p[1] + "/" + p[0];
+      }
+      function daysLeft(s) {
+        if (!s) return null;
+        var t = new Date(); t.setHours(0, 0, 0, 0);
+        var e = new Date(String(s).slice(0, 10) + "T00:00:00");
+        if (isNaN(e.getTime())) return null;
+        return Math.round((e - t) / 86400000);
+      }
+      function timeAgo(iso) {
+        var t = new Date(iso).getTime();
+        if (isNaN(t)) return "";
+        var min = Math.floor((Date.now() - t) / 60000);
+        if (min <= 0) return "agora mesmo";
+        if (min === 1) return "há 1 min";
+        if (min < 60) return "há " + min + " min";
+        var h = Math.floor(min / 60);
+        return h === 1 ? "há 1 h" : "há " + h + " h";
+      }
+      function mkBadge(text, kind) {
+        var b = document.createElement("span");
+        b.className = "badge" + (kind ? " " + kind : "");
+        b.textContent = text;
+        return b;
+      }
+
+      /* ---------- Filmes no Supabase ---------- */
+      function sbLoadMovies() {
+        return sbList("movies").then(function (rows) {
+          var added = false;
+          rows.forEach(function (m) {
+            if (!m || !m.video_url) return;
+            if (state.myItems.some(function (x) { return x.url === m.video_url; })) return;
+            state.myItems.push({
+              name: m.title || "Filme", group: m.category || "Movies",
+              logo: m.poster_url || "", url: m.video_url, desc: m.synopsis || "",
+              vod: isVodUrl(m.video_url), mine: true, sbId: m.id
+            });
+            added = true;
+          });
+          if (added) { renderAdmList(); render(); }
+        });
+      }
+      function sbSaveMovie(item, done) {
+        if (!sb) { if (done) done(false); return; }
+        sb.from("movies").insert({
+          title: item.name, video_url: item.url, poster_url: item.logo || null,
+          category: item.group || "Movies", synopsis: item.desc || null
+        }).select().then(function (r) {
+          if (r && !r.error && r.data && r.data[0]) { item.sbId = r.data[0].id; if (done) done(true); }
+          else if (done) done(false);
+        }, function () { if (done) done(false); });
+      }
+      function sbRemoveMovie(item) {
+        if (!sb || !item.sbId) return;
+        sb.from("movies").delete().eq("id", item.sbId).then(function () {}, function () {});
+      }
+
+      /* ---------- Clientes ---------- */
+      function clientById(id) {
+        for (var i = 0; i < sbClients.length; i++) {
+          if (String(sbClients[i].id) === String(id)) return sbClients[i];
+        }
+        return null;
+      }
+      function sortClients(rows) {
+        return rows.slice().sort(function (a, b) {
+          var da = a.expires_at ? String(a.expires_at) : "9999";
+          var db = b.expires_at ? String(b.expires_at) : "9999";
+          return da < db ? -1 : da > db ? 1 : 0;
+        });
+      }
+      /* Leitura pública: só id, nome e status (nunca contato/vencimento) —
+         alimenta o seletor "Assistindo como" de quem assiste. */
+      function sbLoadClients() {
+        if (!sb) return Promise.resolve();
+        return sb.from("clients").select("id,name,status").then(function (r) {
+          if (r && r.error) {
+            if (String(r.error.code) === "42501" || /permission denied/i.test(r.error.message || "")) { sbPermError = true; sbStatusSummary(); }
+            return;
+          }
+          /* Se já temos os dados completos (dono logado), não rebaixa pra versão pública */
+          var hasFull = sbClients.some(function (c) { return typeof c.expires_at !== "undefined"; });
+          if (!hasFull) sbClients = sortClients((r && r.data) || []);
+          renderClients();
+          renderOnline();
+          renderInbox();
+          sbStatusSummary();
+        }, function () {});
+      }
+      /* Leitura completa (contato, vencimento): só com o dono logado. */
+      function sbLoadClientsFull() {
+        if (!sb || !sbUser) return Promise.resolve();
+        return sbList("clients").then(function (rows) {
+          if (rows.length || !sbClients.length) sbClients = sortClients(rows);
+          renderClients();
+          renderOnline();
+          renderInbox();
+          sbStatusSummary();
+        });
+      }
+      function syncClientSelects() {
+        /* Destino das mensagens */
+        if (msgTargetEl) {
+          var curT = msgTargetEl.value;
+          msgTargetEl.innerHTML = "";
+          var og = document.createElement("option");
+          og.value = ""; og.textContent = "Todo mundo (geral)";
+          msgTargetEl.appendChild(og);
+          sbClients.forEach(function (c) {
+            var o = document.createElement("option");
+            o.value = String(c.id);
+            o.textContent = "Só pra " + (c.name || "cliente");
+            msgTargetEl.appendChild(o);
+          });
+          msgTargetEl.value = curT;
+        }
+        /* Quem está assistindo (presença) */
+        if (viewerSelectEl) {
+          var curV = viewerSelectEl.value;
+          viewerSelectEl.innerHTML = "";
+          var ov = document.createElement("option");
+          ov.value = ""; ov.textContent = "Visitante (sem nome)";
+          viewerSelectEl.appendChild(ov);
+          sbClients.forEach(function (c) {
+            var o = document.createElement("option");
+            o.value = String(c.id);
+            o.textContent = (c.name || "Cliente") + (String(c.status || "").toLowerCase() === "cancelado" ? " (cancelado)" : "");
+            viewerSelectEl.appendChild(o);
+          });
+          viewerSelectEl.value = sbViewerId || curV;
+        }
+      }
+      function renderClients() {
+        syncClientSelects();
+        if (!clientListEl) return;
+        clientListEl.innerHTML = "";
+        if (!sbClients.length) {
+          var empty = document.createElement("p");
+          empty.className = "note"; empty.style.margin = "0";
+          empty.textContent = sb
+            ? "Nenhum cliente cadastrado ainda. Adicione o primeiro no formulário acima."
+            : "Sem conexão com o Supabase agora — tente recarregar a página.";
+          clientListEl.appendChild(empty);
+          return;
+        }
+        sbClients.forEach(function (c) {
+          var row = document.createElement("div");
+          row.className = "adm-item wrap";
+
+          var ini = document.createElement("span");
+          ini.className = "ai-ph";
+          ini.style.background = "linear-gradient(140deg, hsl(" + artHue(c.name || "") + ",48%,26%), hsl(" + ((artHue(c.name || "") + 40) % 360) + ",52%,13%))";
+          ini.textContent = initials(c.name || "C");
+          row.appendChild(ini);
+
+          var meta = document.createElement("div");
+          meta.className = "ai-meta ai-lines";
+          var nm = document.createElement("div");
+          nm.className = "ai-name";
+          nm.textContent = c.name || "Cliente sem nome";
+          meta.appendChild(nm);
+          var sbLine = document.createElement("div");
+          sbLine.className = "ai-sub";
+          var bits = [];
+          if (c.contact) bits.push(c.contact);
+          if (typeof c.expires_at !== "undefined") bits.push("Vence em " + fmtDate(c.expires_at));
+          sbLine.textContent = bits.join(" · ");
+          meta.appendChild(sbLine);
+          var badges = document.createElement("div");
+          badges.className = "ai-badges";
+          var status = String(c.status || "ativo").toLowerCase();
+          var d = daysLeft(c.expires_at);
+          if (status === "cancelado") {
+            badges.appendChild(mkBadge("Cancelado", "bad"));
+          } else if (d === null) {
+            badges.appendChild(mkBadge(typeof c.expires_at === "undefined" ? "Ativo" : "Ativo · sem vencimento", "ok"));
+          } else if (d < 0) {
+            badges.appendChild(mkBadge("Vencido há " + Math.abs(d) + (Math.abs(d) === 1 ? " dia" : " dias"), "bad"));
+          } else if (d === 0) {
+            badges.appendChild(mkBadge("Vence hoje", "warn"));
+          } else if (d <= 7) {
+            badges.appendChild(mkBadge("Vence em " + d + (d === 1 ? " dia" : " dias"), "warn"));
+          } else {
+            badges.appendChild(mkBadge("Ativo · vence em " + d + " dias", "ok"));
+          }
+          meta.appendChild(badges);
+          row.appendChild(meta);
+
+          var actions = document.createElement("div");
+          actions.className = "row-actions";
+          var renew = document.createElement("button");
+          renew.type = "button"; renew.className = "btn small primary"; renew.textContent = "+30 dias";
+          renew.setAttribute("aria-label", "Renovar assinatura de " + (c.name || "cliente") + " por mais 30 dias");
+          renew.addEventListener("click", function () { sbExtendClient(c); });
+          actions.appendChild(renew);
+
+          var toggle = document.createElement("button");
+          toggle.type = "button"; toggle.className = "btn small";
+          toggle.textContent = status === "cancelado" ? "Reativar" : "Cancelar";
+          toggle.setAttribute("aria-label", (status === "cancelado" ? "Reativar" : "Cancelar") + " assinatura de " + (c.name || "cliente"));
+          toggle.addEventListener("click", function () { sbSetClientStatus(c, status === "cancelado" ? "ativo" : "cancelado"); });
+          actions.appendChild(toggle);
+
+          var warn = document.createElement("button");
+          warn.type = "button"; warn.className = "btn small"; warn.textContent = "Aviso";
+          warn.setAttribute("aria-label", "Enviar aviso só pra " + (c.name || "cliente"));
+          warn.addEventListener("click", function () {
+            if (msgTargetEl) msgTargetEl.value = String(c.id);
+            var t = document.getElementById("msgTitle");
+            if (t) { t.focus(); t.scrollIntoView({ behavior: "smooth", block: "center" }); }
+          });
+          actions.appendChild(warn);
+          row.appendChild(actions);
+
+          clientListEl.appendChild(row);
+        });
+      }
+      function sbExtendClient(c) {
+        if (!sb) { setClientMsg("Sem conexão com o Supabase agora.", true); return; }
+        var base = new Date(); base.setHours(0, 0, 0, 0);
+        if (c.expires_at) {
+          var cur = new Date(String(c.expires_at).slice(0, 10) + "T00:00:00");
+          if (!isNaN(cur.getTime()) && cur > base) base = cur;
+        }
+        base.setDate(base.getDate() + 30);
+        var novo = toDateStr(base);
+        sb.from("clients").update({ expires_at: novo, status: "ativo" }).eq("id", c.id).then(function (r) {
+          if (r && r.error) { setClientMsg("Não consegui renovar " + (c.name || "o cliente") + ": " + r.error.message, true); return; }
+          setClientMsg("Assinatura de " + (c.name || "cliente") + " renovada: agora vence em " + fmtDate(novo) + ".", false);
+          sbLoadClients();
+        }, function () { setClientMsg("Falha de conexão ao renovar. Tente de novo.", true); });
+      }
+      function sbSetClientStatus(c, status) {
+        if (!sb) { setClientMsg("Sem conexão com o Supabase agora.", true); return; }
+        sb.from("clients").update({ status: status }).eq("id", c.id).then(function (r) {
+          if (r && r.error) { setClientMsg("Não consegui atualizar " + (c.name || "o cliente") + ": " + r.error.message, true); return; }
+          setClientMsg(status === "cancelado"
+            ? "Assinatura de " + (c.name || "cliente") + " cancelada."
+            : "Assinatura de " + (c.name || "cliente") + " reativada.", false);
+          sbLoadClients();
+        }, function () { setClientMsg("Falha de conexão. Tente de novo.", true); });
+      }
+      var clientFormEl = document.getElementById("clientForm");
+      if (clientFormEl) {
+        var clExpiresEl = document.getElementById("clExpires");
+        if (clExpiresEl && !clExpiresEl.value) {
+          var d30 = new Date(); d30.setDate(d30.getDate() + 30);
+          clExpiresEl.value = toDateStr(d30);
+        }
+        clientFormEl.addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (!sb) { setClientMsg("Sem conexão com o Supabase agora — tente recarregar a página.", true); return; }
+          var name = document.getElementById("clName").value.trim();
+          var contact = document.getElementById("clContact").value.trim();
+          var expires = clExpiresEl.value || null;
+          var status = document.getElementById("clStatus").value;
+          if (!name) { setClientMsg("Preencha o nome do cliente.", true); return; }
+          sb.from("clients").insert({
+            name: name, contact: contact || null, expires_at: expires, status: status
+          }).then(function (r) {
+            if (r && r.error) { setClientMsg("Não consegui salvar o cliente: " + r.error.message, true); return; }
+            e.target.reset();
+            var nd = new Date(); nd.setDate(nd.getDate() + 30);
+            clExpiresEl.value = toDateStr(nd);
+            setClientMsg("Cliente " + name + " cadastrado" + (expires ? ", vence em " + fmtDate(expires) : "") + ".", false);
+            sbLoadClients();
+          }, function () { setClientMsg("Falha de conexão ao salvar. Tente de novo.", true); });
+        });
+      }
+
+      /* ---------- Quem está online (sessions) ---------- */
+      function sbLoadSessions() {
+        /* A lista de quem está online é só do dono logado — visitante não lê sessions. */
+        if (!sbUser) { sbSessions = []; sbOnlineCount = 0; renderOnline(); return Promise.resolve(); }
+        return sbList("sessions").then(function (rows) {
+          sbSessions = rows.slice().sort(function (a, b) {
+            return String(b.last_seen || "") < String(a.last_seen || "") ? -1 : 1;
+          });
+          renderOnline();
+          sbStatusSummary();
+        });
+      }
+      function isOnline(s) {
+        var t = new Date(s.last_seen).getTime();
+        return !isNaN(t) && (Date.now() - t) <= 5 * 60 * 1000;
+      }
+      function renderOnline() {
+        if (!onlineListEl) return;
+        var online = sbSessions.filter(isOnline);
+        sbOnlineCount = online.length;
+        onlineListEl.innerHTML = "";
+        if (!online.length) {
+          var empty = document.createElement("p");
+          empty.className = "note"; empty.style.margin = "0";
+          empty.textContent = "Ninguém online agora. Quando um cliente abrir o app e escolher o nome dele, ele aparece aqui.";
+          onlineListEl.appendChild(empty);
+        } else {
+          var seenKeys = {};
+          online.forEach(function (s) {
+            var key = String(s.client_id != null ? s.client_id : "") + "|" + String(s.channel || "");
+            if (seenKeys[key]) return;
+            seenKeys[key] = true;
+            var c = s.client_id != null ? clientById(s.client_id) : null;
+            var row = document.createElement("div");
+            row.className = "adm-item";
+            var ini = document.createElement("span");
+            ini.className = "ai-ph";
+            ini.style.background = "linear-gradient(140deg, hsl(" + artHue(c ? c.name : "Visitante") + ",48%,26%), hsl(" + ((artHue(c ? c.name : "Visitante") + 40) % 360) + ",52%,13%))";
+            ini.textContent = initials(c ? c.name : "Visitante");
+            row.appendChild(ini);
+            var meta = document.createElement("div");
+            meta.className = "ai-meta ai-lines";
+            var nm = document.createElement("div");
+            nm.className = "ai-name";
+            nm.textContent = c ? c.name : "Visitante (sem nome)";
+            meta.appendChild(nm);
+            var sub = document.createElement("div");
+            sub.className = "ai-sub";
+            sub.textContent = (s.channel ? "Assistindo: " + s.channel : "Navegando no catálogo") + " · " + timeAgo(s.last_seen);
+            meta.appendChild(sub);
+            row.appendChild(meta);
+            var badge = mkBadge("Online", "ok");
+            var dot = document.createElement("span");
+            dot.className = "dot";
+            badge.insertBefore(dot, badge.firstChild);
+            row.appendChild(badge);
+            onlineListEl.appendChild(row);
+          });
+        }
+        if (onlineUpdatedEl) onlineUpdatedEl.textContent = "Atualizado às " + pad2(new Date().getHours()) + ":" + pad2(new Date().getMinutes()) + ":" + pad2(new Date().getSeconds());
+      }
+      var onlineRefreshEl = document.getElementById("onlineRefresh");
+      if (onlineRefreshEl) onlineRefreshEl.addEventListener("click", function () { sbLoadSessions(); sbLoadClients(); });
+      var sbSqlCopyEl = document.getElementById("sbSqlCopy");
+      if (sbSqlCopyEl) sbSqlCopyEl.addEventListener("click", function () {
+        var pre = document.getElementById("sbSql");
+        if (pre) copyText(pre.textContent, sbSqlCopyEl);
+      });
+
+      /* ---------- Presença: este aparelho avisa que está online ---------- */
+      var sbPresenceMode = ""; /* "" | "uuid" | "bare" */
+      var sbLastBare = { at: 0, channel: "" };
+      function presenceBeat() {
+        if (!sb) return;
+        var channel = state.current ? state.current.name : "Navegando no catálogo";
+        var payload = {
+          last_seen: new Date().toISOString(),
+          channel: channel,
+          client_id: sbViewerId ? sbViewerId : null
+        };
+        if (sbSessionId) {
+          sb.from("sessions").update(payload).eq("id", sbSessionId).then(function () {}, function () {});
+          return;
+        }
+        if (sbPresenceMode === "bare") {
+          /* Sem id conhecido: registra de novo só quando troca o canal ou passam 4 min */
+          var now = Date.now();
+          if (channel !== sbLastBare.channel || now - sbLastBare.at > 4 * 60 * 1000) {
+            sbLastBare = { at: now, channel: channel };
+            sb.from("sessions").insert(payload).then(function () {}, function () {});
+          }
+          return;
+        }
+        /* Tenta assumir um UUID próprio pra poder atualizar a mesma linha depois
+           (visitante não tem permissão de ler sessions, então nada de insert+select). */
+        var uuid = null;
+        try { uuid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : null; } catch (e) {}
+        if (uuid) {
+          var withId = { id: uuid, last_seen: payload.last_seen, channel: channel, client_id: payload.client_id };
+          sb.from("sessions").insert(withId).then(function (r) {
+            if (r && r.error) {
+              sbPresenceMode = "bare";
+              sbLastBare = { at: Date.now(), channel: channel };
+              sb.from("sessions").insert(payload).then(function () {}, function () {});
+            } else {
+              sbPresenceMode = "uuid";
+              sbSessionId = uuid;
+            }
+          }, function () { sbPresenceMode = "bare"; });
+        } else {
+          sbPresenceMode = "bare";
+          sbLastBare = { at: Date.now(), channel: channel };
+          sb.from("sessions").insert(payload).then(function () {}, function () {});
+        }
+      }
+      if (viewerSelectEl) {
+        viewerSelectEl.addEventListener("change", function () {
+          sbViewerId = viewerSelectEl.value || "";
+          presenceBeat();
+          renderInbox();
+        });
+      }
+      setInterval(presenceBeat, 30000);
+
+      /* ---------- Mensagens ---------- */
+      function sbLoadMessages() {
+        return sbList("messages").then(function (rows) {
+          sbMessages = rows.slice().sort(function (a, b) {
+            return String(b.created_at || "") < String(a.created_at || "") ? -1 : 1;
+          });
+          renderMsgList();
+          renderInbox();
+          sbStatusSummary();
+        });
+      }
+      function renderMsgList() {
+        if (!msgListEl) return;
+        msgListEl.innerHTML = "";
+        if (!sbMessages.length) {
+          var empty = document.createElement("p");
+          empty.className = "note"; empty.style.margin = "0";
+          empty.textContent = "Nenhum aviso enviado ainda.";
+          msgListEl.appendChild(empty);
+          return;
+        }
+        sbMessages.slice(0, 30).forEach(function (m) {
+          var target = m.target_client_id != null ? clientById(m.target_client_id) : null;
+          var row = document.createElement("div");
+          row.className = "adm-item wrap";
+          var meta = document.createElement("div");
+          meta.className = "ai-meta ai-lines";
+          var nm = document.createElement("div");
+          nm.className = "ai-name";
+          nm.textContent = m.title || "Aviso";
+          meta.appendChild(nm);
+          var bd = document.createElement("div");
+          bd.className = "ai-sub msg-body-text";
+          bd.style.whiteSpace = "pre-wrap";
+          bd.textContent = m.body || "";
+          meta.appendChild(bd);
+          var badges = document.createElement("div");
+          badges.className = "ai-badges";
+          badges.appendChild(mkBadge(m.target_client_id != null ? "Pra " + (target ? target.name : "um cliente") : "Pra geral", m.target_client_id != null ? "warn" : ""));
+          meta.appendChild(badges);
+          row.appendChild(meta);
+          var del = document.createElement("button");
+          del.type = "button"; del.className = "btn small"; del.textContent = "Apagar";
+          del.setAttribute("aria-label", "Apagar aviso " + (m.title || ""));
+          del.addEventListener("click", function () {
+            if (!sb) return;
+            sb.from("messages").delete().eq("id", m.id).then(function (r) {
+              if (r && r.error) { setMsgMsg("Não consegui apagar: " + r.error.message, true); return; }
+              setMsgMsg("Aviso apagado.", false);
+              sbLoadMessages();
+            }, function () { setMsgMsg("Falha de conexão ao apagar.", true); });
+          });
+          row.appendChild(del);
+          msgListEl.appendChild(row);
+        });
+      }
+      var msgFormEl = document.getElementById("msgForm");
+      if (msgFormEl) {
+        msgFormEl.addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (!sb) { setMsgMsg("Sem conexão com o Supabase agora — tente recarregar a página.", true); return; }
+          var title = document.getElementById("msgTitle").value.trim();
+          var body = document.getElementById("msgBody").value.trim();
+          var target = msgTargetEl ? msgTargetEl.value : "";
+          if (!title || !body) { setMsgMsg("Preencha o título e a mensagem.", true); return; }
+          sb.from("messages").insert({
+            title: title, body: body, target_client_id: target ? target : null
+          }).then(function (r) {
+            if (r && r.error) { setMsgMsg("Não consegui enviar: " + r.error.message, true); return; }
+            e.target.reset();
+            if (msgTargetEl) msgTargetEl.value = target;
+            var tc = target ? clientById(target) : null;
+            setMsgMsg(target
+              ? "Aviso enviado só pra " + (tc ? tc.name : "o cliente") + "."
+              : "Aviso enviado pra geral — todo mundo vê na tela inicial.", false);
+            sbLoadMessages();
+          }, function () { setMsgMsg("Falha de conexão ao enviar. Tente de novo.", true); });
+        });
+      }
+
+      /* ---------- Caixa de avisos do espectador ---------- */
+      function renderInbox() {
+        if (!inboxEl || !inboxListEl) return;
+        var mine = sbMessages.filter(function (m) {
+          return m.target_client_id == null || (sbViewerId && String(m.target_client_id) === String(sbViewerId));
+        }).slice(0, 5);
+        inboxEl.hidden = !mine.length || isGridMode();
+        inboxListEl.innerHTML = "";
+        if (inboxCountEl) inboxCountEl.textContent = mine.length ? mine.length + (mine.length === 1 ? " aviso" : " avisos") : "";
+        mine.forEach(function (m) {
+          var item = document.createElement("div");
+          item.className = "inbox-item";
+          var tag = document.createElement("span");
+          tag.className = "inbox-tag";
+          tag.textContent = m.target_client_id == null ? "Aviso geral" : "Aviso pra você";
+          var st = document.createElement("strong");
+          st.textContent = m.title || "Aviso";
+          var p = document.createElement("p");
+          p.textContent = m.body || "";
+          item.appendChild(tag);
+          item.appendChild(st);
+          item.appendChild(p);
+          inboxListEl.appendChild(item);
+        });
+      }
+
+      /* ---------- Login do dono: a gestão só aparece depois de entrar ---------- */
+      var authMsgEl = document.getElementById("authMsg");
+      var OWNER_IDS = ["admForm", "admMsg", "admList", "admActions", "clientForm", "clientMsg", "clientList", "onlineList", "onlineActions", "msgForm", "msgMsg", "msgList"];
+      function applyAuthUI() {
+        var locked = !sbUser;
+        OWNER_IDS.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.hidden = locked;
+        });
+        var heads = document.querySelectorAll("#admPanel .adm-h, #admPanel .adm-sub");
+        for (var i = 0; i < heads.length; i++) {
+          if (heads[i].closest && heads[i].closest("#authBox")) continue;
+          heads[i].hidden = locked;
+        }
+        var out = document.getElementById("authOut");
+        if (out) out.hidden = !sbUser;
+        var btn = document.getElementById("authBtn");
+        if (btn) btn.textContent = sbUser ? "Você já entrou" : "Entrar";
+        if (sbUser && authMsgEl) {
+          sbMsg(authMsgEl, "Logado como dono: " + (sbUser.email || "") + " — filmes, clientes, online e mensagens liberados.", false);
+        }
+      }
+      var authFormEl = document.getElementById("authForm");
+      if (authFormEl) {
+        authFormEl.addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (!sb || !sb.auth) { sbMsg(authMsgEl, "Supabase indisponível neste momento — tente recarregar a página.", true); return; }
+          var email = document.getElementById("authEmail").value.trim();
+          var pass = document.getElementById("authPass").value;
+          sbMsg(authMsgEl, "Entrando…", false);
+          sb.auth.signInWithPassword({ email: email, password: pass }).then(function (r) {
+            if (r && r.error) {
+              sbMsg(authMsgEl, "Não consegui entrar. Confira o e-mail e a senha do usuário criado no Supabase (Authentication → Users).", true);
+              return;
+            }
+            sbUser = (r && r.data && r.data.user) || sbUser;
+            applyAuthUI();
+            sbLoadClientsFull();
+            sbLoadSessions();
+            sbLoadMessages();
+            sbLoadMovies();
+          }, function () { sbMsg(authMsgEl, "Falha de conexão ao entrar. Tente de novo.", true); });
+        });
+      }
+      var authOutEl = document.getElementById("authOut");
+      if (authOutEl) {
+        authOutEl.addEventListener("click", function () {
+          if (!sb || !sb.auth) return;
+          sb.auth.signOut().then(function () {
+            sbUser = null;
+            applyAuthUI();
+            sbMsg(authMsgEl, "Você saiu. A gestão voltou a ficar protegida.", false);
+            sbLoadClients();
+            renderOnline();
+          }, function () {});
+        });
+      }
+
+      /* ---------- Ligação inicial e atualização automática ---------- */
+      var sbBooted = false;
+      function bootSb() {
+        if (sbBooted || !sb) return;
+        sbBooted = true;
+        sbStatusSummary();
+        Promise.all([sbLoadMovies(), sbLoadClients(), sbLoadMessages()]).then(function () {
+          if (sbUser) { sbLoadClientsFull(); sbLoadSessions(); }
+          sbStatusSummary();
+          presenceBeat();
+        });
+        setInterval(function () {
+          if (sbUser) sbLoadSessions();
+          sbLoadMessages();
+        }, 60000);
+      }
+      applyAuthUI();
+      if (sb && sb.auth && sb.auth.getSession) {
+        sb.auth.getSession().then(function (res) {
+          sbUser = (res && res.data && res.data.session) ? res.data.session.user : null;
+          applyAuthUI();
+          bootSb();
+        }, function () { bootSb(); });
+        if (sb.auth.onAuthStateChange) {
+          sb.auth.onAuthStateChange(function (_evt, session) {
+            var u = session ? session.user : null;
+            var wasId = sbUser && sbUser.id;
+            sbUser = u;
+            applyAuthUI();
+            if (u && u.id !== wasId) { sbLoadClientsFull(); sbLoadSessions(); sbLoadMessages(); }
+            if (!u && wasId) { sbLoadClients(); renderOnline(); }
+          });
+        }
+      } else if (sb) {
+        bootSb();
+      } else {
+        sbStatusSummary();
+        renderClients();
+        renderOnline();
+      }
 
       /* ---------- Start ---------- */
       applyChannels(FALLBACK.slice(), state.listLabel);
