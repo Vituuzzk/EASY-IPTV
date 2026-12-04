@@ -13,12 +13,12 @@
     <style>
       :root {
         color-scheme: dark;
-        --bg: #0b0b0d;
-        --surface: #17171b;
-        --surface-2: #232329;
-        --ink: #f4f4f1;
-        --ink-2: #a9a9b0;
-        --line: #2b2b32;
+        --bg: #141414;
+        --surface: #1f1f1f;
+        --surface-2: #2a2a2a;
+        --ink: #ffffff;
+        --ink-2: #b3b3b3;
+        --line: #333333;
         --accent: #e50914;
         --accent-ink: #ffffff;
         --accent-soft: rgba(229, 9, 20, .18);
@@ -248,7 +248,7 @@
       }
       .poster:hover .art, .poster:focus-visible .art { border-color: var(--accent); }
       @media (prefers-reduced-motion: no-preference) {
-        .poster:hover .art { transform: translateY(-3px); }
+        .poster:hover .art { transform: scale(1.04); z-index: 2; }
       }
       .poster .art img { width: 100%; height: 100%; object-fit: contain; padding: 12px; position: relative; z-index: 1; }
       .poster .art .initials {
@@ -284,12 +284,22 @@
       .poster .pcat { color: var(--ink-2); font-size: .78rem; margin-top: 2px; }
 
       .soon-tile {
-        flex: 0 0 240px; border: 1.5px dashed #3a3a42; border-radius: 12px;
-        padding: 16px; color: var(--ink-2); display: flex; flex-direction: column; gap: 6px; justify-content: center;
-        min-height: 118px; background: rgba(255,255,255,.02);
+        flex: 0 0 240px; border-radius: 8px; overflow: hidden;
+        color: var(--ink-2); display: flex; flex-direction: column; gap: 7px; justify-content: flex-end;
+        aspect-ratio: 16 / 9; padding: 16px; position: relative;
+        background:
+          linear-gradient(0deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.25) 55%, rgba(0,0,0,.05) 100%),
+          linear-gradient(135deg, #3a0d11 0%, #1f1f1f 55%, #2b2b2b 100%);
+        border: 1px solid #333;
       }
-      .soon-tile strong { color: var(--ink); font-size: .95rem; }
-      .soon-tile span { font-size: .85rem; line-height: 1.4; }
+      @media (min-width: 760px) { .soon-tile { flex-basis: 300px; } }
+      .soon-badge {
+        position: absolute; top: 12px; left: 12px;
+        background: var(--accent); color: #fff; font-size: .68rem; font-weight: 800;
+        letter-spacing: .14em; padding: 5px 9px; border-radius: 4px; text-transform: uppercase;
+      }
+      .soon-tile strong { color: #fff; font-size: 1rem; line-height: 1.2; }
+      .soon-tile span { font-size: .85rem; line-height: 1.4; color: #d6d6d6; }
 
       /* ---------- Grid mode (busca / categoria) ---------- */
       .grid {
@@ -341,8 +351,15 @@
       .load-msg.show { display: block; }
       .load-msg.err { color: #ff8a80; }
 
-      footer { margin-top: 30px; color: var(--ink-2); font-size: .85rem; text-align: center; }
+      footer { margin-top: 44px; padding: 28px 16px 8px; border-top: 1px solid #2a2a2a; color: var(--ink-2); font-size: .85rem; text-align: center; }
       footer a { color: #ff6b73; }
+      .footer-brand {
+        font-family: "Archivo Expanded", "Archivo", sans-serif;
+        font-weight: 800; letter-spacing: .18em; text-transform: uppercase;
+        color: #fff; font-size: 1.05rem; margin-bottom: 6px;
+      }
+      .footer-brand em { color: var(--accent); font-style: normal; }
+      footer p { margin: 4px 0; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       [hidden] { display: none !important; }
     </style>
@@ -464,7 +481,9 @@
       </section>
 
       <footer>
-        Easy IPTV · player web gratuito · canais públicos via <a href="https://github.com/iptv-org/iptv" target="_blank" rel="noopener">iptv-org</a>
+        <div class="footer-brand"><em>VR</em> Studios</div>
+        <p>© 2026 VR Studios · Easy IPTV</p>
+        <p>Canais públicos e gratuitos via <a href="https://github.com/iptv-org/iptv" target="_blank" rel="noopener">iptv-org</a> · Filmes, séries e animes novos em breve</p>
       </footer>
     </main>
 
@@ -1053,10 +1072,14 @@
       function soonTile(title, text) {
         var d = document.createElement("div");
         d.className = "soon-tile";
+        var badge = document.createElement("span");
+        badge.className = "soon-badge";
+        badge.textContent = "Em breve";
         var s = document.createElement("strong");
         s.textContent = title;
         var p = document.createElement("span");
         p.textContent = text;
+        d.appendChild(badge);
         d.appendChild(s);
         d.appendChild(p);
         return d;
@@ -1115,6 +1138,8 @@
         var favs = pool.filter(function (ch) { return state.favorites[ch.url]; });
         if (favs.length) {
           shelvesEl.appendChild(makeShelf("Minha lista", favs, null));
+        } else {
+          shelvesEl.appendChild(makeShelf("Minha lista", [], soonTile("Em breve na sua lista", "Favorite um canal com a estrela e ele aparece aqui. Novos títulos estão a caminho.")));
         }
 
         var byCat = {};
@@ -1124,7 +1149,7 @@
           byCat[c].push(ch);
         });
 
-        var ordered = SHELF_ORDER.filter(function (c) { return byCat[c] || c === "Filmes" || c === "Animação"; });
+        var ordered = SHELF_ORDER.filter(function (c) { return byCat[c] || c === "Filmes" || c === "Animação" || c === "Séries" || c === "Infantil"; });
         Object.keys(byCat).forEach(function (c) {
           if (ordered.indexOf(c) === -1) ordered.push(c);
         });
@@ -1133,14 +1158,30 @@
           var items = byCat[c] || [];
           var emptyTile = null;
           if (!items.length && c === "Filmes") {
-            emptyTile = soonTile("Sua coleção de filmes entra aqui", "Carregue uma lista com filmes em “Suas listas” aqui embaixo e eles aparecem nesta prateleira.");
+            emptyTile = soonTile("Filmes", "Em breve — novos filmes chegando nesta prateleira. Carregue uma lista com filmes em “Suas listas” e eles aparecem aqui.");
           }
           if (!items.length && c === "Animação") {
-            emptyTile = soonTile("Sua coleção de animes entra aqui", "Carregue uma lista com animes em “Suas listas” aqui embaixo e eles aparecem nesta prateleira.");
+            emptyTile = soonTile("Animes e desenhos", "Em breve — novos animes chegando nesta prateleira. Carregue uma lista com animes em “Suas listas” e eles aparecem aqui.");
+          }
+          if (!items.length && c === "Séries") {
+            emptyTile = soonTile("Séries", "Em breve — séries novas a caminho. Quando sua lista tiver séries, elas entram nesta prateleira.");
+          }
+          if (!items.length && c === "Infantil") {
+            emptyTile = soonTile("Infantil", "Em breve — novos desenhos e canais infantis a caminho desta prateleira.");
           }
           if (!items.length && !emptyTile) return;
           shelvesEl.appendChild(makeShelf(shelfTitle(c), items, emptyTile));
         });
+
+        /* Prateleira fixa estilo Netflix: o que ainda não tem conteúdo vira Em breve */
+        var soonSec = makeShelf("Em breve", [], null);
+        var soonRow = soonSec.querySelector(".shelf-row");
+        soonRow.appendChild(soonTile("Filmes", "Em breve — catálogo de filmes em preparação pela VR Studios."));
+        soonRow.appendChild(soonTile("Séries", "Em breve — séries para maratonar, em preparação."));
+        soonRow.appendChild(soonTile("Animes", "Em breve — animes novos chegando ao Easy IPTV."));
+        var soonCount = soonSec.querySelector(".shelf-count");
+        if (soonCount) soonCount.textContent = "Novidades a caminho";
+        shelvesEl.appendChild(soonSec);
       }
 
       /* ---------- Chips ---------- */
@@ -1222,8 +1263,8 @@
         emptyState.hidden = list.length !== 0;
         if (list.length === 0) {
           emptyText.textContent = state.favoritesOnly
-            ? "Você ainda não favoritou nenhum canal nesta sessão. Toque na estrela de um canal pra ele aparecer aqui."
-            : "Tente outra busca ou volte pro Início.";
+            ? "Em breve aqui: você ainda não favoritou nenhum canal nesta sessão. Toque na estrela de um canal pra ele aparecer aqui."
+            : "Nada por aqui ainda — em breve novos títulos. Tente outra busca ou volte pro Início.";
         }
         moreRow.hidden = !(list.length > state.visible);
       }
