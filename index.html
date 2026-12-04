@@ -222,6 +222,7 @@
       }
       @media (min-width: 760px) { .toolbar { margin-left: -22px; margin-right: -22px; padding-left: 22px; padding-right: 22px; } }
       .toolbar.scrolled { background: rgba(10,10,10,.97); box-shadow: 0 10px 24px rgba(0,0,0,.45); }
+      .toolbar.panel-open { background: rgba(10,10,10,.97); box-shadow: 0 10px 24px rgba(0,0,0,.45); }
       .search-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
       .search-box { position: relative; flex: 1 1 240px; }
       .search-box svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-2); pointer-events: none; }
@@ -233,6 +234,16 @@
       .search-box input::placeholder { color: var(--ink-2); }
       .count-line { color: var(--ink-2); font-size: .9rem; }
 
+      .chips-toggle {
+        display: flex; align-items: center; gap: 8px; width: 100%;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 10px; padding: 9px 14px; cursor: pointer; font-weight: 700; font-size: .92rem;
+        min-height: 2.6rem; text-align: left;
+      }
+      .chips-toggle:hover { border-color: var(--accent); }
+      .chips-toggle .cur { color: #ff6b73; font-weight: 800; }
+      .chips-toggle svg { margin-left: auto; flex: none; transition: transform .2s ease; }
+      .chips-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
       .chips { display: flex; flex-wrap: wrap; gap: 8px; }
       .chip {
         border: 1px solid var(--line); background: var(--surface); color: var(--ink);
@@ -500,7 +511,11 @@
           </div>
           <span class="count-line" id="countLine" role="status">Carregando canais…</span>
         </div>
-        <div class="chips" id="chips" role="group" aria-label="Navegar por categoria"></div>
+        <button class="chips-toggle" id="chipsToggle" type="button" aria-expanded="false" aria-controls="chips">
+          Categorias <span class="cur" id="chipsToggleCur">Todas</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="chips" id="chips" role="group" aria-label="Navegar por categoria" hidden></div>
       </div>
 
       <!-- Shelves -->
@@ -676,6 +691,7 @@
         channels: [],
         listLabel: "Lista gratuita do Brasil · iptv-org",
         category: "Todos",
+        chipsOpen: false,
         query: "",
         favoritesOnly: false,
         showHttp: false,
@@ -712,6 +728,8 @@
       var shelvesEl = document.getElementById("shelves");
       var grid = document.getElementById("grid");
       var chipsEl = document.getElementById("chips");
+      var chipsToggle = document.getElementById("chipsToggle");
+      var chipsToggleCur = document.getElementById("chipsToggleCur");
       var countLine = document.getElementById("countLine");
       var emptyState = document.getElementById("emptyState");
       var emptyText = document.getElementById("emptyText");
@@ -1312,7 +1330,20 @@
         shelvesEl.appendChild(soonSec);
       }
 
-      /* ---------- Chips ---------- */
+      /* ---------- Chips (painel recolhível: não fica na frente do conteúdo) ---------- */
+      function syncChipsPanel() {
+        chipsEl.hidden = !state.chipsOpen;
+        if (typeof toolbarEl !== "undefined" && toolbarEl) toolbarEl.classList.toggle("panel-open", state.chipsOpen);
+        chipsToggle.setAttribute("aria-expanded", state.chipsOpen ? "true" : "false");
+        chipsToggleCur.textContent = state.favoritesOnly
+          ? "Minha lista"
+          : (state.category === "Todos" ? "Todas" : shelfTitle(state.category));
+      }
+      chipsToggle.addEventListener("click", function () {
+        state.chipsOpen = !state.chipsOpen;
+        syncChipsPanel();
+      });
+
       function renderChips() {
         chipsEl.innerHTML = "";
         var cats = categories();
@@ -1334,30 +1365,31 @@
         home.addEventListener("click", function () {
           state.category = "Todos"; state.favoritesOnly = false; state.query = "";
           document.getElementById("search").value = "";
-          state.visible = 60; render();
+          state.visible = 60; state.chipsOpen = false; render();
         });
         chipsEl.appendChild(home);
 
         var favCount = Object.keys(state.favorites).length;
         var fav = mkChip("★ Minha lista", state.favoritesOnly, favCount);
         fav.addEventListener("click", function () {
-          state.favoritesOnly = true; state.visible = 60; render();
+          state.favoritesOnly = true; state.visible = 60; state.chipsOpen = false; render();
         });
         chipsEl.appendChild(fav);
 
         cats.forEach(function (c) {
           var chip = mkChip(shelfTitle(c.label), state.category === c.label && !state.favoritesOnly, c.n);
           chip.addEventListener("click", function () {
-            state.category = c.label; state.favoritesOnly = false; state.visible = 60; render();
+            state.category = c.label; state.favoritesOnly = false; state.visible = 60; state.chipsOpen = false; render();
           });
           chipsEl.appendChild(chip);
         });
 
         var httpChip = mkChip(state.showHttp ? "Ocultar canais HTTP" : "Mostrar canais HTTP também");
         httpChip.addEventListener("click", function () {
-          state.showHttp = !state.showHttp; state.visible = 60; render();
+          state.showHttp = !state.showHttp; state.visible = 60; state.chipsOpen = false; render();
         });
         chipsEl.appendChild(httpChip);
+        syncChipsPanel();
       }
 
       /* ---------- Render ---------- */
@@ -1495,6 +1527,11 @@
       var toolbarEl = document.getElementById("toolbar");
       function onScroll() {
         if (toolbarEl) toolbarEl.classList.toggle("scrolled", window.scrollY > 24);
+        /* Painel de categorias aberto sai da frente sozinho ao rolar */
+        if (state.chipsOpen && window.scrollY > 160) {
+          state.chipsOpen = false;
+          syncChipsPanel();
+        }
       }
       window.addEventListener("scroll", onScroll, { passive: true });
       onScroll();
