@@ -2485,6 +2485,11 @@ insert into public.owners (user_id)
 
       function applyChannels(channels, label, epgUrl) {
         state.channels = channels;
+        /* Lista carregada com canais só em HTTP (servidores tipo Xtream):
+           sem liberar a exibição HTTP, o filtro HTTPS escondia 100% da lista
+           e a tela mostrava "nenhum canal". Liberando aqui, os canais aparecem
+           (com o selo HTTP no card, que avisa do possível bloqueio do navegador). */
+        if (channels.length && !channels.some(function (c) { return isHttps(c.url); })) state.showHttp = true;
         state.listLabel = label;
         state.category = "Todos";
         state.favoritesOnly = false;
