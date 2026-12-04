@@ -516,6 +516,14 @@
       .quick-actions .hint { font-size: .82rem; color: var(--ink-2); }
       .drop-active { outline: 2px dashed var(--accent); outline-offset: 4px; }
 
+      /* ---------- Gerenciador do pacote: tirar ou deixar cada canal ---------- */
+      .cm-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+      .cm-tools input[type="search"] { flex: 1 1 210px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #0f0f11; color: var(--ink); min-height: 2.6rem; }
+      .cm-tools select { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #0f0f11; color: var(--ink); min-height: 2.6rem; font-weight: 600; max-width: 100%; }
+      .cm-count { margin: 0 0 10px; font-size: .86rem; color: var(--ink-2); }
+      .adm-item.off { opacity: .55; }
+      .adm-item .btn:disabled { opacity: .4; cursor: not-allowed; }
+
       footer { margin-top: 44px; padding: 28px 16px 8px; border-top: 1px solid #2a2a2a; color: var(--ink-2); font-size: .85rem; text-align: center; }
       footer a { color: #ff6b73; }
       .footer-brand {
@@ -1043,7 +1051,7 @@
       <!-- Playlist manager -->
       <section class="manager" id="listsManager" aria-label="Gerenciar listas">
         <h2>Suas listas</h2>
-        <p>Troque a lista com um toque ou cole o link M3U da sua própria lista — de um provedor ou montada por você. <strong>Tudo junto:</strong> filmes, animes, música, desenhos — o que a lista tiver entra no pacote de <strong>Todos os canais</strong> lá em cima, tudo misturado, sem separar por categoria.</p>
+        <p>Some uma lista à que já está no ar com um toque, ou cole o link M3U da sua própria lista — de um provedor ou montada por você. <strong>Nada troca, nada separa:</strong> o que a lista nova trouxer <strong>entra no mesmo pacote</strong> que já está no ar, tudo junto em <strong>Todos os canais</strong>. E as <strong>séries</strong> que vierem no arquivo são <strong>separadas sozinhas</strong> pra tela Séries — episódio não é canal. Em <strong>Canais do pacote</strong>, logo abaixo, você vê tudo que tem e escolhe <strong>tirar ou deixar</strong> cada canal.</p>
         <div class="preset-row" id="presetRow"></div>
         <form class="load-form" id="loadForm">
           <label class="sr-only" for="urlInput">Link da lista M3U</label>
@@ -1069,7 +1077,31 @@
           <div class="load-msg" id="quickMsg" role="status"></div>
         </div>
 
-        <p class="note">As listas prontas vêm do <a href="https://iptv-org.github.io/" target="_blank" rel="noopener">iptv-org</a>, um projeto aberto que reúne apenas canais públicos e gratuitos. Alguns canais podem ficar fora do ar ou ser bloqueados fora do país de origem. <strong>Se todos derem erro:</strong> troque pro reprodutor <strong>Alternativo</strong> logo abaixo do vídeo, toque em “Testar se o player funciona” — se o teste tocar, o player está OK e são os canais que estão bloqueados/fora do ar. Nesse caso, copie o link do canal e abra no VLC ou em outro app de IPTV, onde não existe a trava do navegador. Canais marcados como HTTP não abrem no navegador por segurança; os HTTPS são os que têm chance de tocar aqui.</p>
+        <div class="quick-box" id="chanManagerBox">
+          <label for="cmSearch">Canais do pacote — tirar ou deixar</label>
+          <p>Aqui tá <strong>tudo que tem</strong> no pacote, junto: a lista do Brasil, as listas que você somou e o que veio nelas. Toque em <strong>Tirar</strong> e o canal some de todas as telas (ele continua na lista original — é só tocar em <strong>Deixar</strong> pra ele voltar). As <strong>séries</strong> das suas listas já entram separadas na tela Séries; aqui elas aparecem marcadas como <strong>Série</strong>.</p>
+          <div class="cm-tools">
+            <input type="search" id="cmSearch" placeholder="Buscar no pacote… (ex.: Globo, série, esporte)" aria-label="Buscar canal no pacote" autocomplete="off" />
+            <select id="cmFilter" aria-label="Filtrar a lista do pacote">
+              <option value="all">Tudo que tem</option>
+              <option value="live">Só canais ao vivo</option>
+              <option value="series">Só séries</option>
+              <option value="movie">Só filmes</option>
+              <option value="shown">Só os que estão aparecendo</option>
+              <option value="hidden">Só os tirados</option>
+            </select>
+          </div>
+          <p class="cm-count" id="cmCount" role="status"></p>
+          <div class="adm-list" id="cmList" style="margin-top:0"></div>
+          <div class="quick-actions">
+            <button class="btn" type="button" id="cmMore">Mostrar mais</button>
+            <button class="btn" type="button" id="cmRestoreAll">Deixar todos de novo</button>
+            <button class="btn" type="button" id="cmReset">Recomeçar só com a lista do Brasil</button>
+          </div>
+          <div class="load-msg" id="cmMsg" role="status"></div>
+        </div>
+
+        <p class="note">As listas prontas vêm do <a href="https://iptv-org.github.io/" target="_blank" rel="noopener">iptv-org</a>, um projeto aberto que reúne apenas canais públicos e gratuitos. Alguns canais podem ficar fora do ar ou ser bloqueados fora do país de origem. <strong>Se todos derem erro:</strong> troque pro reprodutor <strong>Alternativo</strong> logo abaixo do vídeo, toque em “Testar se o player funciona” — se o teste tocar, o player está OK e são os canais que estão bloqueados/fora do ar. Nesse caso, copie o link do canal e abra no VLC ou em outro app de IPTV, onde não existe a trava do navegador. Canais marcados como HTTP aparecem na lista com o selo HTTP, mas o navegador pode bloquear a reprodução deles dentro da página; os HTTPS são os que têm chance de tocar aqui.</p>
       </section>
 
       <!-- Painel adm: filmes dos seus próprios servidores -->
@@ -1400,6 +1432,49 @@ insert into public.owners (user_id)
       }
       function isHttps(u) { return /^https:\/\//i.test(u); }
 
+      /* ---------- Classificação: canal ao vivo x título (filme/série/anime) ----------
+         A lista M3U mistura stream ao vivo (.m3u8) com arquivo de vídeo (.mp4,
+         .mkv…). Arquivo de vídeo é título, não canal: a série vai pra tela
+         Séries, o filme pra Filmes, e nenhum dos dois entra na tela de Canais.
+         Série é reconhecida pela pasta /series/ no link ou pelo grupo da lista. */
+      function computeKind(ch) {
+        var u = String(ch.url || "");
+        var g = String(ch.group || "").toLowerCase();
+        var isFile = /\.(mp4|mkv|avi|mov|webm|mpg|mpeg|m4v)($|[?#])/i.test(u);
+        var seriesPath = /\/series?\//i.test(u);
+        var moviePath = /\/(movies?|filmes?|vod)\//i.test(u);
+        var gSeries = g.indexOf("serie") !== -1 || g.indexOf("série") !== -1;
+        var gAnime = g.indexOf("anime") !== -1 || g.indexOf("animation") !== -1 || g.indexOf("animação") !== -1 || g.indexOf("animacao") !== -1;
+        var gKids = g.indexOf("kids") !== -1 || g.indexOf("infantil") !== -1 || g.indexOf("children") !== -1;
+        var gMovie = g.indexOf("movie") !== -1 || g.indexOf("filme") !== -1;
+        if (ch.mine) {
+          if (gSeries) return "series";
+          if (gAnime) return "anime";
+          if (gKids) return "kids";
+          if (gMovie) return "movie";
+          return null; /* "Canal" do painel adm continua sendo canal */
+        }
+        if (!isFile && !seriesPath && !moviePath) return null; /* stream ao vivo */
+        if (seriesPath || gSeries) return "series";
+        if (gAnime) return "anime";
+        if (gKids) return "kids";
+        return "movie";
+      }
+      function titleKind(ch) {
+        if (!ch) return null;
+        if (ch.kind === undefined) ch.kind = computeKind(ch);
+        return ch.kind;
+      }
+      /* Normaliza o grupo dos títulos pra categoria certa aparecer nas telas */
+      function classifyItem(ch) {
+        var k = titleKind(ch);
+        if (k === "series") ch.group = "Series";
+        else if (k === "anime") ch.group = "Animation";
+        else if (k === "kids") ch.group = "Kids";
+        else if (k === "movie" && catLabel(ch.group) !== "Filmes") ch.group = "Movies";
+        return ch;
+      }
+
       /* ---------- M3U parser ---------- */
       function parseM3U(text) { return parseM3UFull(text).channels; }
       function parseM3UFull(text) {
@@ -1619,7 +1694,7 @@ insert into public.owners (user_id)
         query: "",
         favoritesOnly: false,
         historyOnly: false,
-        onlyMine: false, /* abas Filmes/Séries/Animes: só títulos do catálogo, nada de canal ao vivo */
+        onlyMine: false, /* abas Filmes/Séries/Animes: só títulos daquele tipo (catálogo + separados das listas), nada de canal ao vivo */
         liveOnly: false, /* aba Canais: só canais ao vivo, nada de título do catálogo */
         history: [],
         featuredIdx: 0,
@@ -1628,6 +1703,7 @@ insert into public.owners (user_id)
         showHttp: false,
         visible: 60,
         favorites: {}, /* url -> true, só nesta sessão */
+        hidden: {}, /* url -> true: canal tirado do pacote no gerenciador, só nesta sessão */
         current: null,
         featured: null,
         playerMode: "padrao", /* padrao | compat | nativo */
@@ -2061,14 +2137,21 @@ insert into public.owners (user_id)
       /* ---------- Filtering ---------- */
       function visibleChannels() {
         return state.channels.filter(function (ch) {
+          if (state.hidden[ch.url]) return false; /* tirado do pacote no gerenciador */
           return state.showHttp || isHttps(ch.url);
         });
       }
       function filtered() {
         var q = state.query.trim().toLowerCase();
         function matches(ch) {
-          if (state.onlyMine && !ch.mine) return false;
-          if (state.liveOnly && ch.mine) return false;
+          if (state.onlyMine) {
+            /* Telas Filmes/Séries/Animes: só títulos daquele tipo — do catálogo
+               do dono OU separados das listas (série/filme em arquivo de vídeo).
+               Canal ao vivo não entra aqui de jeito nenhum. */
+            var wantKind = state.navKey === "series" ? "series" : state.navKey === "animes" ? "anime" : "movie";
+            if (titleKind(ch) !== wantKind) return false;
+          }
+          if (state.liveOnly && titleKind(ch)) return false; /* tela Canais: título (série/filme) não é canal */
           if (state.historyOnly && state.history.indexOf(ch.url) === -1) return false;
           if (state.favoritesOnly && !state.favorites[ch.url]) return false;
           if (state.category !== "Todos" && catLabel(ch.group) !== state.category) return false;
@@ -2406,7 +2489,7 @@ insert into public.owners (user_id)
         /* Cabeçalho da tela atual: cada tela de categoria se apresenta sozinha */
         if (typeof screenHeadEl !== "undefined" && screenHeadEl) {
           var scrTitles = { tv: "TV ao Vivo · Canais", filmes: "Filmes", series: "Séries", animes: "Animes", infantil: "Infantil", esportes: "Esportes", favoritos: "Minha lista", historico: "Histórico" };
-          var scrSubs = { tv: "Só canais ao vivo", filmes: "Só filmes do catálogo — canais ficam na tela Canais", series: "Só séries do catálogo — canais ficam na tela Canais", animes: "Só animes do catálogo — canais ficam na tela Canais", infantil: "Só conteúdo infantil", esportes: "Só esportes" };
+          var scrSubs = { tv: "Só canais ao vivo — séries e filmes das listas ficam nas telas deles", filmes: "Filmes separados das suas listas e do catálogo — canal ao vivo fica na tela Canais", series: "Séries separadas das suas listas — canal ao vivo fica na tela Canais", animes: "Animes separados das suas listas — canal ao vivo fica na tela Canais", infantil: "Só conteúdo infantil", esportes: "Só esportes" };
           if (isGridMode() && state.screen === "grid") {
             screenHeadEl.hidden = false;
             var tt = document.getElementById("screenTitle");
@@ -2448,10 +2531,10 @@ insert into public.owners (user_id)
             ? "Você ainda não assistiu nada nesta sessão. Toque em um canal e ele aparece aqui no Histórico."
             : state.onlyMine
             ? (state.navKey === "series"
-              ? "Nenhuma série no catálogo ainda. Séries de verdade (do catálogo do dono) aparecem aqui — canais ao vivo ficam só na aba Canais."
+              ? "Nenhuma série por aqui ainda. Quando uma lista sua trouxer séries (episódio em arquivo de vídeo ou na pasta /series/), elas são separadas sozinhas pra esta tela — canal ao vivo fica só na tela Canais."
               : state.navKey === "animes"
-              ? "Nenhum anime no catálogo ainda. Animes de verdade (do catálogo do dono) aparecem aqui — canais ao vivo ficam só na aba Canais."
-              : "Nenhum filme no catálogo ainda. Filmes de verdade (do catálogo do dono) aparecem aqui — canais ao vivo ficam só na aba Canais.")
+              ? "Nenhum anime por aqui ainda. Animes em arquivo de vídeo das suas listas são separados sozinhos pra esta tela — canal ao vivo fica só na tela Canais."
+              : "Nenhum filme por aqui ainda. Filmes em arquivo de vídeo das suas listas e os do catálogo do dono aparecem aqui — canal ao vivo fica só na tela Canais.")
             : state.favoritesOnly
             ? "Em breve aqui: você ainda não favoritou nenhum canal nesta sessão. Toque na estrela de um canal pra ele aparecer aqui."
             : "Nada por aqui ainda — em breve novos títulos. Tente outra busca ou volte pro Início.";
@@ -2483,27 +2566,49 @@ insert into public.owners (user_id)
       }
       function clearLoadMsg() { loadMsg.className = "load-msg"; loadMsg.textContent = ""; }
 
-      function applyChannels(channels, label, epgUrl) {
-        state.channels = channels;
+      /* Carregar uma lista SOMA ao pacote — nada de trocar nem separar: o que a
+         lista nova trouxer entra junto com o que já estava no ar, sem duplicar
+         link. Só o "Recomeçar" do gerenciador (e a carga inicial do app) usa
+         replace. Retorna quantos canais NOVOS entraram. */
+      function applyChannels(channels, label, epgUrl, replace) {
+        var incoming = (channels || []).map(function (c) { return classifyItem(c); });
+        var added = 0;
+        if (replace || !state.channels.length) {
+          var seen0 = {};
+          state.channels = [];
+          incoming.forEach(function (c) {
+            if (!seen0[c.url]) { seen0[c.url] = true; state.channels.push(c); added++; }
+          });
+          state.listLabel = label;
+        } else {
+          var seen = {};
+          state.channels.forEach(function (c) { seen[c.url] = true; });
+          incoming.forEach(function (c) {
+            if (!seen[c.url]) { seen[c.url] = true; state.channels.push(c); added++; }
+          });
+          if (added) state.listLabel = "Pacote único · tudo junto";
+        }
         /* Lista carregada com canais só em HTTP (servidores tipo Xtream):
            sem liberar a exibição HTTP, o filtro HTTPS escondia 100% da lista
            e a tela mostrava "nenhum canal". Liberando aqui, os canais aparecem
            (com o selo HTTP no card, que avisa do possível bloqueio do navegador). */
-        if (channels.length && !channels.some(function (c) { return isHttps(c.url); })) state.showHttp = true;
-        state.listLabel = label;
+        if (incoming.length && !incoming.some(function (c) { return isHttps(c.url); })) state.showHttp = true;
         state.category = "Todos";
         state.favoritesOnly = false;
         state.historyOnly = false;
         state.navKey = "inicio";
         if (typeof syncNavUI === "function") syncNavUI();
         state.visible = 60;
-        nowSub.textContent = label;
+        nowSub.textContent = state.listLabel;
         render();
+        if (typeof renderChanManager === "function") renderChanManager();
         if (typeof renderEpgGuide === "function") renderEpgGuide();
         if (epgUrl) loadEpgFromUrl(epgUrl);
+        return added;
       }
 
-      function loadFromUrl(url, label) {
+      function loadFromUrl(url, label, opts) {
+        opts = opts || {};
         countLine.textContent = "Carregando lista…";
         return fetch(url).then(function (r) {
           if (!r.ok) throw new Error("HTTP " + r.status);
@@ -2511,8 +2616,8 @@ insert into public.owners (user_id)
         }).then(function (text) {
           var full = parseM3UFull(text);
           if (!full.channels.length) throw new Error("Lista vazia");
-          applyChannels(full.channels, label, full.epgUrl);
-          return full.channels.length;
+          var added = applyChannels(full.channels, label, full.epgUrl, !!opts.replace);
+          return { total: full.channels.length, added: added };
         });
       }
 
@@ -2525,8 +2630,10 @@ insert into public.owners (user_id)
         b.textContent = p.label;
         b.addEventListener("click", function () {
           clearLoadMsg();
-          loadFromUrl(p.url, p.label + " · iptv-org").then(function (n) {
-            setLoadMsg("Lista carregada: " + n + " canais (" + p.label + ").", false);
+          loadFromUrl(p.url, p.label + " · iptv-org").then(function (res) {
+            setLoadMsg(res.added
+              ? res.added + (res.added === 1 ? " canal de " : " canais de ") + p.label + " entrou no pacote — agora são " + state.channels.length + " no total, tudo junto."
+              : "A lista " + p.label + " já estava inteira no pacote — nenhum canal novo.", false);
           }).catch(function () {
             setLoadMsg("Não consegui carregar essa lista agora. Verifique sua conexão e tente de novo.", true);
           });
@@ -2540,8 +2647,10 @@ insert into public.owners (user_id)
         var url = document.getElementById("urlInput").value.trim();
         if (!url) { setLoadMsg("Cole o link da lista M3U primeiro.", true); return; }
         clearLoadMsg();
-        loadFromUrl(url, "Sua lista personalizada").then(function (n) {
-          setLoadMsg("Sua lista foi carregada: " + n + " canais.", false);
+        loadFromUrl(url, "Sua lista personalizada").then(function (res) {
+          setLoadMsg(res.added
+            ? "Sua lista entrou no pacote: " + res.added + (res.added === 1 ? " canal novo" : " canais novos") + ". Agora são " + state.channels.length + " no total, tudo junto."
+            : "Essa lista já estava inteira no pacote — nenhum canal novo.", false);
         }).catch(function () {
           setLoadMsg("Não consegui carregar esse link. Confira se é um link M3U válido e acessível pelo navegador (CORS).", true);
         });
@@ -2558,8 +2667,10 @@ insert into public.owners (user_id)
             setLoadMsg("Esse arquivo não parece uma lista M3U válida.", true);
             return;
           }
-          applyChannels(full.channels, "Arquivo: " + f.name, full.epgUrl);
-          setLoadMsg("Arquivo carregado: " + full.channels.length + " canais.", false);
+          var addedF = applyChannels(full.channels, "Arquivo: " + f.name, full.epgUrl);
+          setLoadMsg(addedF
+            ? "Arquivo somado ao pacote: " + addedF + (addedF === 1 ? " canal novo" : " canais novos") + " de " + full.channels.length + " do arquivo. Agora são " + state.channels.length + " no total, tudo junto."
+            : "Esse arquivo já estava inteiro no pacote — nenhum canal novo.", false);
         };
         reader.onerror = function () { setLoadMsg("Não consegui ler esse arquivo.", true); };
         reader.readAsText(f);
@@ -2742,8 +2853,10 @@ insert into public.owners (user_id)
       function putM3UText(text, label) {
         var full = parseM3UFull(text);
         if (!full.channels.length) { setQuickMsg("Não achei nenhum canal aí. Confira se colou a lista completa, começando com #EXTM3U.", true); return false; }
-        applyChannels(full.channels, label || "Lista colada");
-        setQuickMsg("Pronto: " + full.channels.length + " canais no ar." + (full.epgUrl ? " Guia de programação carregando junto…" : ""));
+        var addedQ = applyChannels(full.channels, label || "Lista colada");
+        setQuickMsg(addedQ
+          ? "Pronto: " + addedQ + (addedQ === 1 ? " canal novo entrou" : " canais novos entraram") + " no pacote — tudo junto com o que já tinha (" + state.channels.length + " no total)." + (full.epgUrl ? " Guia de programação carregando junto…" : "")
+          : "Essa lista já estava inteira no pacote — nenhum canal novo." + (full.epgUrl ? " Guia de programação carregando junto…" : ""));
         return true;
       }
       var quickPutBtn = document.getElementById("quickPutBtn");
@@ -2753,7 +2866,7 @@ insert into public.owners (user_id)
         if (!v) { setQuickMsg("Cole a lista ou o link .m3u primeiro.", true); return; }
         if (/^https?:\/\/\S+\.m3u8?(\?\S*)?$/i.test(v)) {
           setQuickMsg("Carregando pelo link…", false);
-          loadFromUrl(v, "Sua lista pelo link").then(function (n) { setQuickMsg("Pronto: " + n + " canais no ar."); ta.value = ""; }).catch(function () { setQuickMsg("Não consegui abrir esse link (CORS ou link inválido). Cole o conteúdo da lista aqui que vai.", true); });
+          loadFromUrl(v, "Sua lista pelo link").then(function (res) { setQuickMsg(res.added ? "Pronto: " + res.added + (res.added === 1 ? " canal novo entrou" : " canais novos entraram") + " no pacote — tudo junto (" + state.channels.length + " no total)." : "Essa lista já estava inteira no pacote — nenhum canal novo."); ta.value = ""; }).catch(function () { setQuickMsg("Não consegui abrir esse link (CORS ou link inválido). Cole o conteúdo da lista aqui que vai.", true); });
           return;
         }
         if (putM3UText(v)) ta.value = "";
@@ -2769,6 +2882,134 @@ insert into public.owners (user_id)
         var r = new FileReader();
         r.onload = function () { putM3UText(String(r.result || ""), "Arquivo: " + f.name); window.scrollTo({ top: 0, behavior: "smooth" }); };
         r.readAsText(f);
+      });
+
+      /* ---------- Gerenciador do pacote: a lista do que tem, tirar ou deixar ----------
+         Mostra TUDO que está no pacote (a lista do Brasil + as listas somadas),
+         com busca e filtro por tipo. "Tirar" esconde o canal de todas as telas
+         (state.hidden) sem apagar nada da lista original; "Deixar" traz de
+         volta. As séries separadas aparecem marcadas como Série. Só na sessão. */
+      var cmState = { q: "", filter: "all", visible: 120 };
+      function setCmMsg(t, err) { var el = document.getElementById("cmMsg"); if (!el) return; el.textContent = t; el.className = "load-msg show" + (err ? " err" : ""); }
+      function kindLabel(ch) {
+        var k = titleKind(ch);
+        return k === "series" ? "Série" : k === "movie" ? "Filme" : k === "anime" ? "Anime" : k === "kids" ? "Título infantil" : "Canal ao vivo";
+      }
+      function renderChanManager() {
+        var listEl = document.getElementById("cmList");
+        if (!listEl) return;
+        var countEl = document.getElementById("cmCount");
+        var moreBtn = document.getElementById("cmMore");
+        var q = cmState.q.trim().toLowerCase();
+        var hiddenN = 0, seriesN = 0;
+        state.channels.forEach(function (c) {
+          if (state.hidden[c.url]) hiddenN++;
+          if (titleKind(c) === "series") seriesN++;
+        });
+        var rows = state.channels.filter(function (ch) {
+          var k = titleKind(ch);
+          if (cmState.filter === "live" && k) return false;
+          if (cmState.filter === "series" && k !== "series") return false;
+          if (cmState.filter === "movie" && k !== "movie") return false;
+          if (cmState.filter === "shown" && state.hidden[ch.url]) return false;
+          if (cmState.filter === "hidden" && !state.hidden[ch.url]) return false;
+          if (q && ch.name.toLowerCase().indexOf(q) === -1 && catLabel(ch.group).toLowerCase().indexOf(q) === -1 && kindLabel(ch).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+        if (countEl) {
+          countEl.textContent = state.channels.length + (state.channels.length === 1 ? " item" : " itens") + " no pacote · " +
+            (state.channels.length - hiddenN) + " aparecendo · " + hiddenN + (hiddenN === 1 ? " tirado" : " tirados") +
+            " · " + seriesN + (seriesN === 1 ? " série separada" : " séries separadas") +
+            (rows.length !== state.channels.length ? " · " + rows.length + " neste filtro/busca" : "");
+        }
+        listEl.innerHTML = "";
+        if (!rows.length) {
+          var empty = document.createElement("p");
+          empty.className = "note"; empty.style.margin = "0";
+          empty.textContent = "Nada por aqui com esse filtro/busca. Troque o filtro ou limpe a busca.";
+          listEl.appendChild(empty);
+        }
+        rows.slice(0, cmState.visible).forEach(function (ch) {
+          var off = !!state.hidden[ch.url];
+          var row = document.createElement("div");
+          row.className = "adm-item" + (off ? " off" : "");
+          if (ch.logo) {
+            var im = document.createElement("img");
+            im.src = ch.logo; im.alt = ""; im.loading = "lazy";
+            im.onerror = function () { im.style.display = "none"; };
+            row.appendChild(im);
+          } else {
+            var ph = document.createElement("span");
+            ph.className = "ai-ph";
+            ph.style.background = "linear-gradient(140deg, hsl(" + artHue(ch.name) + ",48%,26%), hsl(" + ((artHue(ch.name) + 40) % 360) + ",52%,13%))";
+            ph.textContent = initials(ch.name);
+            row.appendChild(ph);
+          }
+          var meta = document.createElement("div");
+          meta.className = "ai-meta ai-lines";
+          var nm = document.createElement("div");
+          nm.className = "ai-name";
+          nm.textContent = ch.name;
+          meta.appendChild(nm);
+          var sub = document.createElement("div");
+          sub.className = "ai-sub";
+          sub.textContent = kindLabel(ch) + " · " + shelfTitle(catLabel(ch.group)) + (isHttps(ch.url) ? "" : " · HTTP");
+          meta.appendChild(sub);
+          if (off) {
+            var bd = document.createElement("div");
+            bd.className = "ai-badges";
+            bd.appendChild(mkBadge("Fora do pacote", "warn"));
+            meta.appendChild(bd);
+          }
+          row.appendChild(meta);
+          var watch = document.createElement("button");
+          watch.type = "button"; watch.className = "btn small"; watch.textContent = "Assistir";
+          watch.disabled = off;
+          watch.setAttribute("aria-label", "Assistir " + ch.name);
+          watch.addEventListener("click", function () { playChannel(ch); });
+          row.appendChild(watch);
+          var tg = document.createElement("button");
+          tg.type = "button";
+          tg.className = "btn small" + (off ? " primary" : "");
+          tg.textContent = off ? "Deixar" : "Tirar";
+          tg.setAttribute("aria-label", (off ? "Deixar " : "Tirar ") + ch.name + (off ? " no pacote" : " do pacote"));
+          tg.addEventListener("click", function () {
+            if (state.hidden[ch.url]) delete state.hidden[ch.url];
+            else state.hidden[ch.url] = true;
+            renderChanManager();
+            render();
+          });
+          row.appendChild(tg);
+          listEl.appendChild(row);
+        });
+        if (moreBtn) {
+          var rest = rows.length - cmState.visible;
+          moreBtn.hidden = rest <= 0;
+          if (rest > 0) moreBtn.textContent = "Mostrar mais (" + rest + " restantes)";
+        }
+      }
+      var cmSearchEl = document.getElementById("cmSearch");
+      if (cmSearchEl) cmSearchEl.addEventListener("input", function () { cmState.q = cmSearchEl.value; cmState.visible = 120; renderChanManager(); });
+      var cmFilterEl = document.getElementById("cmFilter");
+      if (cmFilterEl) cmFilterEl.addEventListener("change", function () { cmState.filter = cmFilterEl.value; cmState.visible = 120; renderChanManager(); });
+      var cmMoreEl = document.getElementById("cmMore");
+      if (cmMoreEl) cmMoreEl.addEventListener("click", function () { cmState.visible += 120; renderChanManager(); });
+      var cmRestoreEl = document.getElementById("cmRestoreAll");
+      if (cmRestoreEl) cmRestoreEl.addEventListener("click", function () {
+        state.hidden = {};
+        setCmMsg("Pronto: todos os canais voltaram pro pacote.", false);
+        renderChanManager();
+        render();
+      });
+      var cmResetEl = document.getElementById("cmReset");
+      if (cmResetEl) cmResetEl.addEventListener("click", function () {
+        setCmMsg("Recomeçando só com a lista do Brasil…", false);
+        loadFromUrl("https://iptv-org.github.io/iptv/countries/br.m3u", "Lista gratuita do Brasil · iptv-org", { replace: true }).then(function () {
+          state.hidden = {};
+          setCmMsg("Pronto: pacote recomeçado só com a lista do Brasil. As listas somadas saíram — some de novo quando quiser.", false);
+          renderChanManager();
+          render();
+        }).catch(function () { setCmMsg("Não consegui recarregar a lista do Brasil agora. Confira a conexão e tente de novo.", true); });
       });
       syncNavUI();
 
@@ -3985,7 +4226,7 @@ insert into public.owners (user_id)
 
       /* ---------- Start ---------- */
       applyChannels(FALLBACK.slice(), state.listLabel);
-      loadFromUrl("https://iptv-org.github.io/iptv/countries/br.m3u", state.listLabel).catch(function () {
+      loadFromUrl("https://iptv-org.github.io/iptv/countries/br.m3u", state.listLabel, { replace: true }).catch(function () {
         /* mantém a seleção embutida */
         render();
       });
