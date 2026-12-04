@@ -632,6 +632,42 @@
         .player-shell { animation: shelfIn .5s cubic-bezier(.21,.61,.35,1) both; }
       }
       .top10-num { transition: all .3s ease; }
+      /* ---------- Animações de tela, capas e navegação (estilo Netflix) ---------- */
+      #video { transition: opacity .45s ease; }
+      .soon-tile { transition: transform .3s ease, border-color .3s ease; }
+      .soon-tile:hover { transform: translateY(-3px); border-color: var(--accent); }
+      @media (prefers-reduced-motion: no-preference) {
+        /* Troca de tela: o conteúdo entra com fade + subida suave */
+        main.view-in #shelves, main.view-in #grid, main.view-in #epgSection,
+        main.view-in #profileSection, main.view-in #settingsSection, main.view-in #screenHead {
+          animation: viewIn .5s cubic-bezier(.21,.61,.35,1) both;
+        }
+        @keyframes viewIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        /* Capas aparecem com fade e um zoomzinho ao carregar */
+        .poster .art img { animation: imgIn .6s ease both; }
+        @keyframes imgIn { from { opacity: 0; transform: scale(1.07); } to { opacity: 1; transform: scale(1); } }
+        /* Cartões em cascata: cada um entra um tiquinho depois do anterior */
+        .shelf-row .poster:nth-child(2), .grid .poster:nth-child(2) { animation-delay: .05s; }
+        .shelf-row .poster:nth-child(3), .grid .poster:nth-child(3) { animation-delay: .1s; }
+        .shelf-row .poster:nth-child(4), .grid .poster:nth-child(4) { animation-delay: .15s; }
+        .shelf-row .poster:nth-child(5), .grid .poster:nth-child(5) { animation-delay: .2s; }
+        .shelf-row .poster:nth-child(6), .grid .poster:nth-child(6) { animation-delay: .25s; }
+        .shelf-row .poster:nth-child(7), .grid .poster:nth-child(7) { animation-delay: .3s; }
+        .shelf-row .poster:nth-child(8), .grid .poster:nth-child(8) { animation-delay: .35s; }
+        .shelf-row .poster:nth-child(n+9), .grid .poster:nth-child(n+9) { animation-delay: .4s; }
+        /* Painel de categorias desliza ao abrir */
+        .chips:not([hidden]) { animation: chipsIn .35s cubic-bezier(.21,.61,.35,1) both; }
+        @keyframes chipsIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+        /* Ícone ativo da barra inferior dá um pulinho */
+        .bottom-nav button[aria-pressed="true"] svg { animation: navPop .4s cubic-bezier(.21,.61,.35,1); }
+        @keyframes navPop { 0% { transform: scale(.65); } 60% { transform: scale(1.28); } 100% { transform: scale(1); } }
+        /* Ao dar play, o player dá um pulso suave */
+        .player-shell.play-pop { animation: playPop .45s cubic-bezier(.21,.61,.35,1); }
+        @keyframes playPop { 0% { transform: scale(.992); } 100% { transform: scale(1); } }
+        /* Aviso novo desliza pra dentro */
+        .load-msg.show { animation: msgIn .35s cubic-bezier(.21,.61,.35,1) both; }
+        @keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+      }
       /* ---------- Meu perfil (editável pelo cliente) ---------- */
       .profile-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
       .profile-head { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
@@ -755,7 +791,7 @@
               <img class="hero-logo" id="heroLogo" alt="" hidden />
               <h1 class="hero-title" id="heroTitle">Easy IPTV</h1>
               <div class="hero-meta" id="heroMeta"><span class="live-dot"></span> Ao vivo · Gratuito</div>
-              <p class="hero-desc" id="heroDesc">Canais públicos e gratuitos organizados em prateleiras, estilo streaming: notícias, esportes, filmes, animes e muito mais.</p>
+              <p class="hero-desc" id="heroDesc">Todos os canais públicos e gratuitos juntos, num pacote só: notícias, esportes, filmes, desenhos, música e muito mais — sem separar.</p>
               <div class="hero-actions">
                 <button class="btn-watch" id="heroPlay" type="button">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
@@ -977,7 +1013,7 @@
       <!-- Playlist manager -->
       <section class="manager" id="listsManager" aria-label="Gerenciar listas">
         <h2>Suas listas</h2>
-        <p>Troque a lista com um toque ou cole o link M3U da sua própria lista — de um provedor ou montada por você. <strong>Filmes e animes:</strong> quando a lista tiver itens nas categorias Filmes e Animação, eles ganham prateleira própria lá em cima, do jeitinho streaming.</p>
+        <p>Troque a lista com um toque ou cole o link M3U da sua própria lista — de um provedor ou montada por você. <strong>Tudo junto:</strong> filmes, animes, música, desenhos — o que a lista tiver entra no pacote de <strong>Todos os canais</strong> lá em cima, tudo misturado, sem separar por categoria.</p>
         <div class="preset-row" id="presetRow"></div>
         <form class="load-form" id="loadForm">
           <label class="sr-only" for="urlInput">Link da lista M3U</label>
@@ -1815,6 +1851,8 @@ insert into public.owners (user_id)
           nowInitials.textContent = initials(ch.name);
         }
         startPlayback(ch, opts.mode || state.playerMode, false);
+        var psEl = document.querySelector(".player-shell");
+        if (psEl) { psEl.classList.remove("play-pop"); void psEl.offsetWidth; psEl.classList.add("play-pop"); }
         markPlaying();
         if (typeof updateNowEpg === "function") updateNowEpg();
         if (typeof presenceBeat === "function") presenceBeat();
@@ -1955,7 +1993,7 @@ insert into public.owners (user_id)
           heroTitle.style.display = "";
           heroLogo.hidden = true;
           heroRank.hidden = true;
-          heroDesc.textContent = "Canais públicos e gratuitos organizados em prateleiras, estilo streaming: notícias, esportes, filmes, animes e muito mais.";
+          heroDesc.textContent = "Todos os canais públicos e gratuitos juntos, num pacote só: notícias, esportes, filmes, desenhos, música e muito mais — sem separar.";
           heroPlay.style.display = "none";
           heroFav.style.display = "none";
           return;
@@ -2144,6 +2182,7 @@ insert into public.owners (user_id)
           vm.type = "button"; vm.className = "ver-mais"; vm.textContent = "Ver mais ›";
           vm.setAttribute("aria-label", "Ver mais de " + title);
           vm.addEventListener("click", function () {
+            if (title === "Todos os canais") { goNav("tv"); return; }
             if (title === "Minha lista") { goNav("favoritos"); return; }
             if (title === "Meus filmes" || title === "Filmes") { goNav("filmes"); return; }
             if (title === "Animes e desenhos") { goNav("animes"); return; }
@@ -2232,36 +2271,30 @@ insert into public.owners (user_id)
           shelvesEl.appendChild(topSec);
         }
 
+        /* Pacote único: TODOS os canais juntos numa prateleira só — música,
+           desenho, notícia, esporte, tudo misturado, sem separar por categoria.
+           A mistura é intercalada (um de cada grupo por vez) pra ficar bem junto. */
         var byCat = {};
         pool.forEach(function (ch) {
           var c = catLabel(ch.group);
           if (!byCat[c]) byCat[c] = [];
           byCat[c].push(ch);
         });
-
-        var ordered = SHELF_ORDER.filter(function (c) { return byCat[c] || c === "Filmes" || c === "Animação" || c === "Séries" || c === "Infantil"; });
-        Object.keys(byCat).forEach(function (c) {
-          if (ordered.indexOf(c) === -1) ordered.push(c);
-        });
-
-        ordered.forEach(function (c) {
-          var items = byCat[c] || [];
-          var emptyTile = null;
-          if (!items.length && c === "Filmes") {
-            emptyTile = soonTile("Filmes", "Em breve — novos filmes chegando nesta prateleira. Carregue uma lista com filmes em “Suas listas” e eles aparecem aqui.");
+        var catKeys = Object.keys(byCat);
+        var longest = 0;
+        catKeys.forEach(function (c) { if (byCat[c].length > longest) longest = byCat[c].length; });
+        var mixed = [];
+        for (var mi = 0; mi < longest && mixed.length < 80; mi++) {
+          for (var mk = 0; mk < catKeys.length && mixed.length < 80; mk++) {
+            if (byCat[catKeys[mk]][mi]) mixed.push(byCat[catKeys[mk]][mi]);
           }
-          if (!items.length && c === "Animação") {
-            emptyTile = soonTile("Animes e desenhos", "Em breve — novos animes chegando nesta prateleira. Carregue uma lista com animes em “Suas listas” e eles aparecem aqui.");
-          }
-          if (!items.length && c === "Séries") {
-            emptyTile = soonTile("Séries", "Em breve — séries novas a caminho. Quando sua lista tiver séries, elas entram nesta prateleira.");
-          }
-          if (!items.length && c === "Infantil") {
-            emptyTile = soonTile("Infantil", "Em breve — novos desenhos e canais infantis a caminho desta prateleira.");
-          }
-          if (!items.length && !emptyTile) return;
-          shelvesEl.appendChild(makeShelf(shelfTitle(c), items, emptyTile));
-        });
+        }
+        if (mixed.length) {
+          var allSec = makeShelf("Todos os canais", mixed, null);
+          var allCount = allSec.querySelector(".shelf-count");
+          if (allCount) allCount.textContent = pool.length + (pool.length === 1 ? " canal" : " canais") + " · tudo junto, num pacote só";
+          shelvesEl.appendChild(allSec);
+        }
 
         /* Prateleira fixa estilo Netflix: o que ainda não tem conteúdo vira Em breve */
         var soonSec = makeShelf("Em breve", [], null);
@@ -2575,6 +2608,9 @@ insert into public.owners (user_id)
       var screenHeadEl = document.getElementById("screenHead");
       function showScreen(name) {
         state.screen = name;
+        /* Animação de entrada da tela (fade + subida), estilo Netflix */
+        var wrapEl = document.querySelector("main.wrap");
+        if (wrapEl) { wrapEl.classList.remove("view-in"); void wrapEl.offsetWidth; wrapEl.classList.add("view-in"); }
         var isHome = name === "inicio";
         var isContent = isHome || name === "grid";
         if (playerShellEl) playerShellEl.hidden = !isHome;
