@@ -343,6 +343,104 @@
       }
       .poster .pcat { color: var(--ink-2); font-size: .78rem; margin-top: 2px; }
 
+      /* Barra de progresso (Continuar assistindo) dentro da arte do card */
+      .poster .pbar {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 5px; z-index: 3;
+        background: rgba(255,255,255,.28);
+      }
+      .poster .pbar-fill { display: block; height: 100%; background: var(--accent); }
+      .cont-remove {
+        position: absolute; top: 7px; left: 7px; z-index: 3;
+        width: 30px; height: 30px; border-radius: 50%;
+        background: rgba(8,8,10,.78); border: 1px solid rgba(255,255,255,.25); color: #fff;
+        display: grid; place-items: center; font-size: .8rem; line-height: 1; cursor: pointer;
+      }
+      .cont-remove:hover { border-color: var(--accent); color: #ff8f96; }
+
+      /* ---------- Filtros da busca (tipo / categoria / origem) ---------- */
+      .filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+      .f-field {
+        flex: 1 1 130px; display: flex; flex-direction: column; gap: 3px;
+        font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2);
+      }
+      .f-field select {
+        width: 100%; padding: 8px 10px; border-radius: 10px; min-height: 2.5rem;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        font-size: .92rem; font-weight: 600; letter-spacing: 0; text-transform: none;
+      }
+
+      /* ---------- Ficha do título (detalhes) ---------- */
+      .sheet-overlay {
+        position: fixed; inset: 0; z-index: 200;
+        background: rgba(0,0,0,.72);
+        display: flex; align-items: flex-end; justify-content: center;
+      }
+      @media (min-width: 700px) { .sheet-overlay { align-items: center; padding: 24px; } }
+      .sheet {
+        background: var(--surface); color: var(--ink);
+        width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto;
+        border-radius: 18px 18px 0 0; border: 1px solid var(--line);
+        box-shadow: var(--shadow); position: relative;
+      }
+      @media (min-width: 700px) { .sheet { border-radius: 18px; } }
+      .sheet-art {
+        position: relative; aspect-ratio: 16 / 8; display: grid; place-items: center; overflow: hidden;
+        border-bottom: 1px solid var(--line);
+      }
+      .sheet-art img { width: 100%; height: 100%; object-fit: contain; padding: 18px; position: relative; z-index: 1; }
+      .sheet-art .initials {
+        font-family: "Archivo Expanded", "Archivo", sans-serif; font-weight: 800;
+        font-size: 2.6rem; color: rgba(255,255,255,.92); text-shadow: 0 2px 14px rgba(0,0,0,.45);
+        position: relative; z-index: 1; text-align: center; padding: 0 16px;
+      }
+      .sheet-close {
+        position: absolute; top: 10px; right: 10px; z-index: 5;
+        width: 40px; height: 40px; min-height: 40px; border-radius: 50%; cursor: pointer;
+        background: rgba(8,8,10,.8); border: 1px solid rgba(255,255,255,.3); color: #fff;
+        font-size: 1.05rem; line-height: 1; display: grid; place-items: center;
+      }
+      .sheet-body { padding: 18px 20px 24px; }
+      .sheet-body h2 { margin: 0 0 6px; font-size: 1.45rem; font-weight: 800; line-height: 1.15; }
+      .sheet-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+      .sheet-meta .mchip {
+        font-size: .78rem; font-weight: 700; color: var(--ink-2);
+        border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px;
+      }
+      .sheet-meta .mchip.kind { color: #fff; background: var(--accent); border-color: var(--accent); }
+      .sheet-desc { margin: 0 0 16px; color: var(--ink-2); font-size: .95rem; line-height: 1.55; }
+      .sheet-prog { margin: 0 0 16px; font-size: .9rem; color: var(--ink); }
+      .sheet-prog .pbar { position: relative; height: 6px; border-radius: 3px; background: var(--surface-2); margin-top: 6px; overflow: hidden; }
+      .sheet-prog .pbar-fill { display: block; height: 100%; background: var(--accent); }
+      .sheet-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+      .sheet-actions .btn-ghost[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+      .sheet-eps { margin-top: 18px; }
+      .sheet-eps h3 { margin: 0 0 10px; font-size: 1rem; font-weight: 800; }
+      .ep-row {
+        display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+        background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+        padding: 10px 12px; margin-bottom: 8px; cursor: pointer; color: var(--ink); min-height: 2.75rem;
+      }
+      .ep-row:hover { border-color: var(--accent); }
+      .ep-row .ep-name { flex: 1; min-width: 0; font-weight: 600; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ep-row .ep-play { flex: none; font-size: .8rem; font-weight: 800; color: #ff8f96; }
+
+      /* ---------- Painel do dono: vencimento e Pix ---------- */
+      .due-banner {
+        border: 1px solid #8a6d1f; background: var(--warn-bg); color: var(--warn-ink);
+        border-radius: 10px; padding: 10px 12px; font-size: .9rem; font-weight: 600; margin-bottom: 12px;
+      }
+      .adm-item.due-soon { border-color: #8a6d1f; }
+      .pix-editor {
+        flex: 1 1 100%; display: none; gap: 8px; flex-wrap: wrap; align-items: flex-end;
+        border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 4px;
+      }
+      .pix-editor.show { display: flex; }
+      .pix-editor label { flex: 1 1 170px; display: flex; flex-direction: column; gap: 4px; font-size: .78rem; font-weight: 700; color: var(--ink-2); }
+      .pix-editor input, .pix-editor select {
+        padding: 8px 10px; border-radius: 8px; min-height: 2.4rem;
+        border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: .92rem;
+      }
+
       .soon-tile {
         flex: 0 0 240px; border-radius: 8px; overflow: hidden;
         color: var(--ink-2); display: flex; flex-direction: column; gap: 7px; justify-content: flex-end;
@@ -965,6 +1063,27 @@
             Modo adm
           </button>
         </div>
+        <div class="filter-row" role="group" aria-label="Filtros da busca">
+          <label class="f-field">Tipo
+            <select id="fType" aria-label="Filtrar por tipo">
+              <option value="todos">Todos</option>
+              <option value="canal">Canais</option>
+              <option value="movie">Filmes</option>
+              <option value="series">Séries</option>
+              <option value="anime">Animes</option>
+            </select>
+          </label>
+          <label class="f-field">Categoria
+            <select id="fCat" aria-label="Filtrar por categoria">
+              <option value="Todos">Todas</option>
+            </select>
+          </label>
+          <label class="f-field">Origem
+            <select id="fOrigin" aria-label="Filtrar por lista de origem">
+              <option value="">Todas as listas</option>
+            </select>
+          </label>
+        </div>
         <div class="presence-row">
           <label for="viewerSelect">Assistindo como</label>
           <select id="viewerSelect">
@@ -1538,7 +1657,9 @@ begin
   if not exists (select 1 from public.owners o where o.user_id = auth.uid()) then
     if new.expires_at is distinct from old.expires_at
        or new.status is distinct from old.status
-       or new.contact is distinct from old.contact then
+       or new.contact is distinct from old.contact
+       or new.pix_key is distinct from old.pix_key
+       or new.pay_method is distinct from old.pay_method then
       raise exception 'so o dono muda a assinatura';
     end if;
     if new.user_id is distinct from old.user_id
@@ -1559,6 +1680,42 @@ language sql security definer set search_path = public as $$
   where user_id is null and lower(coalesce(contact, '')) = lower(coalesce(auth.jwt() ->> 'email', ''));
 $$;
 grant execute on function public.claim_my_client() to authenticated;
+
+-- Fase 1: Pix do cliente + Continuar assistindo e Minha Lista por perfil na nuvem
+alter table public.clients add column if not exists pix_key text;
+alter table public.clients add column if not exists pay_method text;
+
+create table if not exists public.user_progress (
+  user_id uuid not null,
+  url text not null,
+  name text,
+  logo text,
+  "group" text,
+  pos integer not null default 0,
+  dur integer not null default 0,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, url)
+);
+alter table public.user_progress enable row level security;
+drop policy if exists "easy_iptv_progresso" on public.user_progress;
+create policy "easy_iptv_progresso" on public.user_progress for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, update, delete on public.user_progress to authenticated;
+
+create table if not exists public.user_favorites (
+  user_id uuid not null,
+  url text not null,
+  name text,
+  logo text,
+  "group" text,
+  created_at timestamptz not null default now(),
+  primary key (user_id, url)
+);
+alter table public.user_favorites enable row level security;
+drop policy if exists "easy_iptv_favoritos" on public.user_favorites;
+create policy "easy_iptv_favoritos" on public.user_favorites for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, update, delete on public.user_favorites to authenticated;
 
 -- VIRE DONO: troque pelo e-mail da SUA conta de dono e rode esta linha junto:
 insert into public.owners (user_id)
@@ -1581,13 +1738,26 @@ insert into public.owners (user_id)
 
         <!-- Clientes e assinaturas -->
         <h3 class="adm-h">Clientes e assinaturas</h3>
-        <p class="adm-sub">Cadastre quem assina o serviço e acompanhe a <strong>data limite</strong> de cada um. Com um toque você <strong>renova por +30 dias</strong> ou <strong>cancela</strong> a assinatura.</p>
+        <p class="adm-sub">Cadastre quem assina o serviço e acompanhe a <strong>data limite</strong> de cada um. Com um toque você <strong>renova por +30 dias</strong> ou <strong>cancela</strong> a assinatura. Cada cliente pode ter <strong>chave Pix</strong> e <strong>forma de pagamento</strong>: quando a assinatura está pra vencer, ele ganha o selo <strong>“vence em X dias”</strong> e o botão <strong>Lembrete</strong> envia o aviso de renovação já com o Pix, pela caixa de mensagens do app.</p>
         <form class="adm-form" id="clientForm">
           <label>Nome do cliente *
             <input type="text" id="clName" placeholder="Ex.: Maria Silva" autocomplete="off" required />
           </label>
           <label>Contato — use o e-mail do login do cliente pra conta se ligar sozinha
             <input type="text" id="clContact" placeholder="Ex.: cliente@email.com" autocomplete="off" />
+          </label>
+          <label>Chave Pix (vai no lembrete de renovação)
+            <input type="text" id="clPix" placeholder="Ex.: seu e-mail, CPF, telefone ou chave aleatória" autocomplete="off" />
+          </label>
+          <label>Forma de pagamento
+            <select id="clPay">
+              <option value="">—</option>
+              <option value="Pix">Pix</option>
+              <option value="Cartão">Cartão</option>
+              <option value="Boleto">Boleto</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Outro">Outro</option>
+            </select>
           </label>
           <label>ID do login (opcional — UUID do usuário em Authentication)
             <input type="text" id="clUserId" placeholder="Ex.: 8f3c… (pode deixar vazio)" autocomplete="off" />
@@ -1639,6 +1809,37 @@ insert into public.owners (user_id)
         <div class="load-msg" id="msgMsg" role="status"></div>
         <div class="adm-list" id="msgList"></div>
       </section>
+
+      <!-- Ficha completa do título -->
+      <div class="sheet-overlay" id="detailSheet" hidden>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dsTitle">
+          <div class="sheet-art" id="dsArt">
+            <img id="dsImg" alt="" hidden />
+            <span class="initials" id="dsInitials"></span>
+            <button class="sheet-close" type="button" id="dsClose" aria-label="Fechar detalhes">✕</button>
+          </div>
+          <div class="sheet-body">
+            <h2 id="dsTitle"></h2>
+            <div class="sheet-meta" id="dsMeta"></div>
+            <p class="sheet-desc" id="dsDesc"></p>
+            <div class="sheet-prog" id="dsProg" hidden></div>
+            <div class="sheet-actions">
+              <button class="btn-watch" type="button" id="dsPlay">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.9C8 3.4 7 3.9 7 4.8z"/></svg>
+                Assistir agora
+              </button>
+              <button class="btn-ghost" type="button" id="dsFav" aria-pressed="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>
+                <span id="dsFavLabel">Minha lista</span>
+              </button>
+            </div>
+            <div class="sheet-eps" id="dsEps" hidden>
+              <h3>Episódios</h3>
+              <div id="dsEpList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <footer>
         <div class="footer-brand"><em>VR</em> Studios</div>
@@ -2041,7 +2242,12 @@ insert into public.owners (user_id)
         screen: "inicio", /* inicio | grid | guia | perfil | config — cada aba é uma tela */
         showHttp: false,
         visible: 60,
-        favorites: {}, /* url -> true, só nesta sessão */
+        favorites: {}, /* url -> true: Minha Lista do perfil ativo (ver favoritesByProfile) */
+        favoritesByProfile: {}, /* escopo -> mapa de favoritos: "visitante" ou "u:<id do login>" */
+        favScopeKey: "visitante", /* perfil dono da Minha Lista neste momento */
+        progress: {}, /* url -> {pos, dur, name, logo, group, ts}: Continuar assistindo (sessão + nuvem quando logado) */
+        fType: "todos", /* filtro da busca: todos | canal | movie | series | anime */
+        fOrigin: "", /* filtro da busca: "" = todas, "__mine" = catálogo do dono, ou o nome da lista */
         hidden: {}, /* url -> true: canal tirado do pacote no gerenciador, só nesta sessão */
         sources: [], /* listas que formam o pacote: {id,label,url,count} — pra agrupar e pro ADM tirar do ar */
         playCounts: {}, /* url -> nº de plays DESTA sessão: base real dos Mais assistidos */
@@ -2401,6 +2607,7 @@ insert into public.owners (user_id)
         if (state.screen !== "inicio") {
           state.navKey = "inicio"; state.category = "Todos";
           state.onlyMine = false; state.liveOnly = false; state.openOnly = false; state.favoritesOnly = false; state.historyOnly = false;
+          state.fType = "todos"; state.fOrigin = "";
           state.query = ""; var si2 = document.getElementById("search"); if (si2) si2.value = "";
           showScreen("inicio"); syncNavUI(); render();
         }
@@ -2440,6 +2647,15 @@ insert into public.owners (user_id)
           nowInitials.textContent = initials(ch.name);
         }
         startPlayback(ch, opts.mode || state.playerMode, false);
+        /* Continuar assistindo: título com progresso volta pro ponto salvo */
+        var rp = state.progress[ch.url];
+        if (rp && rp.pos > 10 && rp.dur > 0 && rp.pos < rp.dur * 0.95) {
+          var doSeek = function () {
+            try { if (Math.abs((video.currentTime || 0) - rp.pos) > 3) video.currentTime = rp.pos; } catch (e) {}
+          };
+          video.addEventListener("loadedmetadata", doSeek, { once: true });
+          setTimeout(doSeek, 3000);
+        }
         var psEl = document.querySelector(".player-shell");
         if (psEl) { psEl.classList.remove("play-pop"); void psEl.offsetWidth; psEl.classList.add("play-pop"); }
         markPlaying();
@@ -2593,15 +2809,141 @@ insert into public.owners (user_id)
         toggleFav(state.featured.url);
       });
 
+      /* ---------- Continuar assistindo ----------
+         Título em arquivo (filme/série/anime do catálogo ou das listas) tem
+         posição: o app guarda onde parou e retoma dali. Logado, o progresso
+         grava na nuvem (tabela user_progress) e vale em qualquer aparelho;
+         sem login ou sem a tabela, fica só nesta sessão, neste aparelho.
+         Canal ao vivo não tem "onde parou" — não entra aqui. */
+      function isResumable(ch) {
+        if (!ch) return false;
+        return !!(ch.vod || titleKind(ch));
+      }
+      function fmtDur(sec) {
+        sec = Math.max(0, Math.round(sec || 0));
+        var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+        if (h > 0) return h + "h " + (m < 10 ? "0" : "") + m + "min";
+        if (m > 0) return m + " min";
+        return s + " s";
+      }
+      var lastProgSave = 0;
+      function trackProgress(force) {
+        var ch = state.current;
+        if (!ch || !isResumable(ch)) return;
+        var dur = video.duration;
+        if (!dur || !isFinite(dur) || dur < 30) return;
+        var pos = video.currentTime || 0;
+        var now = Date.now();
+        if (!force && now - lastProgSave < 4000) return;
+        lastProgSave = now;
+        if (pos < 10 || pos / dur > 0.97 || dur - pos < 15) {
+          /* Nem começou ou já terminou: não é "continuar" */
+          if (state.progress[ch.url]) {
+            delete state.progress[ch.url];
+            if (typeof sbDeleteProgress === "function") sbDeleteProgress(ch.url);
+            if (state.screen === "inicio") render();
+          }
+          return;
+        }
+        var isNew = !state.progress[ch.url];
+        state.progress[ch.url] = {
+          pos: Math.floor(pos), dur: Math.floor(dur),
+          name: ch.name, logo: ch.logo || "", group: ch.group || "", ts: now
+        };
+        if (typeof sbSyncProgress === "function") sbSyncProgress(ch, state.progress[ch.url], force);
+        /* Atualiza as barrinhas já visíveis sem reconstruir a tela */
+        var pct = Math.min(100, Math.round(pos / dur * 100));
+        var fills = document.querySelectorAll(".pbar-fill");
+        for (var i = 0; i < fills.length; i++) {
+          if (fills[i].getAttribute("data-url") === ch.url) fills[i].style.width = pct + "%";
+        }
+        if (isNew && state.screen === "inicio") render();
+      }
+      video.addEventListener("timeupdate", function () { trackProgress(false); });
+      video.addEventListener("pause", function () { trackProgress(true); });
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) trackProgress(true); /* fechou/trocou de aba: garante o ponto salvo */
+      });
+      video.addEventListener("ended", function () {
+        var ch = state.current;
+        if (ch && state.progress[ch.url]) {
+          delete state.progress[ch.url];
+          if (typeof sbDeleteProgress === "function") sbDeleteProgress(ch.url);
+          if (state.screen === "inicio") render();
+        }
+      });
+      function continueItems() {
+        return Object.keys(state.progress).map(function (url) {
+          var p = state.progress[url];
+          var ch = findItemByUrl(url) || { name: p.name || "Título", logo: p.logo || "", group: p.group || "", url: url, vod: true };
+          return { ch: ch, p: p };
+        }).sort(function (a, b) { return (b.p.ts || 0) - (a.p.ts || 0); }).slice(0, 20);
+      }
+      function removeProgress(url) {
+        delete state.progress[url];
+        if (typeof sbDeleteProgress === "function") sbDeleteProgress(url);
+        render();
+      }
+      function makeContinueCard(ch, p) {
+        var card = makePoster(ch, true);
+        var art = card.querySelector(".art");
+        if (art) {
+          var rem = document.createElement("span");
+          rem.className = "cont-remove";
+          rem.setAttribute("role", "button");
+          rem.setAttribute("tabindex", "0");
+          rem.setAttribute("aria-label", "Tirar " + ch.name + " de Continuar assistindo");
+          rem.textContent = "✕";
+          var doRem = function (ev) { ev.stopPropagation(); ev.preventDefault(); removeProgress(ch.url); };
+          rem.addEventListener("click", doRem);
+          rem.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") doRem(ev); });
+          art.appendChild(rem);
+        }
+        var left = document.createElement("div");
+        left.className = "pcat";
+        left.textContent = "Faltam " + fmtDur(p.dur - p.pos) + " · " + Math.round(p.pos / p.dur * 100) + "% assistido";
+        card.appendChild(left);
+        return card;
+      }
+
+      /* ---------- Minha Lista por perfil ----------
+         Cada login tem a sua lista: quem entrou vê e mexe só nos próprios
+         favoritos; o visitante fica com a lista só desta sessão, neste
+         aparelho. Logado, a lista também grava na nuvem (tabela
+         user_favorites) e volta em qualquer aparelho; sem a tabela, vale a
+         separação por perfil dentro da sessão, sem fingir que salvou. */
+      function favScopeKey() {
+        return (typeof sbUser !== "undefined" && sbUser) ? "u:" + sbUser.id : "visitante";
+      }
+      function activateFavProfile() {
+        var scope = favScopeKey();
+        if (scope === state.favScopeKey) return;
+        state.favoritesByProfile[state.favScopeKey] = state.favorites;
+        state.favScopeKey = scope;
+        state.favorites = state.favoritesByProfile[scope] || {};
+        state.favoritesByProfile[scope] = state.favorites;
+        if (scope !== "visitante") {
+          if (typeof sbLoadFavorites === "function") sbLoadFavorites();
+          if (typeof sbLoadProgress === "function") sbLoadProgress();
+        }
+        render();
+      }
+      function findItemByUrl(url) {
+        var found = null;
+        state.myItems.concat(state.channels).forEach(function (x) { if (x.url === url) found = x; });
+        return found;
+      }
       function toggleFav(url) {
-        if (state.favorites[url]) delete state.favorites[url];
-        else state.favorites[url] = true;
+        var added = !state.favorites[url];
+        if (added) state.favorites[url] = true;
+        else delete state.favorites[url];
         if (state.current && state.current.url === url) {
           nowFav.setAttribute("aria-pressed", state.favorites[url] ? "true" : "false");
         }
         if (state.featured && state.featured.url === url) {
           heroFav.setAttribute("aria-pressed", state.favorites[url] ? "true" : "false");
         }
+        if (typeof sbSyncFav === "function") sbSyncFav(url, added);
         render();
       }
 
@@ -2737,8 +3079,47 @@ insert into public.owners (user_id)
         for (var j = 0; j < OPEN_PATTERNS.length; j++) { if (n.indexOf(OPEN_PATTERNS[j]) !== -1) return true; }
         return false;
       }
+      /* ---------- Busca tolerante a erro de digitação ----------
+         "Narutp" acha "Naruto": compara palavra por palavra já sem acento;
+         vale trecho exato, ou a palavra com UMA letra trocada/faltando/
+         sobrando (distância de edição 1) quando ela tem 4+ letras. */
+      function levDist(a, b) {
+        if (a === b) return 0;
+        var la = a.length, lb = b.length;
+        if (Math.abs(la - lb) > 1) return 2;
+        var prev = [], cur = [], i, j, t;
+        for (j = 0; j <= lb; j++) prev[j] = j;
+        for (i = 1; i <= la; i++) {
+          cur[0] = i;
+          for (j = 1; j <= lb; j++) {
+            cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+          }
+          t = prev; prev = cur; cur = t;
+        }
+        return prev[lb];
+      }
+      /* 3 = nome contém a busca inteira · 2 = cada palavra bate (exata ou com
+         1 erro) · -1 = não bate */
+      function fuzzyHit(name, q) {
+        var n = normName(name), query = normName(q);
+        if (!query) return 0;
+        if (n.indexOf(query) !== -1) return 3;
+        var nw = n.split(" ").filter(Boolean);
+        var qw = query.split(" ").filter(Boolean);
+        if (!nw.length || !qw.length) return -1;
+        var ok = qw.every(function (w) {
+          var i;
+          for (i = 0; i < nw.length; i++) { if (nw[i].indexOf(w) !== -1) return true; }
+          if (w.length >= 4) {
+            for (i = 0; i < nw.length; i++) { if (levDist(nw[i], w) <= 1) return true; }
+          }
+          return false;
+        });
+        return ok ? 2 : -1;
+      }
       function filtered() {
-        var q = state.query.trim().toLowerCase();
+        var q = state.query.trim();
+        var scores = {};
         function matches(ch) {
           if (state.openOnly && !isOpenChannel(ch)) return false;
           if (state.onlyMine) {
@@ -2752,19 +3133,46 @@ insert into public.owners (user_id)
           if (state.historyOnly && state.history.indexOf(ch.url) === -1) return false;
           if (state.favoritesOnly && !state.favorites[ch.url]) return false;
           if (state.category !== "Todos" && catLabel(ch.group) !== state.category) return false;
-          if (q && ch.name.toLowerCase().indexOf(q) === -1) return false;
+          /* Filtros da busca: tipo (canal/filme/série/anime) e origem (lista) */
+          if (state.fType !== "todos") {
+            var k = titleKind(ch);
+            var typeOk = state.fType === "canal" ? k === null
+              : state.fType === "movie" ? (k === "movie" || k === "kids")
+              : k === state.fType;
+            if (!typeOk) return false;
+          }
+          if (state.fOrigin) {
+            if (state.fOrigin === "__mine") { if (!ch.mine) return false; }
+            else if (ch.mine || (ch.sourceLabel || "") !== state.fOrigin) return false;
+          }
+          if (q) {
+            var s = fuzzyHit(ch.name, q);
+            if (s < 0) return false;
+            scores[ch.url] = s;
+          }
           return true;
         }
         /* Seus filmes do painel adm aparecem primeiro na busca/categoria */
         var all = state.myItems.filter(matches).concat(visibleChannels().filter(matches));
         /* Lista de canais de A a Z: cada canal no seu cartão da grade, em
            ordem alfabética. Histórico é a exceção: lá vale a ordem de quem
-           foi assistido por último. */
-        if (!state.historyOnly) all.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" }); });
+           foi assistido por último. Com busca, quem bateu mais forte vem
+           primeiro (acerto exato antes do "quase isso" do erro de digitação). */
+        if (!state.historyOnly) {
+          if (q) {
+            all.sort(function (a, b) {
+              var d = (scores[b.url] || 0) - (scores[a.url] || 0);
+              if (d) return d;
+              return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" });
+            });
+          } else {
+            all.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" }); });
+          }
+        }
         return all;
       }
       function isGridMode() {
-        return state.onlyMine || state.liveOnly || state.openOnly || state.historyOnly || state.favoritesOnly || state.category !== "Todos" || state.query.trim() !== "";
+        return state.onlyMine || state.liveOnly || state.openOnly || state.historyOnly || state.favoritesOnly || state.category !== "Todos" || state.query.trim() !== "" || state.fType !== "todos" || !!state.fOrigin;
       }
       function categories() {
         var counts = {};
@@ -2782,7 +3190,7 @@ insert into public.owners (user_id)
         return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>';
       }
 
-      function makePoster(ch) {
+      function makePoster(ch, directPlay) {
         var card = document.createElement("button");
         card.type = "button";
         card.className = "poster" + (state.current && state.current.url === ch.url ? " playing" : "");
@@ -2851,6 +3259,18 @@ insert into public.owners (user_id)
             art.appendChild(tp);
           }
         }
+        /* Barra de progresso nos títulos que dá pra continuar */
+        var pr = state.progress[ch.url];
+        if (pr && pr.dur > 0 && isResumable(ch)) {
+          var bar = document.createElement("span");
+          bar.className = "pbar";
+          var fill = document.createElement("span");
+          fill.className = "pbar-fill";
+          fill.setAttribute("data-url", ch.url);
+          fill.style.width = Math.min(100, Math.round(pr.pos / pr.dur * 100)) + "%";
+          bar.appendChild(fill);
+          art.appendChild(bar);
+        }
         card.appendChild(art);
 
         var nm = document.createElement("div");
@@ -2863,9 +3283,171 @@ insert into public.owners (user_id)
         cc.textContent = shelfTitle(catLabel(ch.group));
         card.appendChild(cc);
 
-        card.addEventListener("click", function () { playChannel(ch); });
+        /* Toque abre a ficha do título; na prateleira Continuar assistindo,
+           o toque já retoma a reprodução direto */
+        card.addEventListener("click", function () { if (directPlay) playChannel(ch); else openDetail(ch); });
         return card;
       }
+
+      /* ---------- Ficha completa do título ----------
+         Tocar num card abre a ficha: capa grande, sinopse, categoria,
+         duração quando houver, Assistir agora, favoritar e, pra séries,
+         a lista de episódios disponíveis no pacote. */
+      var detailCh = null;
+      function kindText(ch) {
+        var k = titleKind(ch);
+        if (k === "series") return "Série";
+        if (k === "anime") return "Anime";
+        if (k === "kids") return "Infantil";
+        if (k === "movie") return "Filme";
+        return "Canal ao vivo";
+      }
+      function seriesBase(name) {
+        return normName(name)
+          .replace(/\bs\d{1,2}\s*e\d{1,3}\b/g, " ")
+          .replace(/\b\d{1,2}x\d{1,3}\b/g, " ")
+          .replace(/\bepisodio\s*\d+\b/g, " ")
+          .replace(/\bep\s*\d+\b/g, " ")
+          .replace(/\btemporada\s*\d+\b/g, " ")
+          .replace(/\s+/g, " ").trim();
+      }
+      function episodesOf(ch) {
+        var base = seriesBase(ch.name);
+        if (!base) return [];
+        return state.myItems.concat(visibleChannels()).filter(function (x) {
+          var k = titleKind(x);
+          return (k === "series" || k === "anime") && seriesBase(x.name) === base;
+        }).sort(function (a, b) {
+          return String(a.name).localeCompare(String(b.name), "pt-BR", { numeric: true, sensitivity: "base" });
+        });
+      }
+      function syncDetailFav() {
+        var btn = document.getElementById("dsFav");
+        var lbl = document.getElementById("dsFavLabel");
+        if (!btn || !detailCh) return;
+        var on = !!state.favorites[detailCh.url];
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        if (lbl) lbl.textContent = on ? "Na sua lista" : "Minha lista";
+        var svg = btn.querySelector("svg");
+        if (svg) svg.setAttribute("fill", on ? "currentColor" : "none");
+      }
+      function openDetail(ch) {
+        if (!ch) return;
+        detailCh = ch;
+        var sheet = document.getElementById("detailSheet");
+        if (!sheet) { playChannel(ch); return; }
+        var art = document.getElementById("dsArt");
+        var img = document.getElementById("dsImg");
+        var ini = document.getElementById("dsInitials");
+        var hue = artHue(ch.name);
+        if (art) art.style.background = "linear-gradient(140deg, hsl(" + hue + ",48%,26%) 0%, hsl(" + ((hue + 40) % 360) + ",52%,13%) 100%)";
+        if (img && ch.logo) {
+          img.src = ch.logo;
+          img.hidden = false;
+          if (ini) ini.style.display = "none";
+          img.onerror = function () { img.hidden = true; if (ini) ini.style.display = ""; };
+        } else {
+          if (img) img.hidden = true;
+          if (ini) { ini.style.display = ""; ini.textContent = initials(ch.name); }
+        }
+        document.getElementById("dsTitle").textContent = ch.name;
+        var meta = document.getElementById("dsMeta");
+        meta.innerHTML = "";
+        function mchip(text, kind) {
+          var s = document.createElement("span");
+          s.className = "mchip" + (kind ? " kind" : "");
+          s.textContent = text;
+          meta.appendChild(s);
+        }
+        mchip(kindText(ch), true);
+        mchip(shelfTitle(catLabel(ch.group)), false);
+        mchip(ch.mine ? "Catálogo do dono" : (ch.sourceLabel || state.listLabel), false);
+        if (ch.duration) mchip("Duração: " + fmtDur(ch.duration), false);
+        var desc = document.getElementById("dsDesc");
+        if (ch.desc) desc.textContent = ch.desc;
+        else if (!titleKind(ch)) desc.textContent = "Canal ao vivo de " + shelfTitle(catLabel(ch.group)).toLowerCase() + ". Toque em Assistir agora pra ver a programação em tempo real.";
+        else desc.textContent = "Ainda não há sinopse cadastrada pra este título.";
+        /* Progresso salvo: quanto já viu e quanto falta */
+        var prog = document.getElementById("dsProg");
+        var pr = state.progress[ch.url];
+        if (prog) {
+          if (pr && pr.dur > 0) {
+            prog.hidden = false;
+            prog.innerHTML = "";
+            var pt = document.createElement("span");
+            pt.textContent = "Você parou em " + fmtDur(pr.pos) + " de " + fmtDur(pr.dur) + " · faltam " + fmtDur(pr.dur - pr.pos);
+            var pb = document.createElement("div");
+            pb.className = "pbar";
+            var pf = document.createElement("span");
+            pf.className = "pbar-fill";
+            pf.style.width = Math.min(100, Math.round(pr.pos / pr.dur * 100)) + "%";
+            pb.appendChild(pf);
+            prog.appendChild(pt);
+            prog.appendChild(pb);
+          } else {
+            prog.hidden = true;
+          }
+        }
+        syncDetailFav();
+        /* Episódios: só pra série/anime, com os que o pacote realmente tem */
+        var epsBox = document.getElementById("dsEps");
+        var epList = document.getElementById("dsEpList");
+        var k = titleKind(ch);
+        if (epsBox && epList && (k === "series" || k === "anime")) {
+          var eps = episodesOf(ch);
+          if (eps.length > 1) {
+            epsBox.hidden = false;
+            epList.innerHTML = "";
+            eps.forEach(function (ep) {
+              var row = document.createElement("button");
+              row.type = "button";
+              row.className = "ep-row";
+              var nm = document.createElement("span");
+              nm.className = "ep-name";
+              nm.textContent = ep.name + (ep.url === ch.url ? " · este episódio" : "");
+              var pl = document.createElement("span");
+              pl.className = "ep-play";
+              pl.textContent = "▶ Assistir";
+              row.appendChild(nm);
+              row.appendChild(pl);
+              row.addEventListener("click", function () { closeDetail(); playChannel(ep); });
+              epList.appendChild(row);
+            });
+          } else {
+            epsBox.hidden = true;
+          }
+        } else if (epsBox) {
+          epsBox.hidden = true;
+        }
+        sheet.hidden = false;
+        var closeBtn = document.getElementById("dsClose");
+        if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (e) {} }
+      }
+      function closeDetail() {
+        var sheet = document.getElementById("detailSheet");
+        if (sheet) sheet.hidden = true;
+        detailCh = null;
+      }
+      (function wireDetail() {
+        var sheet = document.getElementById("detailSheet");
+        if (!sheet) return;
+        document.getElementById("dsClose").addEventListener("click", closeDetail);
+        sheet.addEventListener("click", function (e) { if (e.target === sheet) closeDetail(); });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !sheet.hidden) closeDetail();
+        });
+        document.getElementById("dsPlay").addEventListener("click", function () {
+          if (!detailCh) return;
+          var ch = detailCh;
+          closeDetail();
+          playChannel(ch);
+        });
+        document.getElementById("dsFav").addEventListener("click", function () {
+          if (!detailCh) return;
+          toggleFav(detailCh.url);
+          syncDetailFav();
+        });
+      })();
 
       function soonTile(title, text) {
         var d = document.createElement("div");
@@ -2954,6 +3536,19 @@ insert into public.owners (user_id)
         shelvesEl.innerHTML = "";
         var pool = visibleChannels();
 
+        /* Continuar assistindo: retoma filmes/séries de onde parou */
+        var cont = continueItems();
+        if (cont.length) {
+          var cSec = makeShelf("Continuar assistindo", [], null);
+          var cRow = cSec.querySelector(".shelf-row");
+          cont.forEach(function (it) { cRow.appendChild(makeContinueCard(it.ch, it.p)); });
+          var cCount = cSec.querySelector(".shelf-count");
+          if (cCount) cCount.textContent = (typeof sbUser !== "undefined" && sbUser)
+            ? "Retome de onde parou · sincronizado na sua conta"
+            : "Retome de onde parou · neste aparelho";
+          shelvesEl.appendChild(cSec);
+        }
+
         /* Prateleira dos filmes cadastrados no painel adm */
         if (state.myItems.length) {
           shelvesEl.appendChild(makeShelf("Meus filmes", state.myItems, null));
@@ -2961,7 +3556,8 @@ insert into public.owners (user_id)
           shelvesEl.appendChild(makeShelf("Meus filmes", [], soonTile("Seus filmes, do seu servidor", "Em breve aqui: cadastre filmes dos seus próprios servidores no Modo adm e eles aparecem nesta prateleira pra assistir na hora.")));
         }
 
-        var favs = pool.filter(function (ch) { return state.favorites[ch.url]; });
+        var favs = state.myItems.filter(function (ch) { return state.favorites[ch.url]; })
+          .concat(pool.filter(function (ch) { return state.favorites[ch.url]; }));
         if (favs.length) {
           shelvesEl.appendChild(makeShelf("Minha lista", favs, null));
         } else {
@@ -3066,7 +3662,7 @@ insert into public.owners (user_id)
         }
         var home = mkChip("Início", !isGridMode());
         home.addEventListener("click", function () {
-          state.category = "Todos"; state.favoritesOnly = false; state.historyOnly = false; state.onlyMine = false; state.liveOnly = false; state.openOnly = false; state.navKey = "inicio"; syncNavUI(); state.query = "";
+          state.category = "Todos"; state.favoritesOnly = false; state.historyOnly = false; state.onlyMine = false; state.liveOnly = false; state.openOnly = false; state.fType = "todos"; state.fOrigin = ""; state.navKey = "inicio"; syncNavUI(); state.query = "";
           document.getElementById("search").value = "";
           state.visible = 60; state.chipsOpen = false; showScreen("inicio"); render();
         });
@@ -3100,6 +3696,7 @@ insert into public.owners (user_id)
       /* ---------- Render ---------- */
       function render() {
         renderChips();
+        syncFilterSelects();
         updateHero();
         /* Cabeçalho da tela atual: cada tela de categoria se apresenta sozinha */
         if (typeof screenHeadEl !== "undefined" && screenHeadEl) {
@@ -3153,7 +3750,7 @@ insert into public.owners (user_id)
             : state.openOnly
             ? "Nenhum canal aberto reconhecido no pacote atual. Esta tela mostra os canais de TV aberta (Globo, SBT, Record, Band, RedeTV!, TV Cultura, TV Brasil, Gazeta…) que já existem nas listas carregadas — se a lista única estiver no ar, eles aparecem aqui."
             : state.favoritesOnly
-            ? "Em breve aqui: você ainda não favoritou nenhum canal nesta sessão. Toque na estrela de um canal pra ele aparecer aqui."
+            ? "Sua lista está vazia por aqui. Toque na estrela de um canal, filme ou série pra ele aparecer na sua lista — cada login tem a sua, e a do visitante fica só neste aparelho."
             : "Nada por aqui ainda — em breve novos títulos. Tente outra busca ou volte pro Início.";
         }
         moreRow.hidden = !(list.length > state.visible);
@@ -3174,6 +3771,72 @@ insert into public.owners (user_id)
           else if (!v.trim() && state.screen === "grid" && state.navKey === "inicio") showScreen("inicio");
           render();
         }, 160);
+      });
+
+      /* ---------- Filtros da busca: tipo, categoria e origem ----------
+         As opções de categoria e origem acompanham o pacote carregado; a
+         função só reconstrói os selects quando a lista de opções muda. */
+      var filterSig = "";
+      function syncFilterSelects() {
+        var fType = document.getElementById("fType");
+        var fCat = document.getElementById("fCat");
+        var fOrigin = document.getElementById("fOrigin");
+        if (fType && fType.value !== state.fType) fType.value = state.fType;
+        var sig = categories().map(function (c) { return c.label; }).join("|") + "#" +
+          state.sources.map(function (s) { return s.label; }).join("|");
+        if (sig !== filterSig) {
+          filterSig = sig;
+          if (fCat) {
+            fCat.innerHTML = "";
+            var o0 = document.createElement("option");
+            o0.value = "Todos"; o0.textContent = "Todas";
+            fCat.appendChild(o0);
+            categories().forEach(function (c) {
+              var o = document.createElement("option");
+              o.value = c.label; o.textContent = shelfTitle(c.label);
+              fCat.appendChild(o);
+            });
+            fCat.value = state.category;
+          }
+          if (fOrigin) {
+            fOrigin.innerHTML = "";
+            var p0 = document.createElement("option");
+            p0.value = ""; p0.textContent = "Todas as listas";
+            fOrigin.appendChild(p0);
+            var pm = document.createElement("option");
+            pm.value = "__mine"; pm.textContent = "Catálogo do dono";
+            fOrigin.appendChild(pm);
+            state.sources.forEach(function (s) {
+              var o = document.createElement("option");
+              o.value = s.label; o.textContent = s.label;
+              fOrigin.appendChild(o);
+            });
+            fOrigin.value = state.fOrigin;
+          }
+        } else if (fCat && fCat.value !== state.category && document.activeElement !== fCat) {
+          fCat.value = state.category;
+        }
+      }
+      var fTypeEl = document.getElementById("fType");
+      if (fTypeEl) fTypeEl.addEventListener("change", function () {
+        state.fType = fTypeEl.value; state.visible = 60;
+        if (state.fType !== "todos" && state.screen === "inicio") showScreen("grid");
+        render();
+      });
+      var fCatEl = document.getElementById("fCat");
+      if (fCatEl) fCatEl.addEventListener("change", function () {
+        state.category = fCatEl.value;
+        state.favoritesOnly = false; state.historyOnly = false;
+        state.onlyMine = false; state.liveOnly = false; state.openOnly = false;
+        state.visible = 60;
+        if (state.category !== "Todos" && state.screen === "inicio") showScreen("grid");
+        render();
+      });
+      var fOriginEl = document.getElementById("fOrigin");
+      if (fOriginEl) fOriginEl.addEventListener("change", function () {
+        state.fOrigin = fOriginEl.value; state.visible = 60;
+        if (state.fOrigin && state.screen === "inicio") showScreen("grid");
+        render();
       });
 
       /* ---------- Loading playlists ---------- */
@@ -3408,6 +4071,7 @@ insert into public.owners (user_id)
       function goNav(key) {
         state.navKey = key;
         state.query = ""; var si = document.getElementById("search"); if (si) si.value = "";
+        state.fType = "todos"; state.fOrigin = "";
         state.visible = 60; state.historyOnly = false; state.favoritesOnly = false; state.category = "Todos";
         state.onlyMine = false; state.liveOnly = false; state.openOnly = false;
         /* Cada aba só com o conteúdo dela: canal ao vivo não entra em Filmes/Séries/Animes */
@@ -4562,9 +5226,24 @@ insert into public.owners (user_id)
           clientListEl.appendChild(empty);
           return;
         }
+        /* Aviso de vencimento pro dono: quantas assinaturas vencem em até 7 dias */
+        var dueCount = 0;
+        sbClients.forEach(function (cx) {
+          var stx = String(cx.status || "ativo").toLowerCase();
+          var dx = daysLeft(cx.expires_at);
+          if (stx !== "cancelado" && dx !== null && dx <= 7) dueCount++;
+        });
+        if (dueCount > 0) {
+          var banner = document.createElement("div");
+          banner.className = "due-banner";
+          banner.textContent = dueCount + (dueCount === 1 ? " assinatura vence" : " assinaturas vencem") +
+            " em até 7 dias (ou já venceram). Use o botão Lembrete de cada cliente pra mandar o aviso de renovação com a chave Pix.";
+          clientListEl.appendChild(banner);
+        }
         sbClients.forEach(function (c) {
           var row = document.createElement("div");
-          row.className = "adm-item wrap";
+          var dRow = daysLeft(c.expires_at);
+          row.className = "adm-item wrap" + (String(c.status || "ativo").toLowerCase() !== "cancelado" && dRow !== null && dRow <= 7 ? " due-soon" : "");
 
           var ini = document.createElement("span");
           ini.className = "ai-ph";
@@ -4585,6 +5264,13 @@ insert into public.owners (user_id)
           if (typeof c.expires_at !== "undefined") bits.push("Vence em " + fmtDate(c.expires_at));
           sbLine.textContent = bits.join(" · ");
           meta.appendChild(sbLine);
+          if (c.pix_key || c.pay_method) {
+            var pixLine = document.createElement("div");
+            pixLine.className = "ai-sub";
+            pixLine.textContent = (c.pay_method ? "Pagamento: " + c.pay_method : "") +
+              (c.pix_key ? (c.pay_method ? " · " : "") + "Pix: " + c.pix_key : "");
+            meta.appendChild(pixLine);
+          }
           var badges = document.createElement("div");
           badges.className = "ai-badges";
           var status = String(c.status || "ativo").toLowerCase();
@@ -4629,7 +5315,48 @@ insert into public.owners (user_id)
             if (t) { t.focus(); t.scrollIntoView({ behavior: "smooth", block: "center" }); }
           });
           actions.appendChild(warn);
+
+          /* Lembrete de renovação: mensagem pronta, já com o Pix, pro cliente */
+          var remind = document.createElement("button");
+          remind.type = "button"; remind.className = "btn small"; remind.textContent = "Lembrete";
+          remind.setAttribute("aria-label", "Enviar lembrete de renovação com Pix pra " + (c.name || "cliente"));
+          remind.addEventListener("click", function () { sbSendReminder(c); });
+          actions.appendChild(remind);
+
+          /* Editar a chave Pix / forma de pagamento deste cliente */
+          var pixBtn = document.createElement("button");
+          pixBtn.type = "button"; pixBtn.className = "btn small"; pixBtn.textContent = "Pix";
+          pixBtn.setAttribute("aria-label", "Editar chave Pix de " + (c.name || "cliente"));
+          actions.appendChild(pixBtn);
           row.appendChild(actions);
+
+          var pixEd = document.createElement("div");
+          pixEd.className = "pix-editor";
+          var pixLab = document.createElement("label");
+          pixLab.textContent = "Chave Pix";
+          var pixIn = document.createElement("input");
+          pixIn.type = "text"; pixIn.value = c.pix_key || "";
+          pixIn.placeholder = "E-mail, CPF, telefone ou chave aleatória";
+          pixIn.setAttribute("autocomplete", "off");
+          pixLab.appendChild(pixIn);
+          pixEd.appendChild(pixLab);
+          var payLab = document.createElement("label");
+          payLab.textContent = "Forma de pagamento";
+          var paySel = document.createElement("select");
+          ["", "Pix", "Cartão", "Boleto", "Dinheiro", "Outro"].forEach(function (op) {
+            var o = document.createElement("option");
+            o.value = op; o.textContent = op || "—";
+            paySel.appendChild(o);
+          });
+          paySel.value = c.pay_method || "";
+          payLab.appendChild(paySel);
+          pixEd.appendChild(payLab);
+          var pixSave = document.createElement("button");
+          pixSave.type = "button"; pixSave.className = "btn small primary"; pixSave.textContent = "Salvar Pix";
+          pixSave.addEventListener("click", function () { sbSaveClientPix(c, pixIn.value.trim(), paySel.value); });
+          pixEd.appendChild(pixSave);
+          pixBtn.addEventListener("click", function () { pixEd.classList.toggle("show"); });
+          row.appendChild(pixEd);
 
           clientListEl.appendChild(row);
         });
@@ -4659,6 +5386,44 @@ insert into public.owners (user_id)
           sbLoadClients();
         }, function () { setClientMsg("Falha de conexão. Tente de novo.", true); });
       }
+      /* Lembrete de renovação com Pix: usa a caixa de mensagens do app,
+         direcionada só pra este cliente, com o texto pronto. */
+      function sbSendReminder(c) {
+        if (!sb) { setClientMsg("Sem conexão com o Supabase agora.", true); return; }
+        var d = daysLeft(c.expires_at);
+        var when = d === null ? "vence em breve"
+          : d < 0 ? "venceu há " + Math.abs(d) + (Math.abs(d) === 1 ? " dia" : " dias")
+          : d === 0 ? "vence hoje"
+          : "vence em " + d + (d === 1 ? " dia" : " dias");
+        var body = "Oi, " + (c.name || "cliente") + "! Sua assinatura do Easy IPTV " + when +
+          (c.expires_at ? " (" + fmtDate(c.expires_at) + ")" : "") +
+          ". Pra renovar por mais 30 dias, é só pagar" +
+          (c.pix_key ? " no Pix " + c.pix_key : "") +
+          (c.pay_method && !c.pix_key ? " via " + c.pay_method : "") +
+          " e avisar a gente. Qualquer dúvida, chama por aqui. Obrigado!";
+        sb.from("messages").insert({ title: "Renovação da sua assinatura", body: body, target_client_id: c.id }).then(function (r) {
+          if (r && r.error) { setClientMsg("Não consegui enviar o lembrete pra " + (c.name || "cliente") + ": " + r.error.message, true); return; }
+          setClientMsg("Lembrete de renovação enviado pra " + (c.name || "cliente") +
+            (c.pix_key ? ", com a chave Pix na mensagem." : " — esse cliente ainda não tem chave Pix cadastrada; cadastre no botão Pix pra ela ir junto na próxima."), false);
+          if (typeof sbLoadMessages === "function") sbLoadMessages();
+        }, function () { setClientMsg("Falha de conexão ao enviar o lembrete.", true); });
+      }
+      function sbSaveClientPix(c, pix, pay) {
+        if (!sb) { setClientMsg("Sem conexão com o Supabase agora.", true); return; }
+        sb.from("clients").update({ pix_key: pix || null, pay_method: pay || null }).eq("id", c.id).then(function (r) {
+          if (r && r.error) {
+            if (/pix_key|pay_method|column/i.test(r.error.message || "")) {
+              setClientMsg("O Pix ainda não salvou na nuvem: rode o SQL novo da Fase 1 em “Configuração do Supabase” aqui no painel (ele cria as colunas pix_key e pay_method).", true);
+            } else {
+              setClientMsg("Não consegui salvar o Pix de " + (c.name || "cliente") + ": " + r.error.message, true);
+            }
+            return;
+          }
+          c.pix_key = pix || null; c.pay_method = pay || null;
+          setClientMsg("Pix de " + (c.name || "cliente") + " salvo" + (pix ? ": " + pix : " (chave removida)") + ".", false);
+          renderClients();
+        }, function () { setClientMsg("Falha de conexão ao salvar o Pix.", true); });
+      }
       var clientFormEl = document.getElementById("clientForm");
       if (clientFormEl) {
         var clExpiresEl = document.getElementById("clExpires");
@@ -4675,16 +5440,37 @@ insert into public.owners (user_id)
           var status = document.getElementById("clStatus").value;
           var userIdEl = document.getElementById("clUserId");
           var userId = userIdEl ? userIdEl.value.trim() : "";
+          var pixEl = document.getElementById("clPix");
+          var payEl = document.getElementById("clPay");
+          var pix = pixEl ? pixEl.value.trim() : "";
+          var pay = payEl ? payEl.value : "";
           if (!name) { setClientMsg("Preencha o nome do cliente.", true); return; }
           var payload = { name: name, contact: contact || null, expires_at: expires, status: status };
           if (userId) payload.user_id = userId;
-          sb.from("clients").insert(payload).then(function (r) {
-            if (r && r.error) { setClientMsg("Não consegui salvar o cliente: " + r.error.message, true); return; }
+          if (pix) payload.pix_key = pix;
+          if (pay) payload.pay_method = pay;
+          var finishSave = function (semPix) {
             e.target.reset();
             var nd = new Date(); nd.setDate(nd.getDate() + 30);
             clExpiresEl.value = toDateStr(nd);
-            setClientMsg("Cliente " + name + " cadastrado" + (expires ? ", vence em " + fmtDate(expires) : "") + ".", false);
+            setClientMsg("Cliente " + name + " cadastrado" + (expires ? ", vence em " + fmtDate(expires) : "") + "." +
+              (semPix ? " A chave Pix NÃO foi salva: rode o SQL novo da Fase 1 em “Configuração do Supabase” aqui no painel pra ligar as colunas do Pix." : ""), semPix);
             sbLoadClients();
+          };
+          sb.from("clients").insert(payload).then(function (r) {
+            if (r && r.error) {
+              /* Colunas do Pix ainda não existem no banco: salva o cliente sem elas e avisa */
+              if ((pix || pay) && /pix_key|pay_method|column/i.test(r.error.message || "")) {
+                delete payload.pix_key; delete payload.pay_method;
+                sb.from("clients").insert(payload).then(function (r2) {
+                  if (r2 && r2.error) { setClientMsg("Não consegui salvar o cliente: " + r2.error.message, true); return; }
+                  finishSave(true);
+                }, function () { setClientMsg("Falha de conexão ao salvar. Tente de novo.", true); });
+                return;
+              }
+              setClientMsg("Não consegui salvar o cliente: " + r.error.message, true); return;
+            }
+            finishSave(false);
           }, function () { setClientMsg("Falha de conexão ao salvar. Tente de novo.", true); });
         });
       }
@@ -5185,6 +5971,7 @@ insert into public.owners (user_id)
           sbIsOwner = !!(r && r.data && r.data.length);
         }, function () { sbIsOwner = false; }).then(function () {
           applyAuthUI();
+          activateFavProfile(); /* Minha Lista e Continuar assistindo passam a ser deste login */
           return sbLoadClients();
         }).then(function () {
           if (sbIsOwner) sbLoadSessions();
@@ -5210,6 +5997,7 @@ insert into public.owners (user_id)
       }
       function sbResetSession() {
         sbUser = null; sbIsOwner = false; sbClients = []; sbViewerId = "";
+        activateFavProfile(); /* saiu: Minha Lista volta a ser a do visitante, neste aparelho */
         applyAuthUI();
         renderClients();
         renderOnline();
@@ -5320,6 +6108,75 @@ insert into public.owners (user_id)
       function sbPlayPing(ch) {
         if (!sb || !ch || ch.group === "Teste") return;
         try { Promise.resolve(sb.from("play_events").insert({ url: ch.url, name: ch.name })).catch(function () {}); } catch (e) {}
+      }
+
+      /* ---------- Fase 1 na nuvem: Minha Lista por perfil + Continuar assistindo ----------
+         Tabelas user_favorites e user_progress (SQL no Painel do dono, bloco
+         "Configuração do Supabase"): cada linha é do próprio login (RLS por
+         user_id). Sem as tabelas, as chamadas falham em silêncio e tudo segue
+         por perfil só dentro da sessão — nada finge que sincronizou. */
+      function sbLoadFavorites() {
+        if (!sb || !sbUser) return;
+        sb.from("user_favorites").select("url").eq("user_id", sbUser.id).then(function (r) {
+          if (!r || r.error) return;
+          var scope = "u:" + sbUser.id;
+          var map = state.favoritesByProfile[scope] || {};
+          (r.data || []).forEach(function (row) { if (row && row.url) map[row.url] = true; });
+          state.favoritesByProfile[scope] = map;
+          if (state.favScopeKey === scope) { state.favorites = map; render(); }
+        }, function () {});
+      }
+      function sbSyncFav(url, added) {
+        if (!sb || !sbUser) return;
+        var ch = findItemByUrl(url);
+        try {
+          if (added) {
+            Promise.resolve(sb.from("user_favorites").upsert({
+              user_id: sbUser.id, url: url,
+              name: ch ? ch.name : null, logo: ch ? (ch.logo || null) : null, "group": ch ? (ch.group || null) : null
+            }, { onConflict: "user_id,url" })).catch(function () {});
+          } else {
+            Promise.resolve(sb.from("user_favorites").delete().eq("user_id", sbUser.id).eq("url", url)).catch(function () {});
+          }
+        } catch (e) {}
+      }
+      function sbLoadProgress() {
+        if (!sb || !sbUser) return;
+        sb.from("user_progress").select("*").eq("user_id", sbUser.id)
+          .order("updated_at", { ascending: false }).limit(40).then(function (r) {
+            if (!r || r.error) return;
+            (r.data || []).forEach(function (row) {
+              if (!row || !row.url || !row.pos) return;
+              var ts = row.updated_at ? new Date(row.updated_at).getTime() : 0;
+              var ex = state.progress[row.url];
+              if (!ex || ts >= (ex.ts || 0)) {
+                state.progress[row.url] = {
+                  pos: row.pos, dur: row.dur || 0,
+                  name: row.name || "", logo: row.logo || "", group: row.group || "",
+                  ts: ts || Date.now()
+                };
+              }
+            });
+            if (state.screen === "inicio") render();
+          }, function () {});
+      }
+      var lastProgCloud = 0;
+      function sbSyncProgress(ch, p, force) {
+        if (!sb || !sbUser || !ch || !p) return;
+        var now = Date.now();
+        if (!force && now - lastProgCloud < 15000) return; /* nuvem no máximo a cada 15 s de reprodução; no pause, vai na hora */
+        lastProgCloud = now;
+        try {
+          Promise.resolve(sb.from("user_progress").upsert({
+            user_id: sbUser.id, url: ch.url,
+            name: p.name || ch.name, logo: p.logo || null, "group": p.group || null,
+            pos: p.pos, dur: p.dur, updated_at: new Date().toISOString()
+          }, { onConflict: "user_id,url" })).catch(function () {});
+        } catch (e) {}
+      }
+      function sbDeleteProgress(url) {
+        if (!sb || !sbUser) return;
+        try { Promise.resolve(sb.from("user_progress").delete().eq("user_id", sbUser.id).eq("url", url)).catch(function () {}); } catch (e) {}
       }
       function sbLoadPlayStats() {
         if (!sb) return Promise.resolve(false);
