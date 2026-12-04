@@ -659,6 +659,8 @@
       .top-clock strong { display: block; font-size: 1.05rem; }
       .top-clock span { color: var(--ink-2); font-size: .78rem; font-weight: 600; }
       .icon-btn { position: relative; width: 42px; height: 42px; min-height: 42px; border-radius: 50%; border: 0; background: transparent; color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; padding: 0; }
+      .top-avatar { width: 36px; height: 36px; min-height: 36px; border-radius: 50%; border: 2px solid rgba(255,255,255,.28); background: linear-gradient(140deg,#3a3a41,#1d1d22); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: .85rem; cursor: pointer; flex: none; padding: 0; overflow: hidden; }
+      .top-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
       .icon-btn:hover { background: #222; }
       .icon-btn .dot-notif { position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid #0a0a0b; }
       .icon-btn .badge-notif { position: absolute; top: 1px; right: 0; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .66rem; font-weight: 800; line-height: 1; display: grid; place-items: center; border: 2px solid #0a0a0b; }
@@ -680,7 +682,7 @@
         .sidebar .side-sep { border: 0; border-top: 1px solid #26262a; margin: 14px 6px; }
         .sidebar .side-brand { position: absolute; top: 14px; left: 16px; }
       }
-      .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: grid; grid-template-columns: repeat(8,1fr); background: rgba(10,10,11,.98); border-top: 1px solid #26262a; padding: 6px 2px calc(6px + env(safe-area-inset-bottom)); }
+      .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: grid; grid-template-columns: repeat(4,1fr); background: rgba(10,10,11,.98); border-top: 1px solid #26262a; padding: 6px 2px calc(6px + env(safe-area-inset-bottom)); }
       .bottom-nav button { font-size: .55rem; }
       /* Bate-papo */
       .chat-list { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
@@ -821,6 +823,12 @@
       }
       /* ---------- Meu perfil (editável pelo cliente) ---------- */
       .profile-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+      .profile-menu { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+      .profile-menu-row { width: 100%; display: flex; align-items: center; gap: 13px; padding: 15px 18px; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); font-size: .98rem; font-weight: 700; cursor: pointer; text-align: left; min-height: 3.4rem; }
+      .profile-menu-row:last-child { border-bottom: 0; }
+      .profile-menu-row > svg:first-child { flex: none; color: var(--ink-2); }
+      .profile-menu-row .pm-chev { margin-left: auto; flex: none; color: var(--ink-2); }
+      .profile-menu-row:active { background: rgba(255,255,255,.05); }
       .profile-head { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
       .avatar-big { width: 96px; height: 96px; border-radius: 50%; flex: none; overflow: hidden; display: grid; place-items: center; color: #fff; font-family: "Archivo Expanded","Archivo",sans-serif; font-weight: 800; font-size: 2rem; border: 3px solid rgba(255,255,255,.18); box-shadow: 0 10px 26px rgba(0,0,0,.5); }
       .avatar-big img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -899,6 +907,7 @@
       </div>
     </div>
     <header class="app-topbar">
+      <button class="top-avatar" type="button" id="topAvatarBtn" aria-label="Ir pro meu perfil"></button>
       <a class="brand" href="#" id="brandHome">IP<em>TV</em></a>
       <span style="flex:1"></span>
       <div class="top-clock" aria-hidden="true"><strong id="topClock">--:--</strong><span id="topDate"></span></div>
@@ -943,10 +952,6 @@
       <button type="button" data-nav="inicio" aria-pressed="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg>Início</button>
       <button type="button" data-nav="tv" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg>TV ao Vivo</button>
       <button type="button" data-nav="favoritos" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>Favoritos</button>
-      <button type="button" data-nav="historico" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>Histórico</button>
-      <button type="button" data-nav="redes" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg>Redes</button>
-      <button type="button" data-nav="chat" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>Chat</button>
-      <button type="button" data-nav="abertos" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M19.1 19.1a10 10 0 0 0 0-14.2M16.2 16.2a6 6 0 0 0 0-8.4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>Abertos</button>
       <button type="button" data-nav="perfil" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>Perfil</button>
     </nav>
     <main class="wrap">
@@ -1302,6 +1307,12 @@ export default async function handler(req, res) {
             <p class="profile-note"><strong>Sua conta foi criada pelo dono:</strong> sem cadastro aberto e sem login com Google. Você entra com o e-mail e a senha que ele te passar — ninguém entra sem a autorização dele.</p>
           </div>
         </div>
+        <nav class="profile-menu" aria-label="Menu do perfil">
+          <button type="button" class="profile-menu-row" data-nav="historico" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 3.8v4.7h4.7"/><path d="M12 7.5V12l3 1.8"/></svg>Histórico<svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" class="profile-menu-row" data-nav="redes" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg>Redes sociais<svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" class="profile-menu-row" data-nav="chat" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>Bate-papo<svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" class="profile-menu-row" data-nav="abertos" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M19.1 19.1a10 10 0 0 0 0-14.2M16.2 16.2a6 6 0 0 0 0-8.4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>Canais abertos<svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </nav>
       </section>
 
       <!-- Redes sociais do dono -->
@@ -2379,6 +2390,14 @@ insert into public.owners (user_id)
       var heroDesc = document.getElementById("heroDesc");
       var heroPlay = document.getElementById("heroPlay");
       var heroFav = document.getElementById("heroFav");
+      /* Canal que o banner está MOSTRANDO (quem pinta é o updateHero, e é ele
+         quem grava aqui). Os botões do banner tocam ESTE canal — o toque abre
+         exatamente o canal do banner, nunca um índice recalculado na hora.
+         E a rotação automática congela enquanto o usuário interage com o
+         banner (heroHoldUntil), pra não trocar o canal debaixo do dedo dele. */
+      var heroShownCh = null;
+      var heroHoldUntil = 0;
+      function holdHero(ms) { heroHoldUntil = Date.now() + (ms || 20000); }
       var nowName = document.getElementById("nowName");
       var nowSub = document.getElementById("nowSub");
       var nowLogo = document.getElementById("nowLogo");
@@ -2802,12 +2821,18 @@ insert into public.owners (user_id)
         toggleFav(state.current.url);
       });
       heroPlay.addEventListener("click", function () {
-        if (state.featured) playChannel(state.featured);
+        var ch = heroShownCh || state.featured;
+        if (ch) playChannel(ch);
       });
       heroFav.addEventListener("click", function () {
-        if (!state.featured) return;
-        toggleFav(state.featured.url);
+        var ch = heroShownCh || state.featured;
+        if (!ch) return;
+        toggleFav(ch.url);
       });
+      /* Dedo no banner (ou foco nos botões dele): congela a rotação automática
+         pra o canal exibido não mudar entre o olhar e o toque */
+      playerEmpty.addEventListener("pointerdown", function () { holdHero(20000); });
+      playerEmpty.addEventListener("focusin", function () { holdHero(20000); });
 
       /* ---------- Continuar assistindo ----------
          Título em arquivo (filme/série/anime do catálogo ou das listas) tem
@@ -2969,7 +2994,7 @@ insert into public.owners (user_id)
           var b = document.createElement("button"); b.type = "button";
           b.setAttribute("aria-pressed", idx === state.featuredIdx ? "true" : "false");
           b.setAttribute("aria-label", "Destaque: " + it.ch.name);
-          b.addEventListener("click", function () { state.featuredIdx = idx; var he = document.getElementById("playerEmpty"); if (he) { he.classList.remove("hero-cycle"); void he.offsetWidth; he.classList.add("hero-cycle"); } updateHero(); });
+          b.addEventListener("click", function () { holdHero(20000); state.featuredIdx = idx; var he = document.getElementById("playerEmpty"); if (he) { he.classList.remove("hero-cycle"); void he.offsetWidth; he.classList.add("hero-cycle"); } updateHero(); });
           box.appendChild(b);
         });
       }
@@ -3020,6 +3045,7 @@ insert into public.owners (user_id)
         renderHeroDots();
         var f = pickFeatured();
         state.featured = f ? f.ch : null;
+        heroShownCh = state.featured; /* o que o banner pinta é o que o toque abre */
         if (!f) {
           heroTitle.textContent = "Easy IPTV";
           heroTitle.style.display = "";
@@ -4111,6 +4137,8 @@ insert into public.owners (user_id)
       if (topBellBtn) topBellBtn.addEventListener("click", function () { openAvisos(); });
       var topGearBtn = document.getElementById("topGearBtn");
       if (topGearBtn) topGearBtn.addEventListener("click", function () { openSettings(); });
+      var topAvatarBtn = document.getElementById("topAvatarBtn");
+      if (topAvatarBtn) topAvatarBtn.addEventListener("click", function () { goNav("perfil"); });
       /* ---------- Configurações: as partes técnicas moram aqui dentro ---------- */
       var settingsSection = document.getElementById("settingsSection");
       (function moveTechnicalIntoSettings() {
@@ -4215,9 +4243,13 @@ insert into public.owners (user_id)
         if (d) d.textContent = now.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", weekday: "short" });
       }
       tickClock(); setInterval(tickClock, 30000);
-      /* Banner estilo Netflix: troca o destaque sozinho a cada 9s, com fade/slide */
+      /* Banner estilo Netflix: troca o destaque sozinho a cada 9s, com fade/slide.
+         MAS congela enquanto o usuário está mexendo no banner (holdHero):
+         sem isso, a rotação trocava o canal exibido bem na hora do toque e o
+         "Assistir agora" abria o canal SEGUINTE, não o que o banner mostrava. */
       setInterval(function () {
         if (document.hidden || state.current) return;
+        if (Date.now() < heroHoldUntil) return; /* usuário interagindo com o banner: não troca */
         var pool = featuredPool();
         if (pool.length < 2) return;
         state.featuredIdx = (state.featuredIdx + 1) % pool.length;
@@ -5791,9 +5823,44 @@ insert into public.owners (user_id)
         box.style.background = "linear-gradient(140deg, hsl(" + hue + ",62%,42%) 0%, hsl(" + ((hue + 40) % 360) + ",58%,22%) 100%)";
         box.textContent = initials(c.name || "C");
       }
+      /* Avatarzinho do topo (canto esquerdo, estilo Netflix): mesma foto, cor
+         ou inicial do perfil de quem está assistindo; visitante ganha o ícone
+         neutro. Tocar nele abre a tela de Perfil. */
+      function paintTopAvatar() {
+        var btn = document.getElementById("topAvatarBtn");
+        if (!btn) return;
+        var c = (typeof myClient === "function") ? myClient() : null;
+        if (c) {
+          var v = profileAvatarOf(c);
+          if (/^(https?:|data:image)/i.test(v)) {
+            btn.innerHTML = "";
+            var im = document.createElement("img");
+            im.src = v; im.alt = "";
+            im.onerror = function () { btn.style.background = "linear-gradient(140deg,#3a3a41,#1d1d22)"; btn.textContent = initials(c.name || "C"); };
+            btn.style.background = "#222";
+            btn.appendChild(im);
+            return;
+          }
+          var hue = v.indexOf("hue:") === 0 ? parseInt(v.slice(4), 10) : artHue(c.name || "C");
+          if (isNaN(hue)) hue = artHue(c.name || "C");
+          btn.style.background = "linear-gradient(140deg, hsl(" + hue + ",62%,42%) 0%, hsl(" + ((hue + 40) % 360) + ",58%,22%) 100%)";
+          btn.textContent = initials(c.name || "C");
+          return;
+        }
+        if (typeof sbUser !== "undefined" && sbUser) {
+          var nm = sbUser.email ? sbUser.email.split("@")[0] : "Conta";
+          var h2 = artHue(nm);
+          btn.style.background = "linear-gradient(140deg, hsl(" + h2 + ",62%,42%) 0%, hsl(" + ((h2 + 40) % 360) + ",58%,22%) 100%)";
+          btn.textContent = initials(nm);
+          return;
+        }
+        btn.style.background = "linear-gradient(140deg,#3a3a41,#1d1d22)";
+        btn.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>';
+      }
       function renderProfile() {
         var sec = document.getElementById("profileSection");
         if (!sec) return;
+        paintTopAvatar();
         var loginBox = document.getElementById("profileLogin");
         var noLink = document.getElementById("profileNoLink");
         var body = document.getElementById("profileBody");
@@ -5860,6 +5927,7 @@ insert into public.owners (user_id)
         }
       }
       function setProfileMsg(t, err) { var el = document.getElementById("profileMsg"); if (!el) return; el.textContent = t; el.className = "load-msg show" + (err ? " err" : ""); }
+      paintTopAvatar(); /* pinta o avatar do topo já na abertura; renderProfile repinta a cada mudança de conta */
       (function initProfile() {
         var sw = document.getElementById("profileSwatches");
         if (sw) {
