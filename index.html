@@ -521,6 +521,22 @@
       .cm-tools input[type="search"] { flex: 1 1 210px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #0f0f11; color: var(--ink); min-height: 2.6rem; }
       .cm-tools select { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #0f0f11; color: var(--ink); min-height: 2.6rem; font-weight: 600; max-width: 100%; }
       .cm-count { margin: 0 0 10px; font-size: .86rem; color: var(--ink-2); }
+      /* Grupos por lista de origem no gerenciador */
+      .src-group { margin-bottom: 14px; }
+      .src-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; text-align: left; background: #17171a; border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 10px 12px; cursor: pointer; font-weight: 800; font-size: .92rem; min-height: 2.6rem; }
+      .src-head:hover { border-color: var(--accent); }
+      .src-head .src-count { color: var(--ink-2); font-weight: 600; font-size: .82rem; }
+      .src-head .src-arrow { margin-left: auto; color: var(--ink-2); font-size: .8rem; }
+      .src-body { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+      .src-body[hidden] { display: none !important; }
+      .adm-lists-box { border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 14px; margin-bottom: 20px; }
+      .adm-lists-box h3 { margin: 0 0 4px; font-size: 1.02rem; font-weight: 800; }
+      .adm-lists-box > p { margin: 0 0 12px; color: var(--ink-2); font-size: .88rem; line-height: 1.55; }
+      .adm-lists-box > p strong { color: var(--ink); }
+      .watched-empty { flex: 0 0 240px; border: 1px dashed var(--line); border-radius: 10px; padding: 16px; color: var(--ink-2); display: flex; flex-direction: column; gap: 6px; justify-content: flex-end; aspect-ratio: 16/9; background: var(--surface); }
+      @media (min-width: 760px) { .watched-empty { flex-basis: 300px; } }
+      .watched-empty strong { color: #fff; font-size: .98rem; }
+      .watched-empty span { font-size: .85rem; line-height: 1.45; }
       .adm-item.off { opacity: .55; }
       .adm-item .btn:disabled { opacity: .4; cursor: not-allowed; }
 
@@ -566,7 +582,31 @@
         .sidebar .side-sep { border: 0; border-top: 1px solid #26262a; margin: 14px 6px; }
         .sidebar .side-brand { position: absolute; top: 14px; left: 16px; }
       }
-      .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: grid; grid-template-columns: repeat(5,1fr); background: rgba(10,10,11,.98); border-top: 1px solid #26262a; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+      .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: grid; grid-template-columns: repeat(8,1fr); background: rgba(10,10,11,.98); border-top: 1px solid #26262a; padding: 6px 2px calc(6px + env(safe-area-inset-bottom)); }
+      .bottom-nav button { font-size: .55rem; }
+      /* Bate-papo */
+      .chat-list { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+      .chat-msg { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; max-width: 92%; }
+      .chat-msg.mine { align-self: flex-end; background: #241114; border-color: #4a1d22; }
+      .chat-msg .c-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+      .chat-msg .c-author { font-weight: 800; font-size: .88rem; }
+      .chat-msg .c-time { color: var(--ink-2); font-size: .74rem; }
+      .chat-msg .c-body { margin-top: 2px; font-size: .95rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .chat-msg .c-del { margin-left: auto; }
+      .chat-form { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+      .chat-form input[type="text"] { flex: 1 1 220px; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); min-height: 2.8rem; }
+      /* Redes sociais */
+      .social-grid { display: grid; gap: 12px; margin-top: 6px; }
+      @media (min-width: 700px) { .social-grid { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 1024px) { .social-grid { grid-template-columns: 1fr 1fr 1fr; } }
+      .social-card { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; color: var(--ink); text-decoration: none; min-height: 5.2rem; }
+      a.social-card:hover { border-color: var(--accent); }
+      .social-card .s-ico { width: 48px; height: 48px; border-radius: 12px; flex: none; display: grid; place-items: center; background: var(--surface-2); color: #fff; }
+      .social-card .s-meta { flex: 1; min-width: 0; }
+      .social-card .s-name { font-weight: 800; font-size: 1.05rem; }
+      .social-card .s-sub { color: var(--ink-2); font-size: .85rem; overflow-wrap: anywhere; }
+      .social-card .s-go { color: var(--ink-2); font-weight: 800; flex: none; }
+      .social-card.off { opacity: .6; }
       @media (min-width: 1024px) { .bottom-nav { display: none; } }
       .bottom-nav button { border: 0; background: transparent; color: #9a9aa0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .68rem; font-weight: 700; cursor: pointer; padding: 5px 2px; min-height: 3rem; border-radius: 8px; }
       .bottom-nav button[aria-pressed="true"] { color: var(--accent); }
@@ -778,6 +818,9 @@
       <button class="pill" type="button" data-nav="esportes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17.5V21M7.5 3.5h9V9a4.5 4.5 0 0 1-9 0Z"/><path d="M7.5 5.5H4.2a2.3 2.3 0 0 0 .4 4.6h2.9M16.5 5.5h3.3a2.3 2.3 0 0 1-.4 4.6h-2.9"/></svg>Esportes</button>
       <button class="pill" type="button" data-nav="favoritos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.8 2.5 5.1 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8Z"/></svg>Favoritos</button>
       <button class="pill" type="button" data-nav="guia" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 1.9"/></svg>Guia TV</button>
+      <button class="pill" type="button" data-nav="redes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg>Redes sociais</button>
+      <button class="pill" type="button" data-nav="chat" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>Bate-papo</button>
+      <button class="pill" type="button" data-nav="abertos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M19.1 19.1a10 10 0 0 0 0-14.2M16.2 16.2a6 6 0 0 0 0-8.4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>Canais abertos</button>
     </nav>
     <aside class="sidebar" aria-label="Menu lateral">
       <span class="brand side-brand">IP<em>TV</em></span>
@@ -791,6 +834,9 @@
       <button type="button" data-nav="favoritos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.8 2.5 5.1 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8Z"/></svg>Favoritos</button>
       <button type="button" data-nav="historico" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 3.8v4.7h4.7"/><path d="M12 7.5V12l3 1.8"/></svg>Histórico</button>
       <button type="button" data-nav="guia" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 1.9"/></svg>Guia TV</button>
+      <button type="button" data-nav="redes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg>Redes sociais</button>
+      <button type="button" data-nav="chat" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>Bate-papo</button>
+      <button type="button" data-nav="abertos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M19.1 19.1a10 10 0 0 0 0-14.2M16.2 16.2a6 6 0 0 0 0-8.4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>Canais abertos</button>
       <hr class="side-sep" />
       <button type="button" data-nav="perfil" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg>Perfil / Dono</button>
       <button type="button" data-nav="adm" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="9" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1.5"/><rect x="13.5" y="12" width="7.5" height="9" rx="1.5"/><rect x="3" y="15.5" width="7.5" height="5.5" rx="1.5"/></svg>Painel do dono</button>
@@ -800,6 +846,9 @@
       <button type="button" data-nav="tv" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg>TV ao Vivo</button>
       <button type="button" data-nav="favoritos" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>Favoritos</button>
       <button type="button" data-nav="historico" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>Histórico</button>
+      <button type="button" data-nav="redes" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg>Redes</button>
+      <button type="button" data-nav="chat" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>Chat</button>
+      <button type="button" data-nav="abertos" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M19.1 19.1a10 10 0 0 0 0-14.2M16.2 16.2a6 6 0 0 0 0-8.4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>Abertos</button>
       <button type="button" data-nav="perfil" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>Perfil</button>
     </nav>
     <main class="wrap">
@@ -1136,6 +1185,61 @@ export default async function handler(req, res) {
         </div>
       </section>
 
+      <!-- Redes sociais do dono -->
+      <section id="socialSection" aria-label="Redes sociais" hidden>
+        <div class="shelf-head" style="margin-top:26px">
+          <h2>Redes sociais</h2>
+          <span class="shelf-count">Fala com o dono, segue e fica por dentro</span>
+          <button class="btn small" type="button" id="socialBack" style="margin-left:auto">Voltar</button>
+        </div>
+        <p style="margin:0 0 14px;color:var(--ink-2);font-size:.92rem;line-height:1.55">Aqui ficam as redes do dono do Easy IPTV. Quem define e troca esses links é ele, no <strong style="color:var(--ink)">Painel do dono → Redes sociais</strong>.</p>
+        <div class="social-grid" id="socialList"></div>
+        <div class="empty-state" id="socialEmpty" hidden>
+          <strong>O dono ainda não colocou as redes aqui</strong>
+          <span>Quando ele cadastrar Instagram, WhatsApp, Facebook ou outra rede no Painel do dono, os links aparecem nesta tela pra todo mundo.</span>
+        </div>
+      </section>
+
+      <!-- Bate-papo entre quem assiste -->
+      <section id="chatSection" aria-label="Bate-papo" hidden>
+        <div class="shelf-head" style="margin-top:26px">
+          <h2>Bate-papo</h2>
+          <span class="shelf-count" id="chatCount">Conversa de quem tá assistindo</span>
+          <button class="btn small" type="button" id="chatBack" style="margin-left:auto">Voltar</button>
+        </div>
+        <p style="margin:0 0 6px;color:var(--ink-2);font-size:.92rem;line-height:1.55">Conversa aqui com os outros clientes sobre o que tá passando. <strong style="color:var(--ink)">As mensagens somem sozinhas depois de 7 dias</strong> — limpeza automática pra não ficar consumindo nuvem. Respeita a galera: sem spam e sem link de lista pirata.</p>
+        <p style="margin:0 0 12px;font-size:.85rem" id="chatModeNote" role="status"></p>
+        <div class="chat-list" id="chatList"></div>
+        <div class="empty-state" id="chatEmpty" hidden>
+          <strong>Nenhuma mensagem por aqui ainda</strong>
+          <span>Manda a primeira: conta o que você tá assistindo agora.</span>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <label class="sr-only" for="chatInput">Sua mensagem</label>
+          <input type="text" id="chatInput" placeholder="Escreve aí… (ex.: alguém mais vendo o jogo?)" maxlength="500" autocomplete="off" />
+          <button class="btn primary" type="submit">Enviar</button>
+        </form>
+        <div class="load-msg" id="chatMsg" role="status"></div>
+        <details style="margin-top:16px">
+          <summary style="cursor:pointer;font-weight:700;min-height:2.25rem">Dono: ligar o chat na nuvem (uma vez, no Supabase)</summary>
+          <p class="note" style="margin-top:8px">Sem esta tabela, o chat funciona <strong>só neste aparelho e nesta sessão</strong> (nada vai pra nuvem). Pra conversa valer entre todos os clientes, rode este SQL <strong>uma vez</strong> no Supabase, em <strong>SQL Editor → New query → Run</strong>. A limpeza de 7 dias o próprio app faz toda vez que o chat abre: ele apaga as mensagens mais velhas que 7 dias antes de mostrar.</p>
+          <pre style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-size:.78rem;line-height:1.5;white-space:pre-wrap">create table if not exists public.chat_messages (
+  id bigint generated always as identity primary key,
+  author text not null default 'Visitante',
+  body text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.chat_messages enable row level security;
+drop policy if exists "chat_read" on public.chat_messages;
+create policy "chat_read" on public.chat_messages for select to anon, authenticated using (true);
+drop policy if exists "chat_write" on public.chat_messages;
+create policy "chat_write" on public.chat_messages for insert to anon, authenticated with check (char_length(body) between 1 and 500);
+drop policy if exists "chat_cleanup" on public.chat_messages;
+create policy "chat_cleanup" on public.chat_messages for delete to anon, authenticated using (created_at &lt; now() - interval '7 days');
+grant select, insert, delete on public.chat_messages to anon, authenticated;</pre>
+        </details>
+      </section>
+
       <!-- Cabeçalho da tela atual (nas telas de categoria) -->
       <div class="shelf-head" id="screenHead" hidden style="margin-top:26px">
         <h2 id="screenTitle">Início</h2>
@@ -1185,8 +1289,8 @@ export default async function handler(req, res) {
         </div>
 
         <div class="quick-box" id="chanManagerBox">
-          <label for="cmSearch">Canais do pacote — tirar ou deixar</label>
-          <p>Aqui tá <strong>tudo que tem</strong> no pacote, junto: a lista do Brasil, as listas que você somou e o que veio nelas. Toque em <strong>Tirar</strong> e o canal some de todas as telas (ele continua na lista original — é só tocar em <strong>Deixar</strong> pra ele voltar). As <strong>séries</strong> das suas listas já entram separadas na tela Séries; aqui elas aparecem marcadas como <strong>Série</strong>.</p>
+          <label for="cmSearch">Canais do pacote — tirar ou deixar, por lista</label>
+          <p>Aqui tá <strong>tudo que tem</strong> no pacote, <strong>organizado por lista de origem</strong>: cada lista que entrou (Brasil, cada lista somada, Meus filmes) vira um grupo com a contagem dela — toque no nome do grupo pra abrir ou fechar. Use o filtro <strong>Todas as listas</strong> pra ver só os canais de uma lista. Toque em <strong>Tirar</strong> e o canal some de todas as telas (ele continua na lista original — é só tocar em <strong>Deixar</strong> pra ele voltar). As <strong>séries</strong> das suas listas já entram separadas na tela Séries; aqui elas aparecem marcadas como <strong>Série</strong>. As categorias bagunçadas das listas (tipo “BR News HD”, “Movies;Series”) são <strong>arrumadas sozinhas</strong> pra Notícias, Esportes, Filmes, Séries, Infantil, Música, Animes, Variedades ou Outros.</p>
           <div class="cm-tools">
             <input type="search" id="cmSearch" placeholder="Buscar no pacote… (ex.: Globo, série, esporte)" aria-label="Buscar canal no pacote" autocomplete="off" />
             <select id="cmFilter" aria-label="Filtrar a lista do pacote">
@@ -1197,7 +1301,11 @@ export default async function handler(req, res) {
               <option value="shown">Só os que estão aparecendo</option>
               <option value="hidden">Só os tirados</option>
             </select>
+            <select id="cmSourceFilter" aria-label="Filtrar por lista de origem">
+              <option value="all">Todas as listas</option>
+            </select>
           </div>
+          <p class="cm-count" id="cmSourcesSummary" role="status" style="margin-bottom:6px"></p>
           <p class="cm-count" id="cmCount" role="status"></p>
           <div class="adm-list" id="cmList" style="margin-top:0"></div>
           <div class="quick-actions">
@@ -1213,6 +1321,101 @@ export default async function handler(req, res) {
 
       <!-- Painel adm: filmes dos seus próprios servidores -->
       <section class="manager" id="admPanel" aria-label="Painel do administrador" hidden>
+        <div class="adm-lists-box" id="admListsBox">
+          <h3>Listas do ADM — mandar pro pacote e tirar quando quiser</h3>
+          <p>Você, como ADM, <strong>manda uma lista pro pacote daqui</strong>: cole o link M3U ou cole o conteúdo da lista, dê um nome e publique — os canais entram junto com o resto, já organizados por categoria e agrupados por esta lista em <strong>Canais do pacote</strong>. E <strong>tira a qualquer momento</strong>: em <strong>Listas no pacote</strong>, logo abaixo, cada lista tem o botão <strong>Tirar do ar</strong> — tocou, confirmou, todos os canais daquela lista saem do pacote na hora. <strong>Como fica salvo:</strong> ao publicar, o app grava a lista na nuvem (Supabase, tabela <strong>admin_lists</strong>) e todo cliente carrega as listas do ADM ao abrir o app; tirar do ar apaga da nuvem também. Se a tabela ainda não foi criada (SQL no fim deste bloco), o aviso depois de publicar te diz que ficou <strong>só nesta sessão</strong> — nada finge que publicou pra todo mundo.</p>
+          <div class="adm-form">
+            <label>Nome da lista
+              <input type="text" id="admListName" placeholder="Ex.: Minha lista de teste" autocomplete="off" maxlength="60" />
+            </label>
+            <label>Link M3U da lista
+              <input type="url" id="admListUrl" placeholder="https://…/minha-lista.m3u" inputmode="url" />
+            </label>
+            <label class="full">Ou cole o conteúdo M3U aqui
+              <textarea id="admListText" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;News&quot;,Nome do canal&#10;https://…/canal.m3u8" spellcheck="false"></textarea>
+            </label>
+          </div>
+          <div class="adm-actions">
+            <button class="btn primary" type="button" id="admListPublishUrl">Publicar pelo link</button>
+            <button class="btn" type="button" id="admListPublishText">Publicar colando a lista</button>
+          </div>
+          <div class="load-msg" id="admListsMsg" role="status"></div>
+          <h3 style="margin-top:18px">Listas no pacote</h3>
+          <p style="margin:0 0 10px;color:var(--ink-2);font-size:.88rem">O que tem em cada lista, quantos canais entraram e o botão pra tirar cada uma do ar.</p>
+          <div class="adm-list" id="admListsList" style="margin-top:0"></div>
+          <details style="margin-top:14px">
+            <summary style="cursor:pointer;font-weight:700;min-height:2.25rem">Dono: ligar na nuvem listas, redes e plays (uma vez, no Supabase)</summary>
+            <p class="note" style="margin-top:8px">Publicar lista, salvar redes e contar plays de todos os clientes gravam no seu Supabase — igual ao catálogo de filmes. Rode este SQL <strong>uma vez</strong> no Supabase, em <strong>SQL Editor → New query → Run</strong>. Sem ele, tudo continua funcionando só nesta sessão, e os avisos aqui do painel te dizem quando a nuvem não salvou.</p>
+            <pre style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-size:.78rem;line-height:1.5;white-space:pre-wrap">create table if not exists public.admin_lists (
+  id bigint generated always as identity primary key,
+  label text not null,
+  url text,
+  body text,
+  created_at timestamptz not null default now()
+);
+alter table public.admin_lists enable row level security;
+drop policy if exists "adm_lists_read" on public.admin_lists;
+create policy "adm_lists_read" on public.admin_lists for select to anon, authenticated using (true);
+drop policy if exists "adm_lists_write" on public.admin_lists;
+create policy "adm_lists_write" on public.admin_lists for insert to anon, authenticated with check (true);
+drop policy if exists "adm_lists_del" on public.admin_lists;
+create policy "adm_lists_del" on public.admin_lists for delete to anon, authenticated using (true);
+grant select, insert, delete on public.admin_lists to anon, authenticated;
+
+create table if not exists public.app_config (
+  key text primary key,
+  value text,
+  updated_at timestamptz not null default now()
+);
+alter table public.app_config enable row level security;
+drop policy if exists "app_config_all" on public.app_config;
+create policy "app_config_all" on public.app_config for all to anon, authenticated using (true) with check (true);
+grant select, insert, update, delete on public.app_config to anon, authenticated;
+
+create table if not exists public.play_events (
+  id bigint generated always as identity primary key,
+  url text not null,
+  name text,
+  created_at timestamptz not null default now()
+);
+alter table public.play_events enable row level security;
+drop policy if exists "play_events_read" on public.play_events;
+create policy "play_events_read" on public.play_events for select to anon, authenticated using (true);
+drop policy if exists "play_events_write" on public.play_events;
+create policy "play_events_write" on public.play_events for insert to anon, authenticated with check (true);
+grant select, insert on public.play_events to anon, authenticated;</pre>
+          </details>
+          <h3 style="margin-top:18px">Mais assistidos — de verdade</h3>
+          <p style="margin:0;color:var(--ink-2);font-size:.88rem;line-height:1.55" id="admWatchedSummary">Nada assistido ainda nesta sessão. Quando você (ou quem estiver neste aparelho) der play, o app conta os plays <strong style="color:var(--ink)">desta sessão</strong> e monta a prateleira <strong style="color:var(--ink)">Mais assistidos</strong> e o Top 10 com esses números reais — sem inventar popularidade. Fechou o app, a contagem zera.</p>
+        </div>
+        <div class="adm-lists-box" id="socialEditorBox">
+          <h3>Redes sociais — seus links na aba Redes sociais</h3>
+          <p>Cadastre ou troque aqui os links que aparecem na aba <strong>Redes sociais</strong>. Deixou em branco, aquela rede some da aba. Pode adicionar outras redes também (YouTube, TikTok, Telegram…). <strong>Escopo desta versão:</strong> vale <strong>só nesta sessão, neste aparelho</strong> — pra ficar salvo pra todos os clientes, precisa gravar na nuvem junto das outras configurações do dono.</p>
+          <div class="adm-form">
+            <label>Instagram
+              <input type="url" id="socialIgInput" placeholder="https://instagram.com/seu-perfil" inputmode="url" />
+            </label>
+            <label>WhatsApp
+              <input type="url" id="socialWaInput" placeholder="https://wa.me/55…" inputmode="url" />
+            </label>
+            <label>Facebook
+              <input type="url" id="socialFbInput" placeholder="https://facebook.com/sua-pagina" inputmode="url" />
+            </label>
+            <label>Outra rede — nome
+              <input type="text" id="socialCustomName" placeholder="Ex.: YouTube" maxlength="30" autocomplete="off" />
+            </label>
+            <label class="full">Outra rede — link
+              <input type="url" id="socialCustomUrl" placeholder="https://…" inputmode="url" />
+            </label>
+          </div>
+          <div class="adm-actions">
+            <button class="btn primary" type="button" id="socialSaveBtn">Salvar redes</button>
+            <button class="btn" type="button" id="socialAddCustomBtn">Adicionar outra rede</button>
+            <button class="btn" type="button" id="socialViewBtn">Ver a aba Redes sociais</button>
+          </div>
+          <div class="load-msg" id="socialMsg" role="status"></div>
+          <div class="adm-list" id="socialCustomList" style="margin-top:10px"></div>
+        </div>
         <h2>Meus filmes</h2>
         <p>Subiu um filme pro <strong>seu próprio servidor</strong>? Cadastre ele aqui com o link direto do vídeo e ele entra no catálogo, na prateleira <strong>Meus filmes</strong>, pra assistir na hora — com direito a voltar e avançar o vídeo. Vale pra arquivo <strong>.mp4</strong> (toca direto) e pra link <strong>.m3u8</strong>. Com você <strong>logado como dono</strong> e o Supabase conectado (status logo abaixo), os filmes são <strong>salvos na nuvem</strong> e aparecem pra todo mundo que abrir o app, em qualquer aparelho. Sem login, nada de clientes nem de gestão aparece — é a proteção dos dados dos seus clientes. Adicione só filmes seus ou de domínio público. Logo abaixo ficam <strong>clientes, quem está online e mensagens</strong>.</p>
         <form class="adm-form" id="admForm">
@@ -1502,9 +1705,10 @@ insert into public.owners (user_id)
       };
 
       /* Ordem e título das prateleiras */
-      var SHELF_ORDER = ["Filmes", "Animação", "Séries", "Infantil", "Esportes", "Notícias", "Comédia", "Música", "Entretenimento", "Documentários", "Cultura", "Educação", "Estilo de vida", "Culinária", "Viagem", "Campo e pesca", "Clássicos", "Geral", "Negócios", "Religioso", "Legislativo", "Compras", "Ciência", "Família", "Outros"];
+      var SHELF_ORDER = ["Filmes", "Séries", "Animes", "Infantil", "Esportes", "Notícias", "Música", "Variedades", "Outros"];
       var SHELF_TITLES = {
         "Filmes": "Filmes",
+        "Animes": "Animes e desenhos",
         "Animação": "Animes e desenhos",
         "Infantil": "Infantil"
       };
@@ -1519,10 +1723,34 @@ insert into public.owners (user_id)
         { match: "fifa+", desc: "Futebol, documentários e clássicos do esporte no canal oficial da FIFA." }
       ];
 
+      /* Organização: group-title bagunçado ("BR | News HD", "Movies;Series",
+         "undefined", "xxx") vira uma das 9 categorias limpas do app. */
+      function normalizeCategory(raw) {
+        if (!raw) return "Outros";
+        var rawStr = String(raw).trim();
+        var exact = ["Notícias", "Esportes", "Filmes", "Séries", "Infantil", "Música", "Animes", "Variedades", "Outros"];
+        if (exact.indexOf(rawStr) !== -1) return rawStr;
+        var s = " " + rawStr.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, " ").replace(/[^a-z0-9]+/g, " ") + " ";
+        if (s.indexOf(" news ") !== -1 || s.indexOf(" noticia") !== -1 || s.indexOf(" jornal") !== -1) return "Notícias";
+        if (s.indexOf(" sport") !== -1 || s.indexOf(" esporte") !== -1 || s.indexOf(" futebol") !== -1 || s.indexOf(" football") !== -1 || s.indexOf(" soccer") !== -1) return "Esportes";
+        if (s.indexOf(" serie") !== -1) return "Séries";
+        if (s.indexOf(" movie") !== -1 || s.indexOf(" filme") !== -1 || s.indexOf(" cinema") !== -1 || s.indexOf(" pelicula") !== -1) return "Filmes";
+        if (s.indexOf(" kids") !== -1 || s.indexOf(" infantil") !== -1 || s.indexOf(" children") !== -1 || s.indexOf(" family") !== -1 || s.indexOf(" familia") !== -1) return "Infantil";
+        if (s.indexOf(" anime") !== -1 || s.indexOf(" animation") !== -1 || s.indexOf(" animacao") !== -1 || s.indexOf(" desenho") !== -1 || s.indexOf(" cartoon") !== -1) return "Animes";
+        if (s.indexOf(" music") !== -1 || s.indexOf(" musica") !== -1) return "Música";
+        if (s.indexOf(" comedy") !== -1 || s.indexOf(" comedia") !== -1 || s.indexOf(" entertainment") !== -1 || s.indexOf(" entretenimento") !== -1 || s.indexOf(" variedade") !== -1 || s.indexOf(" general") !== -1 || s.indexOf(" geral") !== -1 || s.indexOf(" culture") !== -1 || s.indexOf(" cultura") !== -1 || s.indexOf(" lifestyle") !== -1 || s.indexOf(" document") !== -1 || s.indexOf(" education") !== -1 || s.indexOf(" educacao") !== -1 || s.indexOf(" relig") !== -1 || s.indexOf(" classic") !== -1 || s.indexOf(" classico") !== -1 || s.indexOf(" travel") !== -1 || s.indexOf(" viagem") !== -1 || s.indexOf(" cooking") !== -1 || s.indexOf(" culinaria") !== -1 || s.indexOf(" business") !== -1 || s.indexOf(" negocio") !== -1 || s.indexOf(" science") !== -1 || s.indexOf(" ciencia") !== -1 || s.indexOf(" legislative") !== -1 || s.indexOf(" shop") !== -1 || s.indexOf(" outdoor") !== -1) return "Variedades";
+        var first = rawStr.split(/[;|,]/)[0].trim().toLowerCase();
+        if (CAT_PT[first]) {
+          var m = CAT_PT[first];
+          if (m === "Animação") return "Animes";
+          if (exact.indexOf(m) !== -1) return m;
+          return "Variedades";
+        }
+        return "Outros";
+      }
       function catLabel(raw) {
         if (!raw) return "Outros";
-        var first = String(raw).split(";")[0].trim();
-        return CAT_PT[first.toLowerCase()] || first;
+        return normalizeCategory(raw);
       }
       function shelfTitle(cat) { return SHELF_TITLES[cat] || cat; }
       function initials(name) {
@@ -1575,10 +1803,11 @@ insert into public.owners (user_id)
       /* Normaliza o grupo dos títulos pra categoria certa aparecer nas telas */
       function classifyItem(ch) {
         var k = titleKind(ch);
-        if (k === "series") ch.group = "Series";
-        else if (k === "anime") ch.group = "Animation";
-        else if (k === "kids") ch.group = "Kids";
-        else if (k === "movie" && catLabel(ch.group) !== "Filmes") ch.group = "Movies";
+        if (k === "series") ch.group = "Séries";
+        else if (k === "anime") ch.group = "Animes";
+        else if (k === "kids") ch.group = "Infantil";
+        else if (k === "movie") ch.group = "Filmes";
+        else ch.group = normalizeCategory(ch.group);
         return ch;
       }
 
@@ -1605,7 +1834,8 @@ insert into public.owners (user_id)
             pending = {
               name: name || "Canal",
               logo: logoM ? logoM[1] : "",
-              group: groupM ? groupM[1] : "",
+              group: groupM ? normalizeCategory(groupM[1]) : "Outros",
+              rawGroup: groupM ? groupM[1] : "",
               tvgId: idM ? idM[1] : "",
               tvgName: nameM ? nameM[1] : ""
             };
@@ -1616,7 +1846,7 @@ insert into public.owners (user_id)
             out.push(pending);
             pending = null;
           } else if (/^https?:\/\//i.test(line)) {
-            out.push({ name: line.split("/").pop() || "Canal", logo: "", group: "", url: line, tvgId: "", tvgName: "" });
+            out.push({ name: line.split("/").pop() || "Canal", logo: "", group: "Outros", rawGroup: "", url: line, tvgId: "", tvgName: "" });
           }
         }
         return { channels: out, epgUrl: epgUrl };
@@ -1804,6 +2034,7 @@ insert into public.owners (user_id)
         historyOnly: false,
         onlyMine: false, /* abas Filmes/Séries/Animes: só títulos daquele tipo (catálogo + separados das listas), nada de canal ao vivo */
         liveOnly: false, /* aba Canais: só canais ao vivo, nada de título do catálogo */
+        openOnly: false, /* aba Canais abertos: só TV aberta do Brasil (Globo, SBT, Record, Band…) */
         history: [],
         featuredIdx: 0,
         navKey: "inicio",
@@ -1812,6 +2043,13 @@ insert into public.owners (user_id)
         visible: 60,
         favorites: {}, /* url -> true, só nesta sessão */
         hidden: {}, /* url -> true: canal tirado do pacote no gerenciador, só nesta sessão */
+        sources: [], /* listas que formam o pacote: {id,label,url,count} — pra agrupar e pro ADM tirar do ar */
+        playCounts: {}, /* url -> nº de plays DESTA sessão: base real dos Mais assistidos */
+        cloudPlayCounts: {}, /* url -> plays de TODOS os clientes, agregados da nuvem (play_events) */
+        lastDeduped: 0, /* quantos repetidos a última lista somada teve juntados */
+        social: { instagram: "", whatsapp: "", facebook: "", custom: [] }, /* redes do dono, editáveis no painel, só nesta sessão */
+        chatMessages: [], /* bate-papo entre quem assiste, só nesta sessão se a nuvem não responder */
+        chatCloud: false, /* true quando a tabela chat_messages do Supabase respondeu */
         current: null,
         featured: null,
         playerMode: "padrao", /* padrao | compat | nativo */
@@ -2162,13 +2400,18 @@ insert into public.owners (user_id)
         /* Tocar num título leva pra tela do player (a tela Início) */
         if (state.screen !== "inicio") {
           state.navKey = "inicio"; state.category = "Todos";
-          state.onlyMine = false; state.liveOnly = false; state.favoritesOnly = false; state.historyOnly = false;
+          state.onlyMine = false; state.liveOnly = false; state.openOnly = false; state.favoritesOnly = false; state.historyOnly = false;
           state.query = ""; var si2 = document.getElementById("search"); if (si2) si2.value = "";
           showScreen("inicio"); syncNavUI(); render();
         }
         state.current = ch;
         if (isHttpUrl(ch.url) && !state.ownProxyBase) checkDefaultProxy(); /* confirma se o /api/proxy do site tá no ar */
-        if (ch.group !== "Teste") { state.history = [ch.url].concat(state.history.filter(function (u) { return u !== ch.url; })).slice(0, 30); }
+        if (ch.group !== "Teste") {
+          state.history = [ch.url].concat(state.history.filter(function (u) { return u !== ch.url; })).slice(0, 30);
+          state.playCounts[ch.url] = (state.playCounts[ch.url] || 0) + 1; /* play real: alimenta os Mais assistidos */
+          if (typeof sbPlayPing === "function") sbPlayPing(ch); /* e conta na nuvem, pra valer pra todos os clientes */
+          setTimeout(function () { updateWatchedUI(); if (state.screen === "inicio") render(); }, 500);
+        }
         if (!opts.keepTried) { state.autoTried[ch.url] = {}; state.proxyRelayIdx = 0; state.proxyTried[ch.url] = {}; }
         hideStatus();
         hideFallback();
@@ -2364,6 +2607,13 @@ insert into public.owners (user_id)
 
       /* ---------- Hero ---------- */
       function featuredPool() {
+        var watched = watchedRanking().filter(function (c) { return isHttps(c.url); });
+        if (watched.length) {
+          return watched.slice(0, 5).map(function (c) {
+            var n = state.playCounts[c.url] || 0;
+            return { ch: c, desc: "Mais assistido desta sessão neste aparelho: " + n + (n === 1 ? " play" : " plays") + " por aqui. Ranking real, contado dos plays — não é chute." };
+          });
+        }
         var pool = state.channels.filter(function (c) { return isHttps(c.url); });
         var out = [], used = {};
         FEATURED.forEach(function (f) { for (var j = 0; j < pool.length; j++) { if (!used[pool[j].url] && pool[j].name.toLowerCase().indexOf(f.match) !== -1) { out.push({ ch: pool[j], desc: f.desc }); used[pool[j].url] = true; break; } } });
@@ -2396,8 +2646,12 @@ insert into public.owners (user_id)
         return null;
       }
 
-      /* Top 10: destaques primeiro (FEATURED), depois completa com HTTPS da lista */
+      /* Top 10: com plays nesta sessão, é o ranking REAL dos mais assistidos;
+         sem nenhum play ainda, cai pros destaques da lista (e a prateleira
+         avisa que são destaques, não audiência). */
       function top10Items() {
+        var watched = watchedRanking();
+        if (watched.length) return watched.slice(0, 10);
         var pool = visibleChannels();
         var picked = [];
         var used = {};
@@ -2440,7 +2694,7 @@ insert into public.owners (user_id)
         /* Selo Top 10, igual ao banner da Netflix */
         var rank = rankOf(f.ch);
         heroRank.hidden = rank === 0;
-        if (rank) heroRankText.textContent = "Nº " + rank + " em canais hoje";
+        if (rank) heroRankText.textContent = watchedRanking().length ? "Nº " + rank + " nos mais assistidos desta sessão" : "Nº " + rank + " nos destaques da lista";
         /* Logo do canal como título do banner; se não carregar, volta o texto */
         heroLogo.hidden = true;
         heroTitle.style.display = "";
@@ -2472,9 +2726,21 @@ insert into public.owners (user_id)
           return state.proxyEnabled || state.showHttp || isHttps(ch.url);
         });
       }
+      /* TV aberta do Brasil: reconhece os canais abertos pelo nome, usando
+         só os canais que já estão no pacote (lista única / iptv-org). */
+      var OPEN_EXCLUDE = ["globonews", "globoplay", "bandnews", "band sports", "bandsports"];
+      var OPEN_PATTERNS = ["globo", "sbt", "record", "band", "redetv", "rede tv", "cultura", "tv brasil", "gazeta", "rede vida", "aparecida", "tv escola", "canal gov", "tv camara", "tv senado", "futura", "tv justica", "rede brasil", "cnt", "mix tv", "tv diario", "tv serra dourada"];
+      function isOpenChannel(ch) {
+        if (!ch || titleKind(ch)) return false; /* só canal ao vivo */
+        var n = " " + String(ch.name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, " ").replace(/[^a-z0-9]+/g, " ") + " ";
+        for (var i = 0; i < OPEN_EXCLUDE.length; i++) { if (n.indexOf(" " + OPEN_EXCLUDE[i].replace(/ /g, " ") + " ") !== -1 || n.indexOf(OPEN_EXCLUDE[i]) !== -1) return false; }
+        for (var j = 0; j < OPEN_PATTERNS.length; j++) { if (n.indexOf(OPEN_PATTERNS[j]) !== -1) return true; }
+        return false;
+      }
       function filtered() {
         var q = state.query.trim().toLowerCase();
         function matches(ch) {
+          if (state.openOnly && !isOpenChannel(ch)) return false;
           if (state.onlyMine) {
             /* Telas Filmes/Séries/Animes: só títulos daquele tipo — do catálogo
                do dono OU separados das listas (série/filme em arquivo de vídeo).
@@ -2490,10 +2756,15 @@ insert into public.owners (user_id)
           return true;
         }
         /* Seus filmes do painel adm aparecem primeiro na busca/categoria */
-        return state.myItems.filter(matches).concat(visibleChannels().filter(matches));
+        var all = state.myItems.filter(matches).concat(visibleChannels().filter(matches));
+        /* Lista de canais de A a Z: cada canal no seu cartão da grade, em
+           ordem alfabética. Histórico é a exceção: lá vale a ordem de quem
+           foi assistido por último. */
+        if (!state.historyOnly) all.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" }); });
+        return all;
       }
       function isGridMode() {
-        return state.onlyMine || state.liveOnly || state.historyOnly || state.favoritesOnly || state.category !== "Todos" || state.query.trim() !== "";
+        return state.onlyMine || state.liveOnly || state.openOnly || state.historyOnly || state.favoritesOnly || state.category !== "Todos" || state.query.trim() !== "";
       }
       function categories() {
         var counts = {};
@@ -2632,6 +2903,7 @@ insert into public.owners (user_id)
           vm.type = "button"; vm.className = "ver-mais"; vm.textContent = "Ver mais ›";
           vm.setAttribute("aria-label", "Ver mais de " + title);
           vm.addEventListener("click", function () {
+            if (title === "Mais assistidos") { goNav("historico"); return; }
             if (title === "Todos os canais") { goNav("tv"); return; }
             if (title === "Minha lista") { goNav("favoritos"); return; }
             if (title === "Meus filmes" || title === "Filmes") { goNav("filmes"); return; }
@@ -2642,7 +2914,7 @@ insert into public.owners (user_id)
             var found = null;
             Object.keys(SHELF_TITLES).forEach(function (k) { if (SHELF_TITLES[k] === title) found = k; });
             state.category = found || (categories().some(function (c) { return c.label === title; }) ? title : "Todos");
-            state.favoritesOnly = false; state.historyOnly = false; state.onlyMine = false; state.liveOnly = false; state.visible = 60; syncNavUI(); render();
+            state.favoritesOnly = false; state.historyOnly = false; state.onlyMine = false; state.liveOnly = false; state.openOnly = false; state.visible = 60; syncNavUI(); render();
             document.getElementById("grid").scrollIntoView({ behavior: "smooth", block: "start" });
           });
           head.appendChild(vm);
@@ -2696,6 +2968,23 @@ insert into public.owners (user_id)
           shelvesEl.appendChild(makeShelf("Minha lista", [], soonTile("Em breve na sua lista", "Favorite um canal com a estrela e ele aparece aqui. Novos títulos estão a caminho.")));
         }
 
+        /* Mais assistidos: SÓ com plays reais desta sessão. Sem play, estado
+           honesto — nada de ranking inventado. */
+        var watched = watchedRanking();
+        if (watched.length) {
+          var wSec = makeShelf("Mais assistidos", watched.slice(0, 20), null);
+          var wCount = wSec.querySelector(".shelf-count");
+          if (wCount) wCount.textContent = "Pelos plays desta sessão, neste aparelho";
+          shelvesEl.appendChild(wSec);
+        } else {
+          var wEmpty = document.createElement("div");
+          wEmpty.className = "watched-empty";
+          var wStrong = document.createElement("strong"); wStrong.textContent = "Nada assistido ainda nesta sessão";
+          var wSpan = document.createElement("span"); wSpan.textContent = "Dá play em qualquer canal e ele entra aqui, contado de verdade. Sem play, sem ranking — a gente não inventa audiência.";
+          wEmpty.appendChild(wStrong); wEmpty.appendChild(wSpan);
+          shelvesEl.appendChild(makeShelf("Mais assistidos", [], wEmpty));
+        }
+
         /* Em Alta: os destaques da lista, em cartões */
         var alta = top10Items();
         if (alta.length >= 3) shelvesEl.appendChild(makeShelf("Em Alta", alta, null));
@@ -2703,7 +2992,7 @@ insert into public.owners (user_id)
         /* Top 10 com números gigantes, estilo Netflix */
         var top = top10Items();
         if (top.length >= 3) {
-          var topSec = makeShelf("Top 10 no Brasil hoje", [], null);
+          var topSec = makeShelf(watched.length ? "Top 10 · Mais assistidos" : "Top 10 · Destaques", [], null);
           var topRow = topSec.querySelector(".shelf-row");
           top.forEach(function (ch, idx) {
             var item = document.createElement("div");
@@ -2717,32 +3006,19 @@ insert into public.owners (user_id)
             topRow.appendChild(item);
           });
           var topCount = topSec.querySelector(".shelf-count");
-          if (topCount) topCount.textContent = "Os mais assistidos da lista";
+          if (topCount) topCount.textContent = watched.length ? "Ranking real: plays desta sessão neste aparelho" : "Destaques da lista gratuita — ainda sem plays nesta sessão";
           shelvesEl.appendChild(topSec);
         }
 
-        /* Pacote único: TODOS os canais juntos numa prateleira só — música,
-           desenho, notícia, esporte, tudo misturado, sem separar por categoria.
-           A mistura é intercalada (um de cada grupo por vez) pra ficar bem junto. */
-        var byCat = {};
-        pool.forEach(function (ch) {
-          var c = catLabel(ch.group);
-          if (!byCat[c]) byCat[c] = [];
-          byCat[c].push(ch);
-        });
-        var catKeys = Object.keys(byCat);
-        var longest = 0;
-        catKeys.forEach(function (c) { if (byCat[c].length > longest) longest = byCat[c].length; });
-        var mixed = [];
-        for (var mi = 0; mi < longest && mixed.length < 80; mi++) {
-          for (var mk = 0; mk < catKeys.length && mixed.length < 80; mk++) {
-            if (byCat[catKeys[mk]][mi]) mixed.push(byCat[catKeys[mk]][mi]);
-          }
-        }
+        /* Pacote único SEM repetição e de A a Z: todos os canais juntos numa
+           prateleira só, em ordem alfabética — e o pacote já nasce sem
+           duplicados (applyChannels junta o mesmo canal vindo de várias
+           listas, inclusive SD/HD/FullHD, e fica com a melhor qualidade). */
+        var mixed = pool.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" }); }).slice(0, 80);
         if (mixed.length) {
           var allSec = makeShelf("Todos os canais", mixed, null);
           var allCount = allSec.querySelector(".shelf-count");
-          if (allCount) allCount.textContent = pool.length + (pool.length === 1 ? " canal" : " canais") + " · tudo junto, num pacote só";
+          if (allCount) allCount.textContent = pool.length + (pool.length === 1 ? " canal" : " canais") + " · sem repetição, de A a Z · Ver mais abre a grade completa";
           shelvesEl.appendChild(allSec);
         }
 
@@ -2790,7 +3066,7 @@ insert into public.owners (user_id)
         }
         var home = mkChip("Início", !isGridMode());
         home.addEventListener("click", function () {
-          state.category = "Todos"; state.favoritesOnly = false; state.historyOnly = false; state.onlyMine = false; state.liveOnly = false; state.navKey = "inicio"; syncNavUI(); state.query = "";
+          state.category = "Todos"; state.favoritesOnly = false; state.historyOnly = false; state.onlyMine = false; state.liveOnly = false; state.openOnly = false; state.navKey = "inicio"; syncNavUI(); state.query = "";
           document.getElementById("search").value = "";
           state.visible = 60; state.chipsOpen = false; showScreen("inicio"); render();
         });
@@ -2799,14 +3075,14 @@ insert into public.owners (user_id)
         var favCount = Object.keys(state.favorites).length;
         var fav = mkChip("Minha lista", state.favoritesOnly, favCount);
         fav.addEventListener("click", function () {
-          state.favoritesOnly = true; state.historyOnly = false; state.onlyMine = false; state.liveOnly = false; state.navKey = "favoritos"; syncNavUI(); state.visible = 60; state.chipsOpen = false; showScreen("grid"); render();
+          state.favoritesOnly = true; state.historyOnly = false; state.onlyMine = false; state.liveOnly = false; state.openOnly = false; state.navKey = "favoritos"; syncNavUI(); state.visible = 60; state.chipsOpen = false; showScreen("grid"); render();
         });
         chipsEl.appendChild(fav);
 
         cats.forEach(function (c) {
           var chip = mkChip(shelfTitle(c.label), state.category === c.label && !state.favoritesOnly, c.n);
           chip.addEventListener("click", function () {
-            state.category = c.label; state.favoritesOnly = false; state.historyOnly = false; state.onlyMine = false; state.liveOnly = false; state.visible = 60; state.chipsOpen = false; showScreen("grid"); render();
+            state.category = c.label; state.favoritesOnly = false; state.historyOnly = false; state.onlyMine = false; state.liveOnly = false; state.openOnly = false; state.visible = 60; state.chipsOpen = false; showScreen("grid"); render();
           });
           chipsEl.appendChild(chip);
         });
@@ -2827,8 +3103,8 @@ insert into public.owners (user_id)
         updateHero();
         /* Cabeçalho da tela atual: cada tela de categoria se apresenta sozinha */
         if (typeof screenHeadEl !== "undefined" && screenHeadEl) {
-          var scrTitles = { tv: "TV ao Vivo · Canais", filmes: "Filmes", series: "Séries", animes: "Animes", infantil: "Infantil", esportes: "Esportes", favoritos: "Minha lista", historico: "Histórico" };
-          var scrSubs = { tv: "Só canais ao vivo — séries e filmes das listas ficam nas telas deles", filmes: "Filmes separados das suas listas e do catálogo — canal ao vivo fica na tela Canais", series: "Séries separadas das suas listas — canal ao vivo fica na tela Canais", animes: "Animes separados das suas listas — canal ao vivo fica na tela Canais", infantil: "Só conteúdo infantil", esportes: "Só esportes" };
+          var scrTitles = { tv: "TV ao Vivo · Canais", abertos: "Canais abertos", filmes: "Filmes", series: "Séries", animes: "Animes", infantil: "Infantil", esportes: "Esportes", favoritos: "Minha lista", historico: "Histórico" };
+          var scrSubs = { tv: "Só canais ao vivo, de A a Z, um cartão por canal — séries e filmes das listas ficam nas telas deles", abertos: "A TV aberta do Brasil que já tá no pacote: Globo, SBT, Record, Band, RedeTV!, TV Cultura, TV Brasil, Gazeta e os outros abertos — de A a Z, um cartão por canal", filmes: "Filmes separados das suas listas e do catálogo, de A a Z — canal ao vivo fica na tela Canais", series: "Séries separadas das suas listas, de A a Z — canal ao vivo fica na tela Canais", animes: "Animes separados das suas listas, de A a Z — canal ao vivo fica na tela Canais", infantil: "Só conteúdo infantil, de A a Z", esportes: "Só esportes, de A a Z" };
           if (isGridMode() && state.screen === "grid") {
             screenHeadEl.hidden = false;
             var tt = document.getElementById("screenTitle");
@@ -2874,6 +3150,8 @@ insert into public.owners (user_id)
               : state.navKey === "animes"
               ? "Nenhum anime por aqui ainda. Animes em arquivo de vídeo das suas listas são separados sozinhos pra esta tela — canal ao vivo fica só na tela Canais."
               : "Nenhum filme por aqui ainda. Filmes em arquivo de vídeo das suas listas e os do catálogo do dono aparecem aqui — canal ao vivo fica só na tela Canais.")
+            : state.openOnly
+            ? "Nenhum canal aberto reconhecido no pacote atual. Esta tela mostra os canais de TV aberta (Globo, SBT, Record, Band, RedeTV!, TV Cultura, TV Brasil, Gazeta…) que já existem nas listas carregadas — se a lista única estiver no ar, eles aparecem aqui."
             : state.favoritesOnly
             ? "Em breve aqui: você ainda não favoritou nenhum canal nesta sessão. Toque na estrela de um canal pra ele aparecer aqui."
             : "Nada por aqui ainda — em breve novos títulos. Tente outra busca ou volte pro Início.";
@@ -2905,28 +3183,132 @@ insert into public.owners (user_id)
       }
       function clearLoadMsg() { loadMsg.className = "load-msg"; loadMsg.textContent = ""; }
 
+      /* ---------- Origem de cada canal: qual lista trouxe ele ----------
+         Cada canal guarda sourceLabel (a lista de origem). É isso que deixa
+         o gerenciador agrupar por lista e o ADM tirar uma lista inteira do ar. */
+      function ensureSource(label, url) {
+        var lbl = label || "Lista sem nome";
+        var found = null;
+        state.sources.forEach(function (s) { if (s.label === lbl) found = s; });
+        if (!found) {
+          found = { id: "src" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label: lbl, url: url || "", count: 0 };
+          state.sources.push(found);
+        }
+        if (url && !found.url) found.url = url;
+        return found;
+      }
+      function recountSources() {
+        state.sources.forEach(function (s) {
+          s.count = state.channels.filter(function (c) { return c.sourceLabel === s.label; }).length;
+        });
+      }
+      function removeSource(label) {
+        var removed = state.channels.filter(function (c) { return c.sourceLabel === label; });
+        removed.forEach(function (c) { delete state.hidden[c.url]; delete state.playCounts[c.url]; });
+        state.channels = state.channels.filter(function (c) { return c.sourceLabel !== label; });
+        state.sources = state.sources.filter(function (s) { return s.label !== label; });
+        if (state.current && state.current.sourceLabel === label) state.current = null;
+        recountSources();
+        render();
+        if (typeof renderChanManager === "function") renderChanManager();
+        if (typeof renderAdminLists === "function") renderAdminLists();
+        return removed.length;
+      }
+      /* Mais assistidos DE VERDADE: plays reais — os desta sessão neste
+         aparelho (state.playCounts) somados aos de todos os clientes
+         agregados da nuvem (state.cloudPlayCounts, tabela play_events).
+         Sem play nenhum, sem ranking — nada de popularidade inventada. */
+      function playCountOf(url) {
+        return (state.playCounts[url] || 0) + (state.cloudPlayCounts[url] || 0);
+      }
+      function watchedRanking() {
+        var byUrl = {};
+        state.channels.forEach(function (c) { byUrl[c.url] = c; });
+        state.myItems.forEach(function (c) { byUrl[c.url] = c; });
+        var urls = {};
+        Object.keys(state.playCounts).forEach(function (u) { urls[u] = true; });
+        Object.keys(state.cloudPlayCounts).forEach(function (u) { urls[u] = true; });
+        return Object.keys(urls).filter(function (u) { return playCountOf(u) > 0 && byUrl[u] && !state.hidden[u]; })
+          .map(function (u) { return byUrl[u]; })
+          .sort(function (a, b) {
+            if (playCountOf(b.url) !== playCountOf(a.url)) return playCountOf(b.url) - playCountOf(a.url);
+            return state.history.indexOf(a.url) - state.history.indexOf(b.url);
+          });
+      }
+      function updateWatchedUI() {
+        var el = document.getElementById("admWatchedSummary");
+        if (!el) return;
+        var w = watchedRanking();
+        el.textContent = "";
+        if (!w.length) {
+          el.appendChild(document.createTextNode("Nada assistido ainda. Quando alguém der play, o app conta os plays de verdade — os deste aparelho e, com a nuvem ligada (tabela play_events), os de todos os clientes — e monta a prateleira "));
+          var s0 = document.createElement("strong"); s0.style.color = "var(--ink)"; s0.textContent = "Mais assistidos";
+          el.appendChild(s0);
+          el.appendChild(document.createTextNode(" e o Top 10 com esses números. Sem inventar popularidade."));
+          return;
+        }
+        el.appendChild(document.createTextNode("Mais assistidos de verdade (plays deste aparelho + nuvem de todos os clientes): "));
+        var strong = document.createElement("strong");
+        strong.style.color = "var(--ink)";
+        strong.textContent = w.slice(0, 5).map(function (c) { var n = playCountOf(c.url); return c.name + " (" + n + (n === 1 ? " play" : " plays") + ")"; }).join(" · ");
+        el.appendChild(strong);
+        el.appendChild(document.createTextNode(". É dessa contagem real que saem a prateleira Mais assistidos, o Top 10 e o banner."));
+      }
+
       /* Carregar uma lista SOMA ao pacote — nada de trocar nem separar: o que a
          lista nova trouxer entra junto com o que já estava no ar, sem duplicar
          link. Só o "Recomeçar" do gerenciador (e a carga inicial do app) usa
          replace. Retorna quantos canais NOVOS entraram. */
-      function applyChannels(channels, label, epgUrl, replace) {
-        var incoming = (channels || []).map(function (c) { return classifyItem(c); });
-        var added = 0;
-        if (replace || !state.channels.length) {
-          var seen0 = {};
-          state.channels = [];
-          incoming.forEach(function (c) {
-            if (!seen0[c.url]) { seen0[c.url] = true; state.channels.push(c); added++; }
-          });
-          state.listLabel = label;
-        } else {
-          var seen = {};
-          state.channels.forEach(function (c) { seen[c.url] = true; });
-          incoming.forEach(function (c) {
-            if (!seen[c.url]) { seen[c.url] = true; state.channels.push(c); added++; }
-          });
-          if (added) state.listLabel = "Pacote único · tudo junto";
-        }
+      /* Sem repetição: a chave do canal é o tvg-id, ou o nome limpo sem os
+         selos de qualidade (SD, HD, FullHD, 4K, 720p, 1080p…). O mesmo canal
+         vindo de 2 listas — ou em 2 qualidades — vira UM só no pacote, e
+         fica a versão de melhor qualidade (FullHD > HD > SD; HTTPS soma). */
+      function channelKey(ch) {
+        var id = String(ch.tvgId || "").trim().toLowerCase();
+        if (id) return "id:" + id;
+        var n = String(ch.name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        n = n.replace(/\(([^)]*)\)/g, function (m, p) { return /hd|sd|4k|8k|720|1080|2160|480|360|hevc|265|264/i.test(p) ? " " : m; });
+        n = n.replace(/\[[^\]]*\]/g, " ");
+        n = n.replace(/\b(full\s?hd|fhd|uhd|sd|hd|4k|8k|720p|1080p|2160p|480p|360p|hevc|h\s?265|h\s?264)\b/g, " ");
+        n = n.replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+        return n ? "nm:" + n : "url:" + String(ch.url || "");
+      }
+      function qualityScore(ch) {
+        var s = (String(ch.name || "") + " " + String(ch.url || "")).toLowerCase();
+        var q = 1;
+        if (/\b(sd|480p|360p)\b/.test(s)) q = 0;
+        if (/\b(hd|720p)\b/.test(s)) q = 2;
+        if (/(full\s?hd|fhd|1080p|2160p|uhd|4k)/.test(s)) q = 3;
+        if (isHttps(ch.url)) q += 0.5;
+        return q;
+      }
+      function applyChannels(channels, label, epgUrl, replace, sourceUrl) {
+        var src = ensureSource(label, sourceUrl);
+        var incoming = (channels || []).map(function (c) { c.sourceLabel = label; c.sourceId = src.id; return classifyItem(c); });
+        var added = 0, deduped = 0;
+        if (replace) { state.channels = []; state.sources = [src]; }
+        var byKey = {}, byUrl = {};
+        state.channels.forEach(function (c) { byKey[channelKey(c)] = c; byUrl[c.url] = c; });
+        incoming.forEach(function (c) {
+          if (byUrl[c.url]) { deduped++; return; } /* mesmo link: já tá no pacote */
+          var k = channelKey(c);
+          var ex = byKey[k];
+          if (ex) {
+            deduped++;
+            if (qualityScore(c) > qualityScore(ex)) {
+              var idx = state.channels.indexOf(ex);
+              if (idx >= 0) state.channels[idx] = c;
+              byKey[k] = c; byUrl[c.url] = c; delete byUrl[ex.url];
+              if (state.hidden[ex.url]) { state.hidden[c.url] = true; delete state.hidden[ex.url]; }
+              if (state.favorites[ex.url]) { state.favorites[c.url] = true; delete state.favorites[ex.url]; }
+            }
+            return; /* repetido juntado: fica só um, o de melhor qualidade */
+          }
+          byKey[k] = c; byUrl[c.url] = c; state.channels.push(c); added++;
+        });
+        state.lastDeduped = deduped;
+        state.listLabel = replace ? label : (added ? "Pacote único · tudo junto, sem repetição" : state.listLabel);
+        recountSources();
         /* Lista carregada com canais só em HTTP (servidores tipo Xtream):
            sem liberar a exibição HTTP, o filtro HTTPS escondia 100% da lista
            e a tela mostrava "nenhum canal". Liberando aqui, os canais aparecem
@@ -2941,6 +3323,7 @@ insert into public.owners (user_id)
         nowSub.textContent = state.listLabel;
         render();
         if (typeof renderChanManager === "function") renderChanManager();
+        if (typeof renderAdminLists === "function") renderAdminLists();
         if (typeof renderEpgGuide === "function") renderEpgGuide();
         if (epgUrl) loadEpgFromUrl(epgUrl);
         return added;
@@ -2952,8 +3335,8 @@ insert into public.owners (user_id)
         return fetchTextWithProxy(url).then(function (text) {
           var full = parseM3UFull(text);
           if (!full.channels.length) throw new Error("Lista vazia");
-          var added = applyChannels(full.channels, label, full.epgUrl, !!opts.replace);
-          return { total: full.channels.length, added: added };
+          var added = applyChannels(full.channels, label, full.epgUrl, !!opts.replace, url);
+          return { total: full.channels.length, added: added, deduped: state.lastDeduped || 0 };
         });
       }
 
@@ -3026,16 +3409,19 @@ insert into public.owners (user_id)
         state.navKey = key;
         state.query = ""; var si = document.getElementById("search"); if (si) si.value = "";
         state.visible = 60; state.historyOnly = false; state.favoritesOnly = false; state.category = "Todos";
-        state.onlyMine = false; state.liveOnly = false;
+        state.onlyMine = false; state.liveOnly = false; state.openOnly = false;
         /* Cada aba só com o conteúdo dela: canal ao vivo não entra em Filmes/Séries/Animes */
         if (key === "tv") state.liveOnly = true;
+        else if (key === "abertos") state.openOnly = true;
         else if (key === "filmes") { state.category = "Filmes"; state.onlyMine = true; }
         else if (key === "series") { state.category = "Séries"; state.onlyMine = true; }
-        else if (key === "animes") { state.category = "Animação"; state.onlyMine = true; }
+        else if (key === "animes") { state.category = "Animes"; state.onlyMine = true; }
         else if (key === "infantil") state.category = "Infantil";
         else if (key === "esportes") state.category = "Esportes";
         else if (key === "favoritos") state.favoritesOnly = true;
         else if (key === "historico") state.historyOnly = true;
+        else if (key === "redes") { syncNavUI(); showScreen("redes"); if (typeof renderSocial === "function") renderSocial(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        else if (key === "chat") { syncNavUI(); showScreen("chat"); if (typeof initChat === "function") initChat(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
         else if (key === "guia") { syncNavUI(); showScreen("guia"); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
         else if (key === "adm") { syncNavUI(); showScreen("adm"); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
         else if (key === "perfil") {
@@ -3111,6 +3497,10 @@ insert into public.owners (user_id)
         if (as) as.hidden = name !== "adm";
         var av = document.getElementById("avisosSection");
         if (av) av.hidden = name !== "avisos";
+        var so = document.getElementById("socialSection");
+        if (so) so.hidden = name !== "redes";
+        var cs = document.getElementById("chatSection");
+        if (cs) cs.hidden = name !== "chat";
         if (!isContent) {
           shelvesEl.hidden = true;
           grid.hidden = true;
@@ -3225,7 +3615,7 @@ insert into public.owners (user_id)
          com busca e filtro por tipo. "Tirar" esconde o canal de todas as telas
          (state.hidden) sem apagar nada da lista original; "Deixar" traz de
          volta. As séries separadas aparecem marcadas como Série. Só na sessão. */
-      var cmState = { q: "", filter: "all", visible: 120 };
+      var cmState = { q: "", filter: "all", source: "all", visible: 120, collapsed: {} };
       function setCmMsg(t, err) { var el = document.getElementById("cmMsg"); if (!el) return; el.textContent = t; el.className = "load-msg show" + (err ? " err" : ""); }
       function kindLabel(ch) {
         var k = titleKind(ch);
@@ -3237,6 +3627,25 @@ insert into public.owners (user_id)
         var countEl = document.getElementById("cmCount");
         var moreBtn = document.getElementById("cmMore");
         var q = cmState.q.trim().toLowerCase();
+        /* Filtro por lista de origem: mantém as opções em dia com o pacote */
+        var srcSel = document.getElementById("cmSourceFilter");
+        if (srcSel) {
+          var curSrc = cmState.source;
+          srcSel.innerHTML = "";
+          var optAll = document.createElement("option"); optAll.value = "all"; optAll.textContent = "Todas as listas"; srcSel.appendChild(optAll);
+          state.sources.forEach(function (s) {
+            var o = document.createElement("option"); o.value = s.label; o.textContent = s.label + " (" + s.count + ")"; srcSel.appendChild(o);
+          });
+          if (state.myItems.length) { var om = document.createElement("option"); om.value = "__mine"; om.textContent = "Meus filmes (" + state.myItems.length + ")"; srcSel.appendChild(om); }
+          srcSel.value = (curSrc === "all" || curSrc === "__mine" || state.sources.some(function (s) { return s.label === curSrc; })) ? curSrc : "all";
+          cmState.source = srcSel.value;
+        }
+        var sumEl = document.getElementById("cmSourcesSummary");
+        if (sumEl) {
+          var parts = state.sources.filter(function (s) { return s.count > 0; }).map(function (s) { return s.label + ": " + s.count; });
+          if (state.myItems.length) parts.push("Meus filmes: " + state.myItems.length);
+          sumEl.textContent = parts.length ? "Por lista — " + parts.join(" · ") : "";
+        }
         var hiddenN = 0, seriesN = 0;
         state.channels.forEach(function (c) {
           if (state.hidden[c.url]) hiddenN++;
@@ -3244,12 +3653,13 @@ insert into public.owners (user_id)
         });
         var rows = state.channels.filter(function (ch) {
           var k = titleKind(ch);
+          if (cmState.source !== "all" && ch.sourceLabel !== cmState.source) return false;
           if (cmState.filter === "live" && k) return false;
           if (cmState.filter === "series" && k !== "series") return false;
           if (cmState.filter === "movie" && k !== "movie") return false;
           if (cmState.filter === "shown" && state.hidden[ch.url]) return false;
           if (cmState.filter === "hidden" && !state.hidden[ch.url]) return false;
-          if (q && ch.name.toLowerCase().indexOf(q) === -1 && catLabel(ch.group).toLowerCase().indexOf(q) === -1 && kindLabel(ch).toLowerCase().indexOf(q) === -1) return false;
+          if (q && ch.name.toLowerCase().indexOf(q) === -1 && catLabel(ch.group).toLowerCase().indexOf(q) === -1 && kindLabel(ch).toLowerCase().indexOf(q) === -1 && String(ch.sourceLabel || "").toLowerCase().indexOf(q) === -1) return false;
           return true;
         });
         if (countEl) {
@@ -3259,13 +3669,22 @@ insert into public.owners (user_id)
             (rows.length !== state.channels.length ? " · " + rows.length + " neste filtro/busca" : "");
         }
         listEl.innerHTML = "";
-        if (!rows.length) {
+        if (!rows.length && cmState.source !== "__mine") {
           var empty = document.createElement("p");
           empty.className = "note"; empty.style.margin = "0";
           empty.textContent = "Nada por aqui com esse filtro/busca. Troque o filtro ou limpe a busca.";
           listEl.appendChild(empty);
         }
-        rows.slice(0, cmState.visible).forEach(function (ch) {
+        rows.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" }); });
+        /* Agrupa as linhas por lista de origem, com abre/fecha por grupo */
+        var groups = [], gMap = {};
+        rows.forEach(function (ch) {
+          var key = ch.sourceLabel || "Pacote";
+          if (!gMap[key]) { gMap[key] = []; groups.push(key); }
+          gMap[key].push(ch);
+        });
+        var shownTotal = 0;
+        function makeChanRow(ch) {
           var off = !!state.hidden[ch.url];
           var row = document.createElement("div");
           row.className = "adm-item" + (off ? " off" : "");
@@ -3316,10 +3735,68 @@ insert into public.owners (user_id)
             render();
           });
           row.appendChild(tg);
-          listEl.appendChild(row);
+          return row;
+        }
+        groups.forEach(function (key) {
+          if (shownTotal >= cmState.visible) return;
+          var items = gMap[key];
+          var totalInSource = state.channels.filter(function (c) { return (c.sourceLabel || "Pacote") === key; }).length;
+          var wrap = document.createElement("div");
+          wrap.className = "src-group";
+          var head = document.createElement("button");
+          head.type = "button";
+          head.className = "src-head";
+          var isCollapsed = !!cmState.collapsed[key];
+          head.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+          var hName = document.createElement("span"); hName.textContent = key;
+          var hCount = document.createElement("span"); hCount.className = "src-count";
+          hCount.textContent = items.length + (items.length === 1 ? " neste filtro" : " neste filtro") + " · " + totalInSource + " na lista";
+          var hArrow = document.createElement("span"); hArrow.className = "src-arrow"; hArrow.textContent = isCollapsed ? "▸ abrir" : "▾ fechar";
+          head.appendChild(hName); head.appendChild(hCount); head.appendChild(hArrow);
+          var body = document.createElement("div");
+          body.className = "src-body";
+          body.hidden = isCollapsed;
+          head.addEventListener("click", function () {
+            cmState.collapsed[key] = !cmState.collapsed[key];
+            renderChanManager();
+          });
+          wrap.appendChild(head);
+          items.forEach(function (ch) {
+            if (shownTotal >= cmState.visible) return;
+            shownTotal++;
+            body.appendChild(makeChanRow(ch));
+          });
+          wrap.appendChild(body);
+          listEl.appendChild(wrap);
         });
+        /* Grupo Meus filmes: gerenciado no Painel do dono, listado aqui pra completar o pacote */
+        if (state.myItems.length && (cmState.source === "all" || cmState.source === "__mine") && !q) {
+          var mWrap = document.createElement("div");
+          mWrap.className = "src-group";
+          var mHead = document.createElement("div");
+          mHead.className = "src-head"; mHead.style.cursor = "default";
+          mHead.innerHTML = "";
+          var mName = document.createElement("span"); mName.textContent = "Meus filmes";
+          var mCount = document.createElement("span"); mCount.className = "src-count"; mCount.textContent = state.myItems.length + (state.myItems.length === 1 ? " título" : " títulos") + " · do Painel do dono";
+          mHead.appendChild(mName); mHead.appendChild(mCount);
+          mWrap.appendChild(mHead);
+          var mBody = document.createElement("div"); mBody.className = "src-body";
+          state.myItems.forEach(function (item) {
+            var r = document.createElement("div"); r.className = "adm-item";
+            var meta2 = document.createElement("div"); meta2.className = "ai-meta ai-lines";
+            var nm2 = document.createElement("div"); nm2.className = "ai-name"; nm2.textContent = item.name;
+            var sb2 = document.createElement("div"); sb2.className = "ai-sub"; sb2.textContent = kindLabel(item) + " · " + shelfTitle(catLabel(item.group)) + " · Meus filmes";
+            meta2.appendChild(nm2); meta2.appendChild(sb2); r.appendChild(meta2);
+            var w2 = document.createElement("button"); w2.type = "button"; w2.className = "btn small"; w2.textContent = "Assistir";
+            w2.addEventListener("click", function () { playChannel(item); });
+            r.appendChild(w2);
+            mBody.appendChild(r);
+          });
+          mWrap.appendChild(mBody);
+          listEl.appendChild(mWrap);
+        }
         if (moreBtn) {
-          var rest = rows.length - cmState.visible;
+          var rest = rows.length - shownTotal;
           moreBtn.hidden = rest <= 0;
           if (rest > 0) moreBtn.textContent = "Mostrar mais (" + rest + " restantes)";
         }
@@ -3328,6 +3805,8 @@ insert into public.owners (user_id)
       if (cmSearchEl) cmSearchEl.addEventListener("input", function () { cmState.q = cmSearchEl.value; cmState.visible = 120; renderChanManager(); });
       var cmFilterEl = document.getElementById("cmFilter");
       if (cmFilterEl) cmFilterEl.addEventListener("change", function () { cmState.filter = cmFilterEl.value; cmState.visible = 120; renderChanManager(); });
+      var cmSourceEl = document.getElementById("cmSourceFilter");
+      if (cmSourceEl) cmSourceEl.addEventListener("change", function () { cmState.source = cmSourceEl.value; cmState.visible = 120; renderChanManager(); });
       var cmMoreEl = document.getElementById("cmMore");
       if (cmMoreEl) cmMoreEl.addEventListener("click", function () { cmState.visible += 120; renderChanManager(); });
       var cmRestoreEl = document.getElementById("cmRestoreAll");
@@ -3348,6 +3827,322 @@ insert into public.owners (user_id)
         }).catch(function () { setCmMsg("Não consegui recarregar a lista do Brasil agora. Confira a conexão e tente de novo.", true); });
       });
       syncNavUI();
+
+      /* ---------- Painel do dono: listas publicadas, tirar do ar ---------- */
+      var admListConfirm = {};
+      function setAdmListsMsg(t, err) { var el = document.getElementById("admListsMsg"); if (!el) return; el.textContent = t; el.className = "load-msg show" + (err ? " err" : ""); }
+      function renderAdminLists() {
+        var box = document.getElementById("admListsList");
+        if (!box) return;
+        recountSources();
+        box.innerHTML = "";
+        if (!state.sources.length && !state.myItems.length) {
+          var p0 = document.createElement("p"); p0.className = "note"; p0.style.margin = "0";
+          p0.textContent = "Nenhuma lista no pacote ainda.";
+          box.appendChild(p0);
+        }
+        state.sources.forEach(function (s) {
+          var items = state.channels.filter(function (c) { return c.sourceLabel === s.label; });
+          var liveN = items.filter(function (c) { return !titleKind(c); }).length;
+          var serN = items.filter(function (c) { return titleKind(c) === "series"; }).length;
+          var row = document.createElement("div"); row.className = "adm-item wrap";
+          var meta = document.createElement("div"); meta.className = "ai-meta ai-lines";
+          var nm = document.createElement("div"); nm.className = "ai-name"; nm.textContent = s.label;
+          var sb = document.createElement("div"); sb.className = "ai-sub";
+          sb.textContent = items.length + (items.length === 1 ? " canal" : " canais") + " · " + liveN + " ao vivo · " + serN + (serN === 1 ? " série" : " séries") + (s.url ? " · " + s.url : " · lista colada/arquivo");
+          meta.appendChild(nm); meta.appendChild(sb); row.appendChild(meta);
+          var acts = document.createElement("div"); acts.className = "row-actions";
+          var ver = document.createElement("button"); ver.type = "button"; ver.className = "btn small"; ver.textContent = "Ver canais";
+          ver.addEventListener("click", function () {
+            cmState.source = s.label; cmState.visible = 120;
+            openSettings(); renderChanManager();
+            var target = document.getElementById("chanManagerBox");
+            if (target) setTimeout(function () { target.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
+          });
+          var del = document.createElement("button"); del.type = "button";
+          var confirming = !!admListConfirm[s.label];
+          del.className = "btn small" + (confirming ? " primary" : "");
+          del.textContent = confirming ? "Confirmar tirar do ar?" : "Tirar do ar";
+          del.addEventListener("click", function () {
+            if (!admListConfirm[s.label]) {
+              admListConfirm[s.label] = true; renderAdminLists();
+              setAdmListsMsg("Tem certeza? Tocar de novo em “Confirmar tirar do ar?” tira os " + items.length + " canais de “" + s.label + "” do pacote na hora (nesta sessão).", false);
+              setTimeout(function () { delete admListConfirm[s.label]; renderAdminLists(); }, 5000);
+              return;
+            }
+            delete admListConfirm[s.label];
+            var lbl = s.label;
+            var n = removeSource(lbl);
+            sbDeleteAdminList(lbl).then(function (ok) {
+              setAdmListsMsg("Pronto: “" + lbl + "” saiu do ar — " + n + (n === 1 ? " canal saiu" : " canais saíram") + " do pacote." + (ok ? " Também apagada da nuvem: os clientes param de carregar ela." : " (Na nuvem ela não estava ou a tabela ainda não existe.)") + " Pra voltar, é só publicar a lista de novo.", false);
+            });
+          });
+          acts.appendChild(ver); acts.appendChild(del);
+          row.appendChild(acts);
+          box.appendChild(row);
+        });
+        if (state.myItems.length) {
+          var mRow = document.createElement("div"); mRow.className = "adm-item wrap";
+          var mMeta = document.createElement("div"); mMeta.className = "ai-meta ai-lines";
+          var mNm = document.createElement("div"); mNm.className = "ai-name"; mNm.textContent = "Meus filmes";
+          var mSb = document.createElement("div"); mSb.className = "ai-sub"; mSb.textContent = state.myItems.length + (state.myItems.length === 1 ? " título" : " títulos") + " · do catálogo abaixo, gerenciado filme a filme";
+          mMeta.appendChild(mNm); mMeta.appendChild(mSb); mRow.appendChild(mMeta);
+          box.appendChild(mRow);
+        }
+        updateWatchedUI();
+      }
+      var admPubUrlBtn = document.getElementById("admListPublishUrl");
+      if (admPubUrlBtn) admPubUrlBtn.addEventListener("click", function () {
+        var url = document.getElementById("admListUrl").value.trim();
+        var name = document.getElementById("admListName").value.trim() || "Lista do ADM";
+        if (!url) { setAdmListsMsg("Cole o link M3U da lista primeiro.", true); return; }
+        setAdmListsMsg("Publicando “" + name + "” no pacote…", false);
+        loadFromUrl(url, name).then(function (res) {
+          var base = res.added ? "Publicada: “" + name + "” entrou no pacote com " + res.added + (res.added === 1 ? " canal novo" : " canais novos") + " (" + res.total + " na lista" + (res.deduped ? ", " + res.deduped + " repetidos juntados" : "") + "). Tá em Canais do pacote, no grupo dela — e sai quando você tirar do ar." : "“" + name + "” já estava inteira no pacote — nenhum canal novo.";
+          document.getElementById("admListUrl").value = "";
+          renderAdminLists();
+          sbSaveAdminList(name, url, null).then(function (ok) {
+            setAdmListsMsg(base + (ok ? " Salva na nuvem (admin_lists): os clientes carregam essa lista ao abrir o app." : " Na nuvem não salvou (tabela admin_lists ainda não criada — SQL no fim deste bloco): por enquanto vale só nesta sessão."), false);
+          });
+        }).catch(function () { setAdmListsMsg("Não consegui carregar esse link. Confira se é um M3U válido e acessível pelo navegador (CORS).", true); });
+      });
+      var admPubTextBtn = document.getElementById("admListPublishText");
+      if (admPubTextBtn) admPubTextBtn.addEventListener("click", function () {
+        var text = document.getElementById("admListText").value.trim();
+        var name = document.getElementById("admListName").value.trim() || "Lista do ADM";
+        if (!text) { setAdmListsMsg("Cole o conteúdo da lista M3U primeiro.", true); return; }
+        var full = parseM3UFull(text);
+        if (!full.channels.length) { setAdmListsMsg("Não achei nenhum canal aí. Confira se colou a lista completa, começando com #EXTM3U.", true); return; }
+        var rawText = document.getElementById("admListText").value;
+        var added = applyChannels(full.channels, name, full.epgUrl);
+        var base2 = added ? "Publicada: “" + name + "” entrou no pacote com " + added + (added === 1 ? " canal novo" : " canais novos") + ". Tá em Canais do pacote, no grupo dela." : "“" + name + "” já estava inteira no pacote — nenhum canal novo.";
+        document.getElementById("admListText").value = "";
+        renderAdminLists();
+        sbSaveAdminList(name, "", rawText).then(function (ok) {
+          setAdmListsMsg(base2 + (ok ? " Salva na nuvem (admin_lists): os clientes carregam essa lista ao abrir o app." : " Na nuvem não salvou (tabela admin_lists ainda não criada — SQL no fim deste bloco): por enquanto vale só nesta sessão."), false);
+        });
+      });
+
+      /* ---------- Redes sociais do dono ---------- */
+      var SOCIAL_DEFS = [
+        { key: "instagram", name: "Instagram", sub: "Segue o dono no Instagram", icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>' },
+        { key: "whatsapp", name: "WhatsApp", sub: "Chama o dono no WhatsApp", icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>' },
+        { key: "facebook", name: "Facebook", sub: "Página do dono no Facebook", icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg>' }
+      ];
+      var SOCIAL_GENERIC_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg>';
+      function socialCard(name, sub, url, icon) {
+        var el = document.createElement(url ? "a" : "div");
+        el.className = "social-card" + (url ? "" : " off");
+        if (url) { el.href = url; el.target = "_blank"; el.rel = "noopener"; }
+        var ico = document.createElement("span"); ico.className = "s-ico"; ico.innerHTML = icon;
+        var meta = document.createElement("span"); meta.className = "s-meta";
+        var nm = document.createElement("span"); nm.className = "s-name"; nm.textContent = name; nm.style.display = "block";
+        var sb = document.createElement("span"); sb.className = "s-sub"; sb.textContent = url ? url.replace(/^https?:\/\//, "") : "Ainda não cadastrado pelo dono";
+        meta.appendChild(nm); meta.appendChild(sb);
+        el.appendChild(ico); el.appendChild(meta);
+        if (url) { var go = document.createElement("span"); go.className = "s-go"; go.textContent = "Abrir ›"; el.appendChild(go); }
+        return el;
+      }
+      function renderSocial() {
+        var box = document.getElementById("socialList");
+        if (!box) return;
+        box.innerHTML = "";
+        var any = false;
+        SOCIAL_DEFS.forEach(function (d) {
+          var url = state.social[d.key] || "";
+          if (url) any = true;
+          box.appendChild(socialCard(d.name, d.sub, url, d.icon));
+        });
+        state.social.custom.forEach(function (c) {
+          any = true;
+          box.appendChild(socialCard(c.label, "", c.url, SOCIAL_GENERIC_ICON));
+        });
+        var empty = document.getElementById("socialEmpty");
+        if (empty) empty.hidden = any;
+      }
+      function setSocialMsg(t, err) { var el = document.getElementById("socialMsg"); if (!el) return; el.textContent = t; el.className = "load-msg show" + (err ? " err" : ""); }
+      function renderSocialEditor() {
+        var ig = document.getElementById("socialIgInput"), wa = document.getElementById("socialWaInput"), fb = document.getElementById("socialFbInput");
+        if (ig && document.activeElement !== ig) ig.value = state.social.instagram;
+        if (wa && document.activeElement !== wa) wa.value = state.social.whatsapp;
+        if (fb && document.activeElement !== fb) fb.value = state.social.facebook;
+        var box = document.getElementById("socialCustomList");
+        if (!box) return;
+        box.innerHTML = "";
+        state.social.custom.forEach(function (c, idx) {
+          var row = document.createElement("div"); row.className = "adm-item";
+          var meta = document.createElement("div"); meta.className = "ai-meta";
+          var nm = document.createElement("div"); nm.className = "ai-name"; nm.textContent = c.label;
+          var sb = document.createElement("div"); sb.className = "ai-sub"; sb.textContent = c.url;
+          meta.appendChild(nm); meta.appendChild(sb); row.appendChild(meta);
+          var del = document.createElement("button"); del.type = "button"; del.className = "btn small"; del.textContent = "Remover";
+          del.addEventListener("click", function () { state.social.custom.splice(idx, 1); renderSocialEditor(); renderSocial(); sbSaveSocial(); setSocialMsg("“" + c.label + "” saiu da aba Redes sociais.", false); });
+          row.appendChild(del);
+          box.appendChild(row);
+        });
+      }
+      var socialSaveBtn = document.getElementById("socialSaveBtn");
+      if (socialSaveBtn) socialSaveBtn.addEventListener("click", function () {
+        var vals = {
+          instagram: document.getElementById("socialIgInput").value.trim(),
+          whatsapp: document.getElementById("socialWaInput").value.trim(),
+          facebook: document.getElementById("socialFbInput").value.trim()
+        };
+        for (var k in vals) { if (vals[k] && !/^https?:\/\//i.test(vals[k])) { setSocialMsg("Link inválido: precisa começar com http:// ou https://.", true); return; } }
+        state.social.instagram = vals.instagram; state.social.whatsapp = vals.whatsapp; state.social.facebook = vals.facebook;
+        renderSocial(); renderSocialEditor();
+        sbSaveSocial().then(function (ok) {
+          setSocialMsg(ok ? "Redes salvas na nuvem (app_config) — valem pra todos os clientes." : "Redes salvas nesta sessão. Na nuvem não salvou (tabela app_config ainda não criada — SQL no bloco Listas do ADM): pros clientes verem, rode o SQL uma vez.", false);
+        });
+      });
+      var socialAddBtn = document.getElementById("socialAddCustomBtn");
+      if (socialAddBtn) socialAddBtn.addEventListener("click", function () {
+        var name = document.getElementById("socialCustomName").value.trim();
+        var url = document.getElementById("socialCustomUrl").value.trim();
+        if (!name || !url) { setSocialMsg("Pra outra rede, preencha o nome e o link.", true); return; }
+        if (!/^https?:\/\//i.test(url)) { setSocialMsg("O link precisa começar com http:// ou https://.", true); return; }
+        state.social.custom.push({ label: name, url: url });
+        document.getElementById("socialCustomName").value = ""; document.getElementById("socialCustomUrl").value = "";
+        renderSocialEditor(); renderSocial(); sbSaveSocial();
+        setSocialMsg("“" + name + "” entrou na aba Redes sociais.", false);
+      });
+      var socialViewBtn = document.getElementById("socialViewBtn");
+      if (socialViewBtn) socialViewBtn.addEventListener("click", function () { goNav("redes"); });
+      var socialBackBtn = document.getElementById("socialBack");
+      if (socialBackBtn) socialBackBtn.addEventListener("click", function () { goNav("inicio"); });
+      renderSocialEditor(); renderSocial(); renderAdminLists();
+      /* ---------- Bate-papo entre quem assiste (some em 7 dias) ---------- */
+      var CHAT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+      var chatInited = false;
+      function setChatMsg(t, err) { var el = document.getElementById("chatMsg"); if (!el) return; el.textContent = t; el.className = "load-msg show" + (err ? " err" : ""); }
+      function chatAuthor() {
+        var sel = document.getElementById("viewerSelect");
+        if (sel && sel.value && sel.selectedIndex >= 0) {
+          var t = sel.options[sel.selectedIndex].textContent.trim();
+          if (t && t.indexOf("Visitante") !== 0) return t;
+        }
+        if (typeof sbUser !== "undefined" && sbUser && sbUser.email) return sbUser.email.split("@")[0];
+        return "Visitante";
+      }
+      function pruneChatLocal() {
+        var cutoff = Date.now() - CHAT_TTL_MS;
+        var before = state.chatMessages.length;
+        state.chatMessages = state.chatMessages.filter(function (m) { return m.ts > cutoff; });
+        return before - state.chatMessages.length;
+      }
+      function pruneChatCloud() {
+        if (!sb) return Promise.resolve(false);
+        var cutoffIso = new Date(Date.now() - CHAT_TTL_MS).toISOString();
+        try {
+          return Promise.resolve(sb.from("chat_messages").delete().lt("created_at", cutoffIso)).then(function () { return true; }).catch(function () { return false; });
+        } catch (e) { return Promise.resolve(false); }
+      }
+      function renderChat() {
+        pruneChatLocal();
+        var box = document.getElementById("chatList");
+        if (!box) return;
+        var note = document.getElementById("chatModeNote");
+        if (note) {
+          note.innerHTML = state.chatCloud
+            ? "<span class=\"badge ok\">Chat na nuvem</span> Todo mundo que tá assistindo vê as mesmas mensagens. As de mais de 7 dias são apagadas sozinhas a cada abertura do chat."
+            : "<span class=\"badge warn\">Só nesta sessão</span> A nuvem do chat ainda não respondeu (tabela chat_messages não criada ou sem conexão) — por enquanto as mensagens ficam <strong>só neste aparelho</strong> e somem ao fechar o app. O dono liga a nuvem com o SQL aqui embaixo.";
+          note.style.color = "var(--ink-2)";
+        }
+        var cnt = document.getElementById("chatCount");
+        if (cnt) cnt.textContent = state.chatMessages.length ? state.chatMessages.length + (state.chatMessages.length === 1 ? " mensagem" : " mensagens") + " · somem em 7 dias" : "Conversa de quem tá assistindo";
+        box.innerHTML = "";
+        var me = chatAuthor();
+        state.chatMessages.forEach(function (m) {
+          var d = document.createElement("div");
+          d.className = "chat-msg" + (m.author === me ? " mine" : "");
+          var head = document.createElement("div"); head.className = "c-head";
+          var au = document.createElement("span"); au.className = "c-author"; au.textContent = m.author;
+          var tm = document.createElement("span"); tm.className = "c-time";
+          var dt = new Date(m.ts);
+          tm.textContent = pad2(dt.getDate()) + "/" + pad2(dt.getMonth() + 1) + " · " + fmtTime(dt);
+          head.appendChild(au); head.appendChild(tm);
+          var canDel = (typeof sbIsOwner !== "undefined" && sbIsOwner) || m.author === me;
+          if (canDel) {
+            var del = document.createElement("button"); del.type = "button"; del.className = "btn small c-del"; del.textContent = "Apagar";
+            del.setAttribute("aria-label", "Apagar mensagem de " + m.author);
+            del.addEventListener("click", function () { deleteChatMessage(m); });
+            head.appendChild(del);
+          }
+          var body = document.createElement("div"); body.className = "c-body"; body.textContent = m.body;
+          d.appendChild(head); d.appendChild(body);
+          box.appendChild(d);
+        });
+        var empty = document.getElementById("chatEmpty");
+        if (empty) empty.hidden = state.chatMessages.length > 0;
+      }
+      function deleteChatMessage(m) {
+        state.chatMessages = state.chatMessages.filter(function (x) { return x !== m; });
+        renderChat();
+        if (state.chatCloud && sb && m.id) {
+          try { Promise.resolve(sb.from("chat_messages").delete().eq("id", m.id)).catch(function () {}); } catch (e) {}
+        }
+      }
+      function loadChatCloud() {
+        if (!sb) { state.chatCloud = false; renderChat(); return Promise.resolve(false); }
+        return pruneChatCloud().then(function () {
+          return sb.from("chat_messages").select("id, author, body, created_at").order("created_at", { ascending: true }).limit(100);
+        }).then(function (res) {
+          if (res.error) throw res.error;
+          state.chatCloud = true;
+          state.chatMessages = (res.data || []).map(function (r) {
+            return { id: r.id, author: r.author || "Visitante", body: r.body || "", ts: new Date(r.created_at).getTime() || Date.now() };
+          });
+          pruneChatLocal();
+          renderChat();
+          return true;
+        }).catch(function () {
+          state.chatCloud = false;
+          renderChat();
+          return false;
+        });
+      }
+      function initChat() {
+        renderChat();
+        loadChatCloud();
+        if (!chatInited) {
+          chatInited = true;
+          setInterval(function () {
+            pruneChatLocal();
+            if (state.chatCloud) pruneChatCloud();
+            if (state.screen === "chat") { if (state.chatCloud) loadChatCloud(); else renderChat(); }
+          }, 60000);
+          setInterval(function () { if (state.screen === "chat" && state.chatCloud) loadChatCloud(); }, 25000);
+        }
+      }
+      var chatFormEl = document.getElementById("chatForm");
+      if (chatFormEl) chatFormEl.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var inp = document.getElementById("chatInput");
+        var text = inp.value.trim();
+        if (!text) { setChatMsg("Escreve a mensagem primeiro.", true); return; }
+        var author = chatAuthor();
+        if (state.chatCloud && sb) {
+          setChatMsg("Enviando…", false);
+          sb.from("chat_messages").insert({ author: author, body: text }).then(function (res) {
+            if (res.error) throw res.error;
+            inp.value = "";
+            setChatMsg("", false); document.getElementById("chatMsg").className = "load-msg";
+            loadChatCloud();
+          }).catch(function () {
+            state.chatCloud = false;
+            state.chatMessages.push({ author: author, body: text, ts: Date.now() });
+            inp.value = ""; renderChat();
+            setChatMsg("A nuvem não aceitou agora — sua mensagem ficou só nesta sessão, neste aparelho.", true);
+          });
+        } else {
+          state.chatMessages.push({ author: author, body: text, ts: Date.now() });
+          inp.value = "";
+          pruneChatLocal(); renderChat();
+          setChatMsg("Mensagem postada nesta sessão. Pra valer pra todo mundo, o dono precisa ligar o chat na nuvem (SQL aqui embaixo).", false);
+        }
+      });
+      var chatBackBtn = document.getElementById("chatBack");
+      if (chatBackBtn) chatBackBtn.addEventListener("click", function () { goNav("inicio"); });
 
       /* ---------- Barra de navegação fixa: escurece ao rolar ---------- */
       var toolbarEl = document.getElementById("toolbar");
@@ -4515,13 +5310,89 @@ insert into public.owners (user_id)
         });
       }
 
+      /* ---------- Nuvem extra: listas do ADM, redes sociais e plays ----------
+         Tabelas novas no mesmo Supabase (SQL no Painel do dono): admin_lists
+         guarda as listas publicadas pelo ADM (todo cliente carrega na
+         abertura), app_config guarda as redes sociais do dono, e play_events
+         guarda um registro por play pra agregar os Mais assistidos de todos
+         os clientes. Sem as tabelas, cada função falha em silêncio e o app
+         segue no modo sessão — nada finge que salvou. */
+      function sbPlayPing(ch) {
+        if (!sb || !ch || ch.group === "Teste") return;
+        try { Promise.resolve(sb.from("play_events").insert({ url: ch.url, name: ch.name })).catch(function () {}); } catch (e) {}
+      }
+      function sbLoadPlayStats() {
+        if (!sb) return Promise.resolve(false);
+        return sb.from("play_events").select("url").limit(2000).then(function (res) {
+          if (res.error) throw res.error;
+          var counts = {};
+          (res.data || []).forEach(function (r) { counts[r.url] = (counts[r.url] || 0) + 1; });
+          state.cloudPlayCounts = counts;
+          updateWatchedUI();
+          if (state.screen === "inicio") render();
+          return true;
+        }).catch(function () { return false; });
+      }
+      function sbLoadAdminLists() {
+        if (!sb) return Promise.resolve(false);
+        return sb.from("admin_lists").select("id, label, url, body, created_at").order("created_at", { ascending: true }).then(function (res) {
+          if (res.error) throw res.error;
+          (res.data || []).forEach(function (row) {
+            var src = ensureSource(row.label, row.url || "");
+            src.sbId = row.id; src.cloud = true;
+            if (row.body) {
+              var full = parseM3UFull(row.body);
+              if (full.channels.length) applyChannels(full.channels, row.label, full.epgUrl, false, row.url || "");
+            } else if (row.url) {
+              loadFromUrl(row.url, row.label).catch(function () {});
+            }
+          });
+          if (typeof renderAdminLists === "function") renderAdminLists();
+          return true;
+        }).catch(function () { return false; });
+      }
+      function sbSaveAdminList(label, url, body) {
+        if (!sb) return Promise.resolve(false);
+        return sb.from("admin_lists").insert({ label: label, url: url || null, body: body || null }).select("id").single().then(function (res) {
+          if (res.error) throw res.error;
+          var src = ensureSource(label, url || "");
+          if (res.data) src.sbId = res.data.id;
+          src.cloud = true;
+          if (typeof renderAdminLists === "function") renderAdminLists();
+          return true;
+        }).catch(function () { return false; });
+      }
+      function sbDeleteAdminList(label) {
+        if (!sb) return Promise.resolve(false);
+        var src = null;
+        state.sources.forEach(function (s) { if (s.label === label) src = s; });
+        var q = (src && src.sbId) ? sb.from("admin_lists").delete().eq("id", src.sbId) : sb.from("admin_lists").delete().eq("label", label);
+        return Promise.resolve(q).then(function (res) { return !(res && res.error); }).catch(function () { return false; });
+      }
+      function sbLoadSocial() {
+        if (!sb) return Promise.resolve(false);
+        return sb.from("app_config").select("value").eq("key", "social").single().then(function (res) {
+          if (res.error) throw res.error;
+          var v = {};
+          try { v = JSON.parse(res.data.value || "{}"); } catch (e) { v = {}; }
+          state.social = { instagram: v.instagram || "", whatsapp: v.whatsapp || "", facebook: v.facebook || "", custom: Array.isArray(v.custom) ? v.custom : [] };
+          if (typeof renderSocial === "function") renderSocial();
+          if (typeof renderSocialEditor === "function") renderSocialEditor();
+          return true;
+        }).catch(function () { return false; });
+      }
+      function sbSaveSocial() {
+        if (!sb) return Promise.resolve(false);
+        return Promise.resolve(sb.from("app_config").upsert({ key: "social", value: JSON.stringify(state.social) }, { onConflict: "key" })).then(function (res) { return !(res && res.error); }).catch(function () { return false; });
+      }
+
       /* ---------- Ligação inicial e atualização automática ---------- */
       var sbBooted = false;
       function bootSb() {
         if (sbBooted || !sb) return;
         sbBooted = true;
         sbStatusSummary();
-        Promise.all([sbLoadMovies(), sbLoadMessages()]).then(function () {
+        Promise.all([sbLoadMovies(), sbLoadMessages(), sbLoadAdminLists(), sbLoadSocial(), sbLoadPlayStats()]).then(function () {
           if (sbUser) return sbAfterAuth();
           return sbLoadClients();
         }).then(function () {
@@ -4560,9 +5431,15 @@ insert into public.owners (user_id)
         updateGate();
       }
 
-      /* ---------- Start ---------- */
+      /* ---------- Start ----------
+         Padrão do app: a LISTA ÚNICA pronta (lista-unica.m3u, arquivo no
+         próprio projeto/site, caminho relativo) — pacote único, já sem
+         repetição. Se ela não estiver neste endereço, cai pra lista do
+         Brasil do iptv-org; se nem essa for, fica a seleção embutida. */
       applyChannels(FALLBACK.slice(), state.listLabel);
-      loadFromUrl("https://iptv-org.github.io/iptv/countries/br.m3u", state.listLabel, { replace: true }).catch(function () {
+      loadFromUrl("lista-unica.m3u", "Lista única · pacote completo", { replace: true }).catch(function () {
+        return loadFromUrl("https://iptv-org.github.io/iptv/countries/br.m3u", state.listLabel, { replace: true });
+      }).catch(function () {
         /* mantém a seleção embutida */
         render();
       });
