@@ -1,0 +1,30 @@
+# Dependências
+node_modules/
+package-lock.json
+
+# Vercel
+.vercel/
+
+# Variáveis de ambiente e segredos (nunca commitar)
+.env
+.env.*
+!.env.example
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs e temporários
+*.log
+npm-debug.log*
+coverage/
+dist/
+build/

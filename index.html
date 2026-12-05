@@ -94,11 +94,18 @@
       }
       .hero:active { cursor: grabbing; }
       .hero img { -webkit-user-drag: none; }
+      /* Degradê escuro (scrim) atrás de título, meta, descrição e botões:
+         sem ele, o texto some sobre backdrop claro */
+      .hero::before {
+        content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
         background:
-          linear-gradient(78deg, rgba(5,5,8,.95) 26%, rgba(5,5,8,.62) 55%, rgba(5,5,8,.08) 82%),
-          linear-gradient(0deg, var(--bg) 0%, rgba(20,20,20,0) 34%),
+          linear-gradient(78deg, rgba(5,5,8,.96) 26%, rgba(5,5,8,.68) 55%, rgba(5,5,8,.14) 84%),
+          linear-gradient(0deg, rgba(5,5,8,.88) 0%, rgba(5,5,8,0) 46%),
           linear-gradient(180deg, rgba(5,5,8,.35) 0%, rgba(5,5,8,0) 30%);
       }
+      .hero > div { position: relative; z-index: 1; }
+      .hero-title { text-shadow: 0 2px 18px rgba(0,0,0,.55); }
+      .hero-desc, .hero-meta { text-shadow: 0 1px 10px rgba(0,0,0,.6); }
       @media (min-width: 760px) { .hero { padding: 30px 34px; } }
       .hero-kicker {
         display: inline-flex; align-items: center; gap: 8px;
@@ -136,10 +143,10 @@
       @media (max-width: 560px) { .hero-logo { max-height: 58px; } }
       .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
       .rating-chip {
-        position: absolute; right: 0; bottom: 88px; z-index: 2;
+        position: absolute; right: 16px; bottom: 88px; z-index: 2;
         display: none; align-items: center; gap: 8px;
-        background: rgba(20,20,20,.55); border-left: 3px solid #fff;
-        color: #fff; font-size: .85rem; font-weight: 600; padding: 7px 34px 7px 14px;
+        background: rgba(20,20,20,.78); border-left: 3px solid #fff; border-radius: 6px;
+        color: #fff; font-size: .85rem; font-weight: 600; padding: 7px 14px;
       }
       @media (min-width: 760px) { .rating-chip { display: inline-flex; } }
       .btn-watch {
@@ -150,7 +157,7 @@
       .btn-watch:hover { background: #f6121d; }
       .btn-ghost {
         display: inline-flex; align-items: center; gap: 8px;
-        background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.28);
+        background: rgba(10,10,12,.62); color: #fff; border: 1px solid rgba(255,255,255,.45);
         border-radius: 10px; padding: 11px 18px; font-weight: 700; cursor: pointer; min-height: 2.9rem;
       }
       .btn-ghost[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
@@ -375,16 +382,17 @@
       }
       .poster .pname {
         margin-top: 8px; font-weight: 700; font-size: .92rem; line-height: 1.25;
+        min-height: 2.5em;
         display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
       }
-      .poster .pcat { color: var(--ink-2); font-size: .78rem; margin-top: 2px; }
+      .poster .pcat { color: var(--ink-2); font-size: .78rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
       /* Barra de progresso (Continuar assistindo) dentro da arte do card */
       .poster .pbar {
-        position: absolute; left: 0; right: 0; bottom: 0; height: 5px; z-index: 3;
-        background: rgba(255,255,255,.28);
+        position: absolute; left: 0; right: 0; bottom: 0; height: 4px; z-index: 3;
+        background: rgba(255,255,255,.22);
       }
-      .poster .pbar-fill { display: block; height: 100%; background: var(--accent); }
+      .poster .pbar-fill { display: block; height: 100%; background: var(--accent); border-radius: 0 99px 99px 0; box-shadow: 0 0 10px rgba(229,9,20,.55); }
       .cont-remove {
         position: absolute; top: 7px; left: 7px; z-index: 3;
         width: 30px; height: 30px; border-radius: 50%;
@@ -718,8 +726,7 @@
         .sidebar .side-sep { border: 0; border-top: 1px solid #26262a; margin: 14px 6px; }
         .sidebar .side-brand { position: absolute; top: 14px; left: 16px; }
       }
-      .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: grid; grid-template-columns: repeat(4,1fr); background: rgba(10,10,11,.98); border-top: 1px solid #26262a; padding: 6px 2px calc(6px + env(safe-area-inset-bottom)); }
-      .bottom-nav button { font-size: .55rem; }
+      .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: grid; grid-template-columns: repeat(5,1fr); background: rgba(10,10,11,.98); border-top: 1px solid #26262a; padding: 6px 2px calc(6px + env(safe-area-inset-bottom)); }
       /* Bate-papo */
       .chat-list { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
       .chat-msg { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; max-width: 92%; }
@@ -744,7 +751,8 @@
       .social-card .s-go { color: var(--ink-2); font-weight: 800; flex: none; }
       .social-card.off { opacity: .6; }
       @media (min-width: 1024px) { .bottom-nav { display: none; } }
-      .bottom-nav button { border: 0; background: transparent; color: #9a9aa0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .68rem; font-weight: 700; cursor: pointer; padding: 5px 2px; min-height: 3rem; border-radius: 8px; }
+      /* Regra ÚNICA dos botões da barra inferior: rótulo de 11,5px e alvo de toque de 48px */
+      .bottom-nav button { border: 0; background: transparent; color: #9a9aa0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .72rem; font-weight: 700; cursor: pointer; padding: 5px 2px; min-height: 3rem; border-radius: 8px; }
       .bottom-nav button[aria-pressed="true"] { color: var(--accent); }
       .hero-kicker { background: var(--accent); color: #fff; border-radius: 999px; padding: 5px 12px; letter-spacing: .04em; text-transform: none; font-size: .8rem; }
       .hero-kicker::before { display: none; }
@@ -761,8 +769,9 @@
       .home-tabs button { border: 1px solid transparent; background: transparent; color: var(--ink-2); font-weight: 700; font-size: 1rem; padding: 8px 16px; border-radius: 999px; cursor: pointer; min-height: 2.5rem; white-space: nowrap; }
       .home-tabs button:hover { color: #fff; }
       .home-tabs button[aria-pressed="true"] { background: #2e2e33; color: #fff; border-color: rgba(255,255,255,.16); }
-      /* Banner da Início mais alto no celular, quase tela cheia */
-      @media (max-width: 760px) { body.on-home .player-box { aspect-ratio: 4 / 5; } }
+      /* Banner da Início no celular: retrato imersivo, mas sem engolir a
+         tela inteira — sobra espaço pra primeira prateleira aparecer */
+      @media (max-width: 760px) { body.on-home .player-box { aspect-ratio: 4 / 4.5; } }
       /* ---------- TV ao Vivo: lista numerada + pílulas de categoria ---------- */
       .tv-bar { margin-top: 16px; }
       .tv-bar[hidden] { display: none; }
@@ -816,7 +825,7 @@
       .btn-watch:hover { transform: scale(1.04); box-shadow: 0 12px 32px rgba(229,9,20,.5); }
       .btn-watch:active { transform: scale(.97); }
       .btn-ghost, .btn-info { transition: background .2s ease, transform .22s cubic-bezier(.21,.61,.35,1), border-color .2s ease, color .2s ease; }
-      .btn-ghost:hover, .btn-info:hover { transform: scale(1.04); background: rgba(255,255,255,.22); }
+      .btn-ghost:hover, .btn-info:hover { transform: scale(1.04); background: rgba(10,10,12,.8); }
       .btn, .tool-btn, .chip { transition: border-color .2s ease, background .2s ease, color .2s ease, transform .18s ease; }
       .btn:active, .tool-btn:active, .chip:active { transform: scale(.97); }
       .hero-dots button { transition: width .35s cubic-bezier(.21,.61,.35,1), background .25s ease; }
@@ -1055,6 +1064,45 @@
       .proxy-fold .fold-dots { letter-spacing: .14em; font-weight: 800; }
       .proxy-fold .proxy-row { margin-top: 10px; }
       .proxy-fold-body { margin-top: 12px; }
+      /* ---------- Home estilo Netflix: capas verticais, folha "Mais", TV ---------- */
+      /* Título (filme/série/anime) usa capa vertical 2:3 com pôster em cover;
+         canal ao vivo continua 16:9 com a logo contida, como sempre foi */
+      .poster.vod .art { aspect-ratio: 2 / 3; }
+      .poster.vod .art img { object-fit: cover; padding: 0; }
+      /* Cartão gerado quando o título não tem capa nenhuma: degradê + título */
+      .poster .art .gen-title {
+        font-family: "Archivo Expanded", "Archivo", sans-serif; font-weight: 800;
+        font-size: 1.02rem; line-height: 1.25; text-align: center; color: #fff;
+        padding: 16px 12px; position: relative; z-index: 1; overflow-wrap: anywhere;
+        text-shadow: 0 2px 14px rgba(0,0,0,.5);
+        display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      /* Continuar assistindo: capas maiores que as das outras prateleiras */
+      .shelf-cont .shelf-row .poster { flex: 0 0 182px; }
+      @media (min-width: 760px) { .shelf-cont .shelf-row .poster { flex-basis: 250px; } }
+      /* Setas < > das prateleiras somem em telas de toque: fica só o "Ver mais" */
+      @media (hover: none) { .shelf-nav { display: none !important; } }
+      .empty-state.compact { padding: 16px 14px; margin-top: 12px; }
+      /* Foco forte e visível pra controle remoto / teclado (uso em TV) */
+      :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .poster:focus-visible { outline: none; }
+      .poster:focus-visible .art { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+      .chan-row:focus-visible, .bottom-nav button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+      /* Folha "Mais" da barra inferior: todas as seções no celular */
+      .more-overlay { position: fixed; inset: 0; z-index: 150; background: rgba(0,0,0,.66); display: flex; align-items: flex-end; justify-content: center; }
+      .more-overlay[hidden] { display: none; }
+      .more-sheet { width: 100%; max-height: 82vh; overflow-y: auto; background: #141416; border: 1px solid #2a2a2e; border-bottom: 0; border-radius: 18px 18px 0 0; padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); box-shadow: var(--shadow); }
+      @media (min-width: 700px) { .more-overlay { align-items: center; padding: 24px; } .more-sheet { max-width: 560px; border-radius: 18px; border-bottom: 1px solid #2a2a2e; } }
+      .more-grip { width: 42px; height: 5px; border-radius: 99px; background: #3a3a40; margin: 2px auto 10px; }
+      .more-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+      .more-head strong { font-size: 1.08rem; font-weight: 800; }
+      .more-head button { margin-left: auto; width: 40px; height: 40px; min-height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; flex: none; }
+      .more-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      @media (min-width: 700px) { .more-grid { grid-template-columns: repeat(4, 1fr); } }
+      .more-grid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 74px; border: 1px solid #26262a; background: #1b1b1e; color: #e8e8e8; border-radius: 12px; padding: 10px 6px; font-size: .8rem; font-weight: 700; cursor: pointer; text-align: center; }
+      .more-grid button svg { width: 22px; height: 22px; flex: none; }
+      .more-grid button[aria-pressed="true"] { border-color: var(--accent); color: #fff; background: #2a1215; }
+      @media (prefers-reduced-motion: no-preference) { .more-sheet { animation: moreIn .32s cubic-bezier(.21,.61,.35,1) both; } @keyframes moreIn { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } } }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       [hidden] { display: none !important; }
     </style>
@@ -1145,7 +1193,20 @@
       <button type="button" data-nav="tv" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg>TV ao Vivo</button>
       <button type="button" data-nav="favoritos" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>Favoritos</button>
       <button type="button" data-nav="perfil" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>Perfil</button>
+      <button type="button" id="moreNavBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="moreSheet"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>Mais</button>
     </nav>
+    <!-- Folha "Mais": TODAS as seções do app no celular (os itens são
+         montados pelo JS a partir da barra lateral do desktop) -->
+    <div class="more-overlay" id="moreSheet" hidden>
+      <div class="more-sheet" role="dialog" aria-modal="true" aria-label="Todas as seções">
+        <div class="more-grip" aria-hidden="true"></div>
+        <div class="more-head">
+          <strong>Seções</strong>
+          <button type="button" id="moreClose" aria-label="Fechar seções"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="more-grid" id="moreGrid"></div>
+      </div>
+    </div>
     <main class="wrap">
       <!-- Hero / Player -->
       <section class="player-shell" aria-label="Player de vídeo">
@@ -4002,6 +4063,20 @@ insert into public.owners (user_id)
         }
         /* Seus filmes do painel adm aparecem primeiro na busca/categoria */
         var all = state.myItems.filter(matches).concat(visibleChannels().filter(matches));
+        /* Título repetido (mesmo nome + mesmo ano) vindo do catálogo E de
+           uma lista aparece uma vez só — e o contador da tela bate com o
+           que está exibido. Histórico e Minha lista ficam de fora: lá cada
+           registro é do usuário. */
+        if (!state.historyOnly && !state.favoritesOnly) {
+          var seenT = {}, dd = [];
+          all.forEach(function (ch) {
+            if (!titleKind(ch)) { dd.push(ch); return; }
+            var k = normName(ch.name) + "|" + yearOf(ch);
+            if (seenT[k]) return;
+            seenT[k] = true; dd.push(ch);
+          });
+          all = dd;
+        }
         /* Lista de canais de A a Z: cada canal no seu cartão da grade, em
            ordem alfabética. Histórico é a exceção: lá vale a ordem de quem
            foi assistido por último. Com busca, quem bateu mais forte vem
@@ -4050,25 +4125,36 @@ insert into public.owners (user_id)
         art.className = "art";
         var hue = artHue(ch.name);
         art.style.background = "linear-gradient(140deg, hsl(" + hue + ",48%,26%) 0%, hsl(" + ((hue + 40) % 360) + ",52%,13%) 100%)";
-        if (ch.logo) {
+        /* Capa do título (filme/série/anime), nesta ordem: 1) pôster — o que
+           o dono colou no formulário ou o pôster do TMDB, guardado em
+           ch.logo; 2) backdrop (ch.backdrop); 3) cartão gerado (degradê +
+           título) — nunca um quadro de vídeo. A classe .vod põe a arte em
+           2:3 com object-fit: cover. Canal ao vivo segue com a logo 16:9. */
+        var isVodCard = !!titleKind(ch);
+        if (isVodCard) card.classList.add("vod");
+        var coverSrc = ch.logo || (isVodCard ? ch.backdrop : "");
+        var artFallback = function () {
+          var fb = document.createElement("span");
+          if (isVodCard) { fb.className = "gen-title"; fb.textContent = ch.name; }
+          else { fb.className = "initials"; fb.textContent = initials(ch.name); }
+          art.insertBefore(fb, art.firstChild);
+        };
+        if (coverSrc) {
           var img = document.createElement("img");
-          img.src = ch.logo;
+          img.src = coverSrc;
           img.alt = "";
-          if (ch.vod && !/\.m3u8?($|[?#])/i.test(ch.url)) img.className = "cover";
+          if (isVodCard || (ch.vod && !/\.m3u8?($|[?#])/i.test(ch.url))) img.className = "cover";
           img.loading = "lazy";
+          img.decoding = "async";
           img.onerror = function () {
-            art.removeChild(img);
-            var ini = document.createElement("span");
-            ini.className = "initials";
-            ini.textContent = initials(ch.name);
-            art.insertBefore(ini, art.firstChild);
+            /* Pôster quebrou: tenta o backdrop antes do cartão gerado */
+            if (isVodCard && ch.backdrop && img.src !== ch.backdrop) { img.src = ch.backdrop; return; }
+            if (img.parentNode === art) art.removeChild(img);
+            artFallback();
           };
           art.appendChild(img);
         } else {
-          var ini2 = document.createElement("span");
-          ini2.className = "initials";
-          ini2.textContent = initials(ch.name);
-          art.appendChild(ini2);
+          artFallback();
         }
 
         var star = document.createElement("span");
@@ -4312,8 +4398,14 @@ insert into public.owners (user_id)
         var ini = document.getElementById("dsInitials");
         var hue = artHue(ch.name);
         if (art) art.style.background = "linear-gradient(140deg, hsl(" + hue + ",48%,26%) 0%, hsl(" + ((hue + 40) % 360) + ",52%,13%) 100%)";
-        if (img && ch.logo) {
-          img.src = ch.logo;
+        /* Ficha do título: com backdrop em HD, ele preenche a arte larga;
+           sem backdrop, vai o pôster/logo de sempre */
+        var dsSrc = (titleKind(ch) && ch.backdrop) ? ch.backdrop : ch.logo;
+        if (img && dsSrc) {
+          img.src = dsSrc;
+          var dsWide = dsSrc !== ch.logo;
+          img.style.objectFit = dsWide ? "cover" : "";
+          img.style.padding = dsWide ? "0" : "";
           img.hidden = false;
           if (ini) ini.style.display = "none";
           img.onerror = function () { img.hidden = true; if (ini) ini.style.display = ""; };
@@ -4441,7 +4533,7 @@ insert into public.owners (user_id)
       }
 
       /* ---------- Shelves ---------- */
-      function makeShelf(title, items, emptyTile) {
+      function makeShelf(title, items, emptyTile, totalCount) {
         var sec = document.createElement("section");
         sec.className = "shelf";
         sec.setAttribute("aria-label", title);
@@ -4455,7 +4547,9 @@ insert into public.owners (user_id)
         cnt.className = "shelf-count";
         cnt.textContent = items.length ? items.length + (items.length === 1 ? " título" : " títulos") : "";
         head.appendChild(cnt);
-        if (items.length) {
+        /* "Ver mais" só aparece quando existe mais pra ver: se a prateleira
+           já mostra tudo que tem (total <= exibidos), o botão some */
+        if (items.length && (totalCount === undefined || totalCount === null || totalCount > items.length)) {
           var vm = document.createElement("button");
           vm.type = "button"; vm.className = "ver-mais"; vm.textContent = "Ver mais ›";
           vm.setAttribute("aria-label", "Ver mais de " + title);
@@ -4514,6 +4608,20 @@ insert into public.owners (user_id)
         return sec;
       }
 
+      /* Sem repetição dentro da mesma lista: mesmo título + mesmo ano é o
+         mesmo filme, ainda que venha de duas listas ou de dois links
+         diferentes — fica a primeira cópia (a do catálogo do dono vem
+         primeiro nas listas que o chamam). */
+      function dedupeTitles(list) {
+        var seen = {}, out = [];
+        list.forEach(function (ch) {
+          var k = normName(ch.name) + "|" + yearOf(ch);
+          if (seen[k]) return;
+          seen[k] = true; out.push(ch);
+        });
+        return out;
+      }
+
       /* Pool da Início: SÓ títulos (filmes, séries, animes, infantil) do
          catálogo e das listas — canal ao vivo NÃO aparece na Início,
          fica só na aba TV ao Vivo. */
@@ -4523,7 +4631,7 @@ insert into public.owners (user_id)
           if (!titleKind(ch) || seen[ch.url]) return;
           seen[ch.url] = true; out.push(ch);
         });
-        return out;
+        return dedupeTitles(out);
       }
 
       function renderShelves() {
@@ -4534,6 +4642,7 @@ insert into public.owners (user_id)
         var cont = continueItems();
         if (cont.length) {
           var cSec = makeShelf("Continuar assistindo", [], null);
+          cSec.classList.add("shelf-cont"); /* capas maiores nesta prateleira */
           var cRow = cSec.querySelector(".shelf-row");
           cont.forEach(function (it) { cRow.appendChild(makeContinueCard(it.ch, it.p)); });
           var cCount = cSec.querySelector(".shelf-count");
@@ -4543,46 +4652,55 @@ insert into public.owners (user_id)
           shelvesEl.appendChild(cSec);
         }
 
-        /* Prateleira dos filmes cadastrados no painel adm */
-        if (state.myItems.length) {
-          shelvesEl.appendChild(makeShelf("Meus filmes", state.myItems, null));
-        } else {
-          shelvesEl.appendChild(makeShelf("Meus filmes", [], soonTile("Seus filmes, do seu servidor", "Em breve aqui: cadastre filmes dos seus próprios servidores no Modo adm e eles aparecem nesta prateleira pra assistir na hora.")));
+        /* "Meus filmes" = SÓ o que o dono cadastrou (do servidor dele, pelo
+           painel). Sem nenhum título, a prateleira nem aparece — nada de
+           prateleira vazia ou "Em breve" ocupando a Home. */
+        var mine = dedupeTitles(state.myItems);
+        if (mine.length) {
+          var mSec = makeShelf("Meus filmes", mine, null, mine.length);
+          var mCount = mSec.querySelector(".shelf-count");
+          if (mCount) mCount.textContent = mine.length + (mine.length === 1 ? " título" : " títulos") + " · do seu servidor, adicionados por você";
+          shelvesEl.appendChild(mSec);
         }
 
+        /* "Minha lista" na Home: só com favorito marcado; vazia, some */
         var favs = pool.filter(function (ch) { return state.favorites[ch.url]; });
         if (favs.length) {
-          shelvesEl.appendChild(makeShelf("Minha lista", favs, null));
-        } else {
-          shelvesEl.appendChild(makeShelf("Minha lista", [], soonTile("Em breve na sua lista", "Favorite um canal com a estrela e ele aparece aqui. Novos títulos estão a caminho.")));
+          shelvesEl.appendChild(makeShelf("Minha lista", favs, null, favs.length));
         }
 
-        /* Mais assistidos: SÓ com plays reais desta sessão. Sem play, estado
-           honesto — nada de ranking inventado. Na Início, só títulos:
-           play de canal ao vivo não vira prateleira aqui. */
+        /* Mais assistidos: ranking REAL — plays deste aparelho somados às
+           estatísticas persistentes da nuvem (play_events). Com menos de
+           3 títulos a prateleira nem aparece: nada de prateleira quase
+           vazia, e sem play nenhum não há ranking — nada inventado. */
         var watched = watchedRanking().filter(function (ch) { return !!titleKind(ch); });
-        if (watched.length) {
-          var wSec = makeShelf("Mais assistidos", watched.slice(0, 20), null);
+        if (watched.length >= 3) {
+          var wSec = makeShelf("Mais assistidos", watched.slice(0, 20), null, watched.length);
           var wCount = wSec.querySelector(".shelf-count");
-          if (wCount) wCount.textContent = "Pelos plays desta sessão, neste aparelho";
+          if (wCount) wCount.textContent = "Pelos plays reais — deste aparelho e da nuvem";
           shelvesEl.appendChild(wSec);
-        } else {
-          var wEmpty = document.createElement("div");
-          wEmpty.className = "watched-empty";
-          var wStrong = document.createElement("strong"); wStrong.textContent = "Nada assistido ainda nesta sessão";
-          var wSpan = document.createElement("span"); wSpan.textContent = "Dá play em qualquer canal e ele entra aqui, contado de verdade. Sem play, sem ranking — a gente não inventa audiência.";
-          wEmpty.appendChild(wStrong); wEmpty.appendChild(wSpan);
-          shelvesEl.appendChild(makeShelf("Mais assistidos", [], wEmpty));
         }
 
-        /* Em Alta: os destaques da lista, em cartões */
-        var alta = top10Items();
-        if (alta.length >= 3) shelvesEl.appendChild(makeShelf("Em Alta", alta, null));
-
-        /* Top 10 com números gigantes, estilo Netflix */
+        /* Top 10: o ranking com números gigantes (plays reais; sem plays,
+           os destaques do catálogo) */
         var top = top10Items();
+        var topUrls = {};
+        top.forEach(function (ch) { topUrls[ch.url] = true; });
+
+        /* Em Alta: o que está bombando no catálogo SEM repetir o Top 10 —
+           primeiro quem tem mais plays, depois quem tem capa */
+        var alta = pool.filter(function (ch) { return !topUrls[ch.url]; })
+          .sort(function (a, b) {
+            var d = playCountOf(b.url) - playCountOf(a.url);
+            if (d) return d;
+            var ca = (a.logo || a.backdrop) ? 1 : 0, cb = (b.logo || b.backdrop) ? 1 : 0;
+            if (cb !== ca) return cb - ca;
+            return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" });
+          }).slice(0, 20);
+        if (alta.length >= 3) shelvesEl.appendChild(makeShelf("Em Alta", alta, null, alta.length));
+
         if (top.length >= 3) {
-          var topSec = makeShelf(watched.length ? "Top 10 · Mais assistidos" : "Top 10 · Destaques", [], null);
+          var topSec = makeShelf(watched.length ? "Top 10 · Mais assistidos" : "Top 10 · Destaques", [], null, top.length);
           var topRow = topSec.querySelector(".shelf-row");
           top.forEach(function (ch, idx) {
             var item = document.createElement("div");
@@ -4596,29 +4714,28 @@ insert into public.owners (user_id)
             topRow.appendChild(item);
           });
           var topCount = topSec.querySelector(".shelf-count");
-          if (topCount) topCount.textContent = watched.length ? "Ranking real: plays desta sessão neste aparelho" : "Destaques do catálogo — ainda sem plays nesta sessão";
+          if (topCount) topCount.textContent = watched.length ? "Ranking real: plays deste aparelho e da nuvem" : "Destaques do catálogo — ainda sem plays registrados";
           shelvesEl.appendChild(topSec);
         }
 
         /* Prateleiras por categoria, só com TÍTULOS do pool (Filmes,
            Séries, Infantil…): categoria de canal ao vivo não tem título,
-           então não vira prateleira na Início. Categoria vazia, idem. */
+           então não vira prateleira na Início. Categoria vazia, idem.
+           "Filmes" aqui é o catálogo inteiro (dono + listas) — diferente
+           de "Meus filmes", que é só o que o dono subiu. */
         CATEGORIES.forEach(function (cat) {
-          var items = pool.filter(function (ch) { return catLabel(ch.group) === cat; })
-            .sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" }); })
-            .slice(0, 24);
-          if (items.length) shelvesEl.appendChild(makeShelf(shelfTitle(cat), items, null));
+          var itemsAll = pool.filter(function (ch) { return catLabel(ch.group) === cat; })
+            .sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" }); });
+          var items = itemsAll.slice(0, 24);
+          if (items.length) {
+            var catSec = makeShelf(shelfTitle(cat), items, null, itemsAll.length);
+            if (cat === "Filmes") {
+              var fCount = catSec.querySelector(".shelf-count");
+              if (fCount) fCount.textContent = items.length + (items.length === 1 ? " título" : " títulos") + " · do catálogo e das listas";
+            }
+            shelvesEl.appendChild(catSec);
+          }
         });
-
-        /* Prateleira fixa estilo Netflix: o que ainda não tem conteúdo vira Em breve */
-        var soonSec = makeShelf("Em breve", [], null);
-        var soonRow = soonSec.querySelector(".shelf-row");
-        soonRow.appendChild(soonTile("Filmes", "Em breve — catálogo de filmes em preparação pela VR Studios."));
-        soonRow.appendChild(soonTile("Séries", "Em breve — séries para maratonar, em preparação."));
-        soonRow.appendChild(soonTile("Animes", "Em breve — animes novos chegando ao Easy IPTV."));
-        var soonCount = soonSec.querySelector(".shelf-count");
-        if (soonCount) soonCount.textContent = "Novidades a caminho";
-        shelvesEl.appendChild(soonSec);
       }
 
       /* ---------- Prateleiras por gênero (telas Filmes e Animes) ----------
@@ -4705,7 +4822,7 @@ insert into public.owners (user_id)
         if (isFilmes) {
           /* Prateleiras dos filmes = o CATÁLOGO inteiro (os 72 títulos):
              filme, série antiga e desenho, cada um no seu gênero */
-          pool = state.myItems.filter(function (ch) { return !!titleKind(ch); });
+          pool = dedupeTitles(state.myItems.filter(function (ch) { return !!titleKind(ch); }));
           genres = MOVIE_GENRES; classify = movieGenreOf;
         } else {
           var seen = {};
@@ -4713,6 +4830,7 @@ insert into public.owners (user_id)
           state.myItems.concat(visibleChannels()).forEach(function (ch) {
             if (titleKind(ch) === "anime" && !seen[ch.url]) { seen[ch.url] = true; pool.push(ch); }
           });
+          pool = dedupeTitles(pool);
           genres = ANIME_GENRES; classify = animeGenreOf;
         }
         pool.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" }); });
@@ -4873,6 +4991,7 @@ insert into public.owners (user_id)
         }
 
         emptyState.hidden = list.length !== 0;
+        emptyState.classList.toggle("compact", state.favoritesOnly); /* Minha lista vazia: estado vazio enxuto */
         if (list.length === 0) {
           var esStrong = emptyState.querySelector("strong");
           if (esStrong) esStrong.textContent = state.navKey === "infantil" ? "Em breve" : "Nenhum canal encontrado";
@@ -4889,7 +5008,7 @@ insert into public.owners (user_id)
             : state.openOnly
             ? "Nenhum canal aberto reconhecido no pacote atual. Esta tela mostra os canais de TV aberta (Globo, SBT, Record, Band, RedeTV!, TV Cultura, TV Brasil, Gazeta…) que já existem nas listas carregadas — se a lista única estiver no ar, eles aparecem aqui."
             : state.favoritesOnly
-            ? "Sua lista está vazia por aqui. Toque na estrela de um canal, filme ou série pra ele aparecer na sua lista — cada login tem a sua, e a do visitante fica só neste aparelho."
+            ? "Favorite um filme, série ou canal com a estrela e ele aparece aqui."
             : "Nada por aqui ainda — em breve novos títulos. Tente outra busca ou volte pro Início.";
         }
         moreRow.hidden = !(list.length > state.visible);
@@ -5257,6 +5376,106 @@ insert into public.owners (user_id)
       });
       var brandHome = document.getElementById("brandHome");
       if (brandHome) brandHome.addEventListener("click", function (e) { e.preventDefault(); goNav("inicio"); });
+
+      /* ---------- Folha "Mais" (celular): TODAS as seções num lugar só ----------
+         Os itens são montados a partir dos botões da barra lateral do
+         desktop — assim nenhuma seção fica inalcançável no celular e a
+         lista acompanha sozinha qualquer seção nova da lateral. */
+      var moreSheet = document.getElementById("moreSheet");
+      var moreGrid = document.getElementById("moreGrid");
+      var moreNavBtn = document.getElementById("moreNavBtn");
+      function closeMoreSheet() {
+        if (moreSheet) moreSheet.hidden = true;
+        if (moreNavBtn) moreNavBtn.setAttribute("aria-expanded", "false");
+      }
+      function openMoreSheet() {
+        if (!moreSheet || !moreGrid) return;
+        moreGrid.innerHTML = "";
+        document.querySelectorAll(".sidebar [data-nav]").forEach(function (b) {
+          var key = b.getAttribute("data-nav");
+          var item = document.createElement("button");
+          item.type = "button";
+          item.setAttribute("aria-pressed", key === state.navKey ? "true" : "false");
+          var svg = b.querySelector("svg");
+          if (svg) item.appendChild(svg.cloneNode(true));
+          var lbl = document.createElement("span");
+          lbl.textContent = b.textContent.trim();
+          item.appendChild(lbl);
+          item.addEventListener("click", function () { closeMoreSheet(); goNav(key); });
+          moreGrid.appendChild(item);
+        });
+        moreSheet.hidden = false;
+        if (moreNavBtn) moreNavBtn.setAttribute("aria-expanded", "true");
+        var first = moreGrid.querySelector("button");
+        if (first) { try { first.focus({ preventScroll: true }); } catch (e) {} }
+      }
+      if (moreNavBtn) moreNavBtn.addEventListener("click", function () {
+        if (moreSheet && !moreSheet.hidden) closeMoreSheet(); else openMoreSheet();
+      });
+      var moreCloseBtn = document.getElementById("moreClose");
+      if (moreCloseBtn) moreCloseBtn.addEventListener("click", closeMoreSheet);
+      if (moreSheet) moreSheet.addEventListener("click", function (e) { if (e.target === moreSheet) closeMoreSheet(); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && moreSheet && !moreSheet.hidden) closeMoreSheet();
+      });
+
+      /* ---------- Controle remoto / TV: setas do teclado (D-pad) ----------
+         As setas movem o foco pro elemento focável mais próximo naquela
+         direção, na ordem lógica da tela, com o anel de foco bem visível.
+         Enter já funciona nativo nos botões. Dentro de campo de texto,
+         select ou do vídeo com controles, as setas mantêm o comportamento
+         normal do navegador. Com uma folha/ficha aberta, o foco fica nela. */
+      document.addEventListener("keydown", function (e) {
+        var dir = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[e.key];
+        if (!dir) return;
+        var ae = document.activeElement;
+        if (ae) {
+          var tag = ae.tagName;
+          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "VIDEO") return;
+          if (ae.isContentEditable) return;
+        }
+        var scope = document;
+        if (moreSheet && !moreSheet.hidden) scope = moreSheet;
+        else {
+          var dsSheet = document.getElementById("detailSheet");
+          if (dsSheet && !dsSheet.hidden) scope = dsSheet;
+          else if (document.body.classList.contains("gate-locked")) scope = document.getElementById("gate") || document;
+        }
+        var cands = [];
+        scope.querySelectorAll('button, a[href], [tabindex="0"]').forEach(function (el) {
+          if (el.disabled) return;
+          var r = el.getBoundingClientRect();
+          if (r.width < 2 || r.height < 2) return;
+          var st = window.getComputedStyle(el);
+          if (st.display === "none" || st.visibility === "hidden") return;
+          cands.push({ el: el, r: r, cx: r.left + r.width / 2, cy: r.top + r.height / 2 });
+        });
+        if (!cands.length) return;
+        var cur = null;
+        cands.forEach(function (c) { if (c.el === ae) cur = c; });
+        if (!cur) {
+          e.preventDefault();
+          cands[0].el.focus();
+          cands[0].el.scrollIntoView({ block: "nearest", inline: "nearest" });
+          return;
+        }
+        var best = null, bestScore = Infinity;
+        cands.forEach(function (c) {
+          if (c === cur) return;
+          var dx = c.cx - cur.cx, dy = c.cy - cur.cy, primary, cross;
+          if (dir === "left") { if (dx >= -4) return; primary = -dx; cross = Math.abs(dy); }
+          else if (dir === "right") { if (dx <= 4) return; primary = dx; cross = Math.abs(dy); }
+          else if (dir === "up") { if (dy >= -4) return; primary = -dy; cross = Math.abs(dx); }
+          else { if (dy <= 4) return; primary = dy; cross = Math.abs(dx); }
+          var score = primary + cross * 2.2;
+          if (score < bestScore) { bestScore = score; best = c; }
+        });
+        if (best) {
+          e.preventDefault();
+          best.el.focus();
+          best.el.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+      });
       /* ---------- Busca: escondida por padrão, abre pela lupa ----------
          Na tela só fica o ícone da lupa no topo. Apertou a lupa, o painel
          de busca abre já com o foco no campo (teclado sobe no celular) e
@@ -7088,50 +7307,28 @@ insert into public.owners (user_id)
       });
 
       /* ---------- Presença: este aparelho avisa que está online ---------- */
-      var sbPresenceMode = ""; /* "" | "uuid" | "bare" */
-      var sbLastBare = { at: 0, channel: "" };
+      /* A presença vai pela função RPC heartbeat_session: a política nova do
+         banco não deixa mais anon dar insert/update direto em public.sessions.
+         O UUID da sessão é gerado uma vez por aparelho/sessão e reaproveitado
+         em todos os heartbeats, igual ao id usado antes. */
+      function sbSessionUuid() {
+        try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+        /* Fallback: UUID v4 manual pra aparelhos sem crypto.randomUUID */
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+          var r = (Math.random() * 16) | 0;
+          var v = c === "x" ? r : (r & 0x3) | 0x8;
+          return v.toString(16);
+        });
+      }
       function presenceBeat() {
         if (!sb) return;
+        if (!sbSessionId) sbSessionId = sbSessionUuid();
         var channel = state.current ? state.current.name : "Navegando no catálogo";
-        var payload = {
-          last_seen: new Date().toISOString(),
-          channel: channel,
-          client_id: sbViewerId ? sbViewerId : null
-        };
-        if (sbSessionId) {
-          sb.from("sessions").update(payload).eq("id", sbSessionId).then(function () {}, function () {});
-          return;
-        }
-        if (sbPresenceMode === "bare") {
-          /* Sem id conhecido: registra de novo só quando troca o canal ou passam 4 min */
-          var now = Date.now();
-          if (channel !== sbLastBare.channel || now - sbLastBare.at > 4 * 60 * 1000) {
-            sbLastBare = { at: now, channel: channel };
-            sb.from("sessions").insert(payload).then(function () {}, function () {});
-          }
-          return;
-        }
-        /* Tenta assumir um UUID próprio pra poder atualizar a mesma linha depois
-           (visitante não tem permissão de ler sessions, então nada de insert+select). */
-        var uuid = null;
-        try { uuid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : null; } catch (e) {}
-        if (uuid) {
-          var withId = { id: uuid, last_seen: payload.last_seen, channel: channel, client_id: payload.client_id };
-          sb.from("sessions").insert(withId).then(function (r) {
-            if (r && r.error) {
-              sbPresenceMode = "bare";
-              sbLastBare = { at: Date.now(), channel: channel };
-              sb.from("sessions").insert(payload).then(function () {}, function () {});
-            } else {
-              sbPresenceMode = "uuid";
-              sbSessionId = uuid;
-            }
-          }, function () { sbPresenceMode = "bare"; });
-        } else {
-          sbPresenceMode = "bare";
-          sbLastBare = { at: Date.now(), channel: channel };
-          sb.from("sessions").insert(payload).then(function () {}, function () {});
-        }
+        sb.rpc("heartbeat_session", {
+          p_id: sbSessionId,
+          p_client_id: sbViewerId ? sbViewerId : null,
+          p_channel: channel
+        }).then(function () {}, function () {});
       }
       if (viewerSelectEl) {
         viewerSelectEl.addEventListener("change", function () {
