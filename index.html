@@ -367,13 +367,6 @@
         font-size: .66rem; font-weight: 800; letter-spacing: .06em;
         background: var(--accent); color: #fff; border-radius: 5px; padding: 2px 6px;
       }
-      /* ---------- PIN do Adulto (18+) ---------- */
-      .pin-field { display: flex; flex-direction: column; gap: 6px; font-size: .85rem; font-weight: 700; color: var(--ink-2); margin-bottom: 6px; }
-      .pin-field input {
-        padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
-        background: var(--bg); color: var(--ink); min-height: 3rem;
-        font-size: 1.3rem; font-weight: 800; letter-spacing: .5em; text-align: center;
-      }
       .poster .tag-http {
         position: absolute; left: 7px; top: 7px; z-index: 2;
         font-size: .64rem; font-weight: 800; letter-spacing: .06em;
@@ -1683,21 +1676,6 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
           <div class="load-msg" id="socialMsg" role="status"></div>
           <div class="adm-list" id="socialCustomList" style="margin-top:10px"></div>
         </div>
-        <div class="adm-lists-box" id="adultPinBox" hidden>
-          <h3>Adulto (18+) — PIN de acesso</h3>
-          <p>Os canais adultos que <strong>já estão no pacote</strong> ficam <strong>escondidos de todo mundo</strong> e separados na categoria <strong>Adulto (18+)</strong>: não aparecem na busca, nas prateleiras, no banner nem misturados nas outras categorias. Pra abrir a categoria, a pessoa digita o <strong>PIN de 4 dígitos</strong> que você cadastra aqui — a liberação vale só na sessão de quem digitou. <strong>Sem PIN cadastrado, a categoria fica fechada pra todo mundo.</strong> O PIN fica salvo na nuvem (tabela <strong>app_config</strong>, a mesma das redes sociais); se a nuvem não responder, ele vale só nesta sessão e o aviso abaixo te diz.</p>
-          <div class="adm-form">
-            <label>PIN de 4 dígitos
-              <input type="password" id="adultPinInput" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="Ex.: 2580" />
-            </label>
-          </div>
-          <div class="adm-actions">
-            <button class="btn primary" type="button" id="adultPinSave">Salvar PIN</button>
-            <button class="btn" type="button" id="adultPinClear">Tirar o PIN — fecha a categoria</button>
-          </div>
-          <div class="load-msg" id="adultPinMsg" role="status"></div>
-          <p class="note" id="adultPinStatus" style="margin-top:8px"></p>
-        </div>
         <h2>Meus filmes</h2>
         <p>Subiu um filme pro <strong>seu próprio servidor</strong>? Cadastre ele aqui com o link direto do vídeo e ele entra no catálogo, na prateleira <strong>Meus filmes</strong>, pra assistir na hora — com direito a voltar e avançar o vídeo. Vale pra arquivo <strong>.mp4</strong> (toca direto) e pra link <strong>.m3u8</strong>. Com você <strong>logado como dono</strong> e o Supabase conectado (status logo abaixo), os filmes são <strong>salvos na nuvem</strong> e aparecem pra todo mundo que abrir o app, em qualquer aparelho. Sem login, nada de clientes nem de gestão aparece — é a proteção dos dados dos seus clientes. Adicione só filmes seus. Logo abaixo ficam <strong>clientes, quem está online e mensagens</strong>.</p>
         <form class="adm-form" id="admForm">
@@ -2001,31 +1979,6 @@ insert into public.owners (user_id)
             <div class="sheet-eps" id="dsEps" hidden>
               <h3>Episódios</h3>
               <div id="dsEpList"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Adulto (18+): trava por PIN — a categoria não aparece em lugar
-           nenhum enquanto o PIN certo não for digitado nesta sessão -->
-      <div class="sheet-overlay" id="pinSheet" hidden>
-        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pinTitle" style="max-width:430px">
-          <div class="sheet-body" style="padding-top:24px">
-            <h2 id="pinTitle">Adulto (18+)</h2>
-            <p class="sheet-desc">Categoria separada de todo o resto do app: os canais adultos não aparecem na busca, nas prateleiras nem misturados nas outras categorias. Pra abrir, digite o PIN de 4 dígitos que o dono cadastrou — a liberação vale só nesta sessão.</p>
-            <form id="pinForm">
-              <label class="pin-field">PIN de 4 dígitos
-                <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" aria-label="PIN de 4 dígitos" />
-              </label>
-              <div class="load-msg" id="pinMsg" role="status"></div>
-              <div class="sheet-actions">
-                <button class="btn-watch" type="submit">Liberar</button>
-                <button class="btn-ghost" type="button" id="pinCancel">Cancelar</button>
-              </div>
-            </form>
-            <p class="sheet-desc" id="pinNoPin" hidden>O dono ainda não cadastrou um PIN no Painel do dono. Sem PIN, a categoria Adulto fica fechada pra todo mundo.</p>
-            <div class="sheet-actions" id="pinNoPinActions" hidden>
-              <button class="btn-ghost" type="button" id="pinCancel2">Voltar</button>
             </div>
           </div>
         </div>
@@ -2632,8 +2585,6 @@ insert into public.owners (user_id)
         openOnly: false, /* aba Canais abertos: só TV aberta do Brasil (Globo, SBT, Record, Band…) */
         tvView: "lista", /* tela TV ao Vivo: "lista" (linhas numeradas) ou "grade" (cartões) */
         searchOpen: false, /* busca escondida por padrão: só abre pela lupa do topo */
-        adultPin: "", /* legado: o Adulto (18+) não usa mais PIN — fica aberto como as outras categorias */
-        adultUnlocked: true, /* Adulto (18+) liberado: categoria comum, sem trava */
         shelfGenre: null, /* telas Filmes/Animes: gênero aberto pelo "Ver mais" da prateleira (grade filtrada) */
         history: [],
         featuredIdx: 0,
@@ -4087,110 +4038,6 @@ insert into public.owners (user_id)
         });
       })();
 
-      /* ---------- Adulto (18+): trava por PIN ----------
-         A categoria não aparece em busca, prateleira, chip nem filtro
-         enquanto travada (visibleChannels esconde os canais). Abrir pede
-         o PIN de 4 dígitos que o dono cadastra no Painel do dono; sem PIN
-         cadastrado, fica fechada pra todo mundo. Liberou = só esta sessão. */
-      function setPinMsg(t, err) {
-        var el = document.getElementById("pinMsg");
-        if (!el) return;
-        el.textContent = t;
-        el.className = "load-msg" + (t ? " show" : "") + (err ? " err" : "");
-      }
-      function requestAdultAccess() {
-        var sheet = document.getElementById("pinSheet");
-        if (!sheet) return;
-        var hasPin = /^\d{4}$/.test(state.adultPin || "");
-        var form = document.getElementById("pinForm");
-        var noPin = document.getElementById("pinNoPin");
-        var noPinAct = document.getElementById("pinNoPinActions");
-        if (form) form.style.display = hasPin ? "" : "none";
-        if (noPin) noPin.hidden = hasPin;
-        if (noPinAct) noPinAct.hidden = hasPin;
-        setPinMsg("", false);
-        sheet.hidden = false;
-        if (hasPin) {
-          var inp = document.getElementById("pinInput");
-          if (inp) { inp.value = ""; try { inp.focus(); } catch (e) {} }
-        }
-      }
-      function closePinSheet() {
-        var sheet = document.getElementById("pinSheet");
-        if (sheet) sheet.hidden = true;
-      }
-      (function wirePin() {
-        var sheet = document.getElementById("pinSheet");
-        if (!sheet) return;
-        sheet.addEventListener("click", function (e) { if (e.target === sheet) closePinSheet(); });
-        document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) closePinSheet(); });
-        var c1 = document.getElementById("pinCancel");
-        if (c1) c1.addEventListener("click", closePinSheet);
-        var c2 = document.getElementById("pinCancel2");
-        if (c2) c2.addEventListener("click", closePinSheet);
-        var form = document.getElementById("pinForm");
-        if (form) form.addEventListener("submit", function (e) {
-          e.preventDefault();
-          var v = (document.getElementById("pinInput").value || "").trim();
-          if (/^\d{4}$/.test(v) && v === state.adultPin) {
-            state.adultUnlocked = true;
-            closePinSheet();
-            goNav("adulto");
-          } else {
-            setPinMsg("PIN errado — confere os 4 dígitos e tenta de novo.", true);
-            var inp = document.getElementById("pinInput");
-            if (inp) { inp.value = ""; inp.focus(); }
-          }
-        });
-      })();
-
-      /* ---------- Painel do dono: cadastrar/tirar o PIN do Adulto ---------- */
-      function setAdultPinMsg(t, err) {
-        var el = document.getElementById("adultPinMsg");
-        if (!el) return;
-        el.textContent = t;
-        el.className = "load-msg" + (t ? " show" : "") + (err ? " err" : "");
-      }
-      function renderAdultPinStatus() {
-        var el = document.getElementById("adultPinStatus");
-        if (!el) return;
-        el.textContent = /^\d{4}$/.test(state.adultPin || "")
-          ? "Status: PIN cadastrado — a categoria Adulto (18+) abre com ele, e só nesta sessão de quem digitar."
-          : "Status: nenhum PIN cadastrado — a categoria Adulto (18+) está fechada pra todo mundo.";
-      }
-      (function wireAdultPin() {
-        var save = document.getElementById("adultPinSave");
-        var clear = document.getElementById("adultPinClear");
-        if (save) save.addEventListener("click", function () {
-          var v = (document.getElementById("adultPinInput").value || "").trim();
-          if (!/^\d{4}$/.test(v)) { setAdultPinMsg("O PIN precisa ter exatamente 4 dígitos (só números).", true); return; }
-          state.adultPin = v;
-          document.getElementById("adultPinInput").value = "";
-          renderAdultPinStatus();
-          if (typeof sbSaveAdultPin === "function") {
-            sbSaveAdultPin().then(function (ok) {
-              setAdultPinMsg(ok ? "PIN salvo na nuvem — vale pra todos os aparelhos." : "PIN salvo só nesta sessão: a nuvem não respondeu (confira a tabela app_config no Supabase).", !ok);
-            });
-          } else {
-            setAdultPinMsg("PIN salvo só nesta sessão (nuvem não conectada).", false);
-          }
-        });
-        if (clear) clear.addEventListener("click", function () {
-          state.adultPin = "";
-          state.adultUnlocked = false;
-          renderAdultPinStatus();
-          render();
-          if (typeof sbSaveAdultPin === "function") {
-            sbSaveAdultPin().then(function (ok) {
-              setAdultPinMsg(ok ? "PIN retirado — a categoria Adulto (18+) fechou pra todo mundo." : "PIN retirado nesta sessão; a nuvem não confirmou a remoção.", !ok);
-            });
-          } else {
-            setAdultPinMsg("PIN retirado — a categoria Adulto (18+) fechou.", false);
-          }
-        });
-        renderAdultPinStatus();
-      })();
-
       function soonTile(title, text) {
         var d = document.createElement("div");
         d.className = "soon-tile";
@@ -5085,9 +4932,7 @@ insert into public.owners (user_id)
            gerencia todos os canais (busca, filtro por categoria e por
            lista, tirar/deixar) sem precisar ir nas Configurações. */
         var cmBox = document.getElementById("chanManagerBox");
-        var pinBox = document.getElementById("adultPinBox");
-        if (cmBox && adm && pinBox) adm.insertBefore(cmBox, pinBox);
-        else if (cmBox && adm) adm.appendChild(cmBox);
+        if (cmBox && adm) adm.appendChild(cmBox);
       })();
       /* ---------- Telas: cada aba é uma tela própria, sem página única rolando ---------- */
       var playerShellEl = document.querySelector(".player-shell");
@@ -7306,20 +7151,6 @@ insert into public.owners (user_id)
           return true;
         }).catch(function () { return false; });
       }
-      function sbLoadAdultPin() {
-        if (!sb) return Promise.resolve(false);
-        return sb.from("app_config").select("value").eq("key", "adult_pin").single().then(function (res) {
-          if (res.error) throw res.error;
-          var v = String((res.data && res.data.value) || "").trim();
-          state.adultPin = /^\d{4}$/.test(v) ? v : "";
-          if (typeof renderAdultPinStatus === "function") renderAdultPinStatus();
-          return true;
-        }).catch(function () { return false; });
-      }
-      function sbSaveAdultPin() {
-        if (!sb) return Promise.resolve(false);
-        return Promise.resolve(sb.from("app_config").upsert({ key: "adult_pin", value: state.adultPin || "" }, { onConflict: "key" })).then(function (res) { return !(res && res.error); }).catch(function () { return false; });
-      }
       function sbSaveSocial() {
         if (!sb) return Promise.resolve(false);
         return Promise.resolve(sb.from("app_config").upsert({ key: "social", value: JSON.stringify(state.social) }, { onConflict: "key" })).then(function (res) { return !(res && res.error); }).catch(function () { return false; });
@@ -7331,7 +7162,7 @@ insert into public.owners (user_id)
         if (sbBooted || !sb) return;
         sbBooted = true;
         sbStatusSummary();
-        Promise.all([sbLoadMovies(), sbLoadMessages(), sbLoadAdminLists(), sbLoadSocial(), sbLoadPlayStats(), sbLoadAdultPin()]).then(function () {
+        Promise.all([sbLoadMovies(), sbLoadMessages(), sbLoadAdminLists(), sbLoadSocial(), sbLoadPlayStats()]).then(function () {
           if (sbUser) return sbAfterAuth();
           return sbLoadClients();
         }).then(function () {
