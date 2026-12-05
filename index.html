@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Archivo+Expanded:wght@700;800&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <style>
       :root {
@@ -1266,6 +1267,7 @@
             <button type="button" id="enginePadrao" aria-pressed="true">Principal</button>
             <button type="button" id="engineCompat" aria-pressed="false">Alternativo</button>
             <button type="button" id="engineNativo" aria-pressed="false">Nativo</button>
+            <button type="button" id="engineTS" aria-pressed="false">TS</button>
           </div>
           <button class="tool-btn" type="button" id="copyStreamBtn" disabled>Copiar link do canal</button>
           <a class="tool-btn" id="openStreamLink" href="#" target="_blank" rel="noopener" hidden>Abrir stream direto ↗</a>
@@ -2903,7 +2905,7 @@ insert into public.owners (user_id)
         tmdbKey: "", /* chave do TMDB do dono — vem da nuvem (app_config), nunca do código */
         current: null,
         featured: null,
-        playerMode: "padrao", /* padrao | compat | nativo */
+        playerMode: "padrao", /* padrao | compat | nativo | ts */
         autoTried: {}, /* url -> {compat:bool, nativo:bool} nesta tentativa */
         stallTimer: null,
         proxyEnabled: true, /* canal HTTP passa pelo proxy e toca na página */
@@ -3067,13 +3069,30 @@ insert into public.owners (user_id)
       var engineBtns = {
         padrao: document.getElementById("enginePadrao"),
         compat: document.getElementById("engineCompat"),
-        nativo: document.getElementById("engineNativo")
+        nativo: document.getElementById("engineNativo"),
+        ts: document.getElementById("engineTS")
       };
       var ENGINE_HINTS = {
         padrao: "<strong>Principal:</strong> melhor qualidade. Se um canal travar ou der erro em todos, troque pro <strong>Alternativo</strong> — ele tenta mais vezes, com outra configuração, e costuma abrir canais que o principal não abre.",
         compat: "<strong>Alternativo ativo:</strong> configuração de compatibilidade — mais tentativas, buffer maior e sem travas de baixa latência. É o sub-reprodutor pra canais difíceis. Se ele abrir, deixe nele.",
-        nativo: "<strong>Nativo ativo:</strong> usa o player do próprio navegador (Safari/iPhone usa esse por padrão). Bom pra testar se o problema é do HLS.js."
+        nativo: "<strong>Nativo ativo:</strong> usa o player do próprio navegador (Safari/iPhone usa esse por padrão). Bom pra testar se o problema é do HLS.js.",
+        ts: "<strong>TS ativo:</strong> motor pra streams MPEG-TS puros (vídeo TS direto, sem playlist .m3u8) — é o caso dos canais de painéis que devolvem <strong>video/mp2t</strong>. Pra canal HLS normal, o Principal costuma ser melhor."
       };
+      /* Motor TS (mpegts.js): instância viva do player TS, pra destruir ao
+         trocar de canal/motor igual ao HLS.js */
+      var tsPlayer = null;
+      function tsSupported() {
+        return !!(window.mpegts && mpegts.isSupported && mpegts.isSupported());
+      }
+      function destroyTs() {
+        if (tsPlayer) {
+          try { tsPlayer.pause(); } catch (e) {}
+          try { tsPlayer.unload(); } catch (e) {}
+          try { tsPlayer.detachMediaElement(); } catch (e) {}
+          try { tsPlayer.destroy(); } catch (e) {}
+          tsPlayer = null;
+        }
+      }
       function showStatus(msg) {
         playerStatusText.textContent = msg;
         playerStatus.classList.add("show");
@@ -3141,7 +3160,7 @@ insert into public.owners (user_id)
             return;
           }
         }
-        /* Cadeia automática: principal -> alternativo -> nativo -> painel final */
+        /* Cadeia automática: principal -> alternativo -> nativo -> TS -> painel final */
         if (modeUsed === "padrao" && !tried.compat) {
           tried.compat = true;
           if (needsProxy(ch.url)) state.proxyRelayIdx = 0;
@@ -3151,12 +3170,28 @@ insert into public.owners (user_id)
         }
         if (modeUsed === "compat" && !tried.nativo) {
           tried.nativo = true;
-          /* Nativo só faz sentido se o navegador suporta HLS nativo; senão vai direto pro painel */
+          /* Nativo só faz sentido se o navegador suporta HLS nativo; senão cai pro TS abaixo */
           if (video.canPlayType("application/vnd.apple.mpegurl")) {
             showStatus("O player alternativo também não abriu. Tentando no player nativo do navegador…");
             startPlayback(ch, "nativo", true);
             return;
           }
+        }
+        /* Motor TS falhou (escolhido à mão ou na rota automática): volta pro principal uma vez */
+        if (modeUsed === "ts" && !tried.padrao) {
+          tried.padrao = true;
+          showStatus("O motor TS não abriu esse canal. Tentando no player principal…");
+          startPlayback(ch, "padrao", true);
+          return;
+        }
+        /* Último recurso antes do painel final: o motor TS, que abre streams
+           MPEG-TS puros (video/mp2t, sem playlist .m3u8) */
+        if (modeUsed !== "ts" && !tried.ts && tsSupported()) {
+          tried.ts = true;
+          if (needsProxy(ch.url)) state.proxyRelayIdx = 0;
+          showStatus("Tentando no motor TS — ele abre streams MPEG-TS puros, sem playlist…");
+          startPlayback(ch, "ts", true);
+          return;
         }
         var isHttp = !isHttps(ch.url);
         var msg = isHttp
@@ -3169,11 +3204,12 @@ insert into public.owners (user_id)
         showStatus(msg);
         showFallback(isHttp
           ? "Canal em HTTP: ele toca aqui dentro pelo proxy do próprio site (/api/proxy), que já vem ligado — e nenhuma URL vai pra relay público, porque a URL pode trazer login embutido. Se o proxy do site não respondeu neste endereço, confira Configurações → Proxy. Se o proxy respondeu e mesmo assim não abriu, o canal pode estar fora do ar; copie o link e abra no VLC, onde HTTP toca direto."
-          : "Testamos o principal, o alternativo e o nativo e nenhum abriu “" + ch.name + "”. Se o vídeo de teste aqui embaixo tocar, seu player está funcionando — o problema é esse canal específico (fora do ar ou bloqueado na região). Nesse caso, copie o link e tente num app externo, ou escolha outro canal da lista.");
+          : "Testamos o principal, o alternativo, o nativo e o TS e nenhum abriu “" + ch.name + "”. Se o vídeo de teste aqui embaixo tocar, seu player está funcionando — o problema é esse canal específico (fora do ar ou bloqueado na região). Nesse caso, copie o link e tente num app externo, ou escolha outro canal da lista.");
       }
 
       function startPlayback(ch, mode, isAutoRetry) {
         destroyHls();
+        destroyTs();
         try { video.pause(); } catch (e) {}
         video.removeAttribute("src");
         video.onerror = null;
@@ -3195,9 +3231,48 @@ insert into public.owners (user_id)
         }
         if (viaProxy && !isAutoRetry) showStatus("Canal em HTTP: tocando via proxy (" + proxyRelaysOrder()[Math.min(state.proxyRelayIdx, proxyRelaysOrder().length - 1)].label + ") pra não ser bloqueado pelo navegador…");
 
+        /* Motor TS (mpegts.js): toca stream MPEG-TS puro (video/mp2t, sem
+           playlist) via MSE no mesmo elemento <video>. Recebe a URL já
+           proxada (playUrl), igual aos outros motores. Marca tried.ts pra
+           cadeia automática não tentar o TS duas vezes no mesmo canal. */
+        var playTs = function () {
+          if (!tsSupported()) { handleFatal(ch, mode, "ts-unsupported"); return; }
+          var triedMap = state.autoTried[ch.url] || (state.autoTried[ch.url] = {});
+          triedMap.ts = true;
+          try {
+            tsPlayer = mpegts.createPlayer({ type: "mse", url: playUrl, isLive: true });
+            tsPlayer.attachMediaElement(video);
+            tsPlayer.load();
+            tsPlayer.on(mpegts.Events.ERROR, function () { handleFatal(ch, mode, "ts-error"); });
+            var pp = null;
+            try { pp = tsPlayer.play(); } catch (e) {}
+            if (pp && pp.catch) pp.catch(function () {});
+            video.addEventListener("canplay", tryPlay, { once: true });
+            armStallWatch(ch, mode);
+          } catch (e) {
+            handleFatal(ch, mode, "ts-error");
+          }
+        };
+
+        var isHlsUrl = /\.m3u8?($|[?#])/i.test(ch.url);
+        var isFileUrl = /\.(mp4|webm|mov|m4v|ogv)($|[?#])/i.test(ch.url);
+
+        /* Motor TS escolhido no seletor: tenta TS em qualquer endereço */
+        if (mode === "ts") { playTs(); return; }
+
+        /* Endereço sem .m3u8 e sem extensão de arquivo de vídeo: quase
+           sempre é MPEG-TS puro (painéis tipo Xtream devolvem video/mp2t e
+           404 no .m3u8) — vai direto pro motor TS, sem gastar as tentativas
+           dos outros motores. Se o TS já foi tentado nesse canal, cai pro
+           comportamento antigo (arquivo) abaixo. */
+        if (!isHlsUrl && !isFileUrl && tsSupported() && !(state.autoTried[ch.url] || {}).ts) {
+          playTs();
+          return;
+        }
+
         /* Arquivo de vídeo (mp4/webm do servidor do usuário): toca direto no
            player nativo, com busca (voltar/avançar) — sem HLS.js. */
-        if (!/\.m3u8?($|[?#])/i.test(ch.url)) {
+        if (!isHlsUrl) {
           video.src = playUrl;
           video.addEventListener("loadedmetadata", tryPlay, { once: true });
           video.onerror = function () {
