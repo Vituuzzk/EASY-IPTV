@@ -798,6 +798,8 @@
       .chan-row .lname .s { color: var(--ink-2); font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
       .chan-row .star { flex: none; width: 36px; height: 36px; min-height: 36px; border-radius: 50%; background: rgba(8,8,10,.5); border: 1px solid rgba(255,255,255,.22); color: #fff; display: grid; place-items: center; padding: 0; cursor: pointer; }
       .chan-row .star[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+      .chan-row.cloud-off { opacity: .55; }
+      .chan-row .eye-btn[aria-pressed="true"] { color: #ff8f96; border-color: rgba(255,255,255,.4); }
       .chan-row .tag-adult { flex: none; font-size: .66rem; font-weight: 800; letter-spacing: .06em; background: var(--accent); color: #fff; border-radius: 5px; padding: 2px 6px; }
       .shelf-head h2 { font-size: 1.28rem; }
       .ver-mais { margin-left: auto; border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.05); color: #fff; font-weight: 700; font-size: .85rem; cursor: pointer; padding: 7px 16px; min-height: 2.25rem; white-space: nowrap; border-radius: 999px; }
@@ -1797,10 +1799,12 @@ grant select, insert, delete on public.chat_messages to anon, authenticated;</pr
           </div>
           <p class="cm-count" id="cmSourcesSummary" role="status" style="margin-bottom:6px"></p>
           <p class="cm-count" id="cmCount" role="status"></p>
+          <p class="cm-count" id="cmCloudCount" role="status"></p>
           <div class="adm-list" id="cmList" style="margin-top:0"></div>
           <div class="quick-actions">
             <button class="btn" type="button" id="cmMore">Mostrar mais</button>
             <button class="btn" type="button" id="cmRestoreAll">Deixar todos de novo</button>
+            <button class="btn" type="button" id="cmUnhideAll">Mostrar todos os ocultos de novo</button>
             <button class="btn" type="button" id="cmReset">Recomeçar só com a lista do Brasil</button>
           </div>
           <div class="load-msg" id="cmMsg" role="status"></div>
@@ -2141,6 +2145,24 @@ drop policy if exists "easy_iptv_tempo" on public.user_watchtime;
 create policy "easy_iptv_tempo" on public.user_watchtime for all to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 grant select, insert, update, delete on public.user_watchtime to authenticated;
+
+-- Olhinho do dono: canais ocultos pros clientes, pela URL do stream (vale pra qualquer lista)
+create table if not exists public.hidden_channels (
+  url text primary key,
+  name text,
+  hidden_at timestamptz not null default now()
+);
+alter table public.hidden_channels enable row level security;
+drop policy if exists "easy_iptv_ocultos_leitura" on public.hidden_channels;
+drop policy if exists "easy_iptv_ocultos_dono" on public.hidden_channels;
+-- Todo mundo lê: é assim que o canal oculto some pra todos os clientes
+create policy "easy_iptv_ocultos_leitura" on public.hidden_channels for select to anon, authenticated using (true);
+-- Só o dono escreve: ocultar e mostrar de novo
+create policy "easy_iptv_ocultos_dono" on public.hidden_channels for all to authenticated
+  using (exists (select 1 from public.owners o where o.user_id = auth.uid()))
+  with check (exists (select 1 from public.owners o where o.user_id = auth.uid()));
+grant select on public.hidden_channels to anon;
+grant select, insert, update, delete on public.hidden_channels to authenticated;
 
 -- VIRE DONO: troque pelo e-mail da SUA conta de dono e rode esta linha junto:
 insert into public.owners (user_id)
@@ -2886,6 +2908,7 @@ insert into public.owners (user_id)
         fType: "todos", /* filtro da busca: todos | canal | movie | series | anime */
         fOrigin: "", /* filtro da busca: "" = todas, "__mine" = catálogo do dono, ou o nome da lista */
         hidden: {}, /* url -> true: canal tirado do pacote no gerenciador, só nesta sessão */
+        cloudHidden: {}, /* url -> {name, at}: canais ocultos pelo olhinho do dono — salvos na nuvem (tabela hidden_channels); somem pra todos os clientes, o dono continua vendo */
         sources: [], /* listas que formam o pacote: {id,label,url,count} — pra agrupar e pro ADM tirar do ar */
         playCounts: {}, /* url -> nº de plays DESTA sessão: base real dos Mais assistidos */
         cloudPlayCounts: {}, /* url -> plays de TODOS os clientes, agregados da nuvem (play_events) */
@@ -3233,19 +3256,37 @@ insert into public.owners (user_id)
 
         /* Motor TS (mpegts.js): toca stream MPEG-TS puro (video/mp2t, sem
            playlist) via MSE no mesmo elemento <video>. Recebe a URL já
-           proxada (playUrl), igual aos outros motores. Marca tried.ts pra
-           cadeia automática não tentar o TS duas vezes no mesmo canal. */
+           proxada (playUrl), igual aos outros motores. Conta as tentativas
+           (tried.tsAttempts): se o TS tropeçar de primeira — proxy
+           aquecendo, resposta lenta do painel — ele tenta o TS mais uma
+           vez ANTES de desistir. Sem essa segunda chance, o primeiro erro
+           do TS caía na cadeia como se fosse erro do Principal, o player
+           ia pro Alternativo (HLS.js em cima de binário TS = vídeo cinza
+           e mudo) e nunca mais voltava pro TS, porque o tried.ts já
+           estava marcado. */
         var playTs = function () {
           if (!tsSupported()) { handleFatal(ch, mode, "ts-unsupported"); return; }
           var triedMap = state.autoTried[ch.url] || (state.autoTried[ch.url] = {});
           triedMap.ts = true;
+          triedMap.tsAttempts = (triedMap.tsAttempts || 0) + 1;
           try {
-            tsPlayer = mpegts.createPlayer({ type: "mse", url: playUrl, isLive: true });
-            tsPlayer.attachMediaElement(video);
-            tsPlayer.load();
-            tsPlayer.on(mpegts.Events.ERROR, function () { handleFatal(ch, mode, "ts-error"); });
+            var myTs = mpegts.createPlayer({ type: "mse", url: playUrl, isLive: true });
+            tsPlayer = myTs;
+            myTs.attachMediaElement(video);
+            myTs.load();
+            myTs.on(mpegts.Events.ERROR, function () {
+              if (tsPlayer !== myTs) return; /* erro tardio de uma instância já trocada: ignora */
+              var tmNow = state.autoTried[ch.url] || {};
+              if ((tmNow.tsAttempts || 0) < 2) {
+                showStatus("O motor TS falhou de primeira nesse canal. Tentando o TS de novo…");
+                destroyTs();
+                playTs();
+                return;
+              }
+              handleFatal(ch, mode, "ts-error");
+            });
             var pp = null;
-            try { pp = tsPlayer.play(); } catch (e) {}
+            try { pp = myTs.play(); } catch (e) {}
             if (pp && pp.catch) pp.catch(function () {});
             video.addEventListener("canplay", tryPlay, { once: true });
             armStallWatch(ch, mode);
@@ -3263,9 +3304,20 @@ insert into public.owners (user_id)
         /* Endereço sem .m3u8 e sem extensão de arquivo de vídeo: quase
            sempre é MPEG-TS puro (painéis tipo Xtream devolvem video/mp2t e
            404 no .m3u8) — vai direto pro motor TS, sem gastar as tentativas
-           dos outros motores. Se o TS já foi tentado nesse canal, cai pro
-           comportamento antigo (arquivo) abaixo. */
-        if (!isHlsUrl && !isFileUrl && tsSupported() && !(state.autoTried[ch.url] || {}).ts) {
+           dos outros motores. A detecção olha a URL ORIGINAL do canal
+           (ch.url), nunca a proxada (playUrl). Se o TS já queimou as 2
+           tentativas automáticas neste canal, nada de cair pro HLS ou pro
+           arquivo (que travam cinza num stream TS): vai direto pro
+           desfecho da cadeia, com o painel de alternativas. */
+        if (!isHlsUrl && !isFileUrl && tsSupported()) {
+          var tsTriedMap = state.autoTried[ch.url] || {};
+          if ((tsTriedMap.tsAttempts || 0) >= 2) {
+            var tsDoneMap = state.autoTried[ch.url] || (state.autoTried[ch.url] = {});
+            tsDoneMap.padrao = true; tsDoneMap.compat = true; tsDoneMap.nativo = true;
+            handleFatal(ch, "ts", "ts-exhausted");
+            return;
+          }
+          if (!tsTriedMap.tsAttempts) showStatus("Esse canal não tem playlist (.m3u8) — é stream TS puro: abrindo direto no motor TS…");
           playTs();
           return;
         }
@@ -4039,6 +4091,7 @@ insert into public.owners (user_id)
       function visibleChannels() {
         return state.channels.filter(function (ch) {
           if (state.hidden[ch.url]) return false; /* tirado do pacote no gerenciador */
+          if (state.cloudHidden[ch.url] && !(typeof sbIsOwner !== "undefined" && sbIsOwner)) return false; /* oculto pelo dono no olhinho: some pra todos os clientes; o dono continua vendo (acinzentado) */
           /* Adulto (18+): categoria comum, liberada — aparece como as outras */
           /* Com o proxy ligado, canal HTTP é tocável (via intermediário HTTPS) — aparece junto */
           return state.proxyEnabled || state.showHttp || isHttps(ch.url);
@@ -4188,6 +4241,12 @@ insert into public.owners (user_id)
       function starSVG() {
         return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>';
       }
+      function eyeSVG() {
+        return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+      }
+      function eyeOffSVG() {
+        return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19M6.61 6.61A13.53 13.53 0 0 0 2 12s3.5 8 10 8a9.74 9.74 0 0 0 5.39-1.61"/><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M2 2l20 20"/></svg>';
+      }
 
       function makePoster(ch, directPlay) {
         var card = document.createElement("button");
@@ -4313,7 +4372,7 @@ insert into public.owners (user_id)
       function makeListRow(ch, num) {
         var row = document.createElement("button");
         row.type = "button";
-        row.className = "chan-row" + (state.current && state.current.url === ch.url ? " playing" : "");
+        row.className = "chan-row" + (state.current && state.current.url === ch.url ? " playing" : "") + (state.cloudHidden[ch.url] ? " cloud-off" : "");
         row.setAttribute("data-url", ch.url);
         row.setAttribute("aria-label", "Assistir " + ch.name);
 
@@ -4375,6 +4434,25 @@ insert into public.owners (user_id)
         star.addEventListener("click", doStar);
         star.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") doStar(ev); });
         row.appendChild(star);
+
+        /* Olhinho do dono: ocultar/mostrar o canal pros clientes, salvo na
+           nuvem pela URL do stream (vale pra canal de qualquer lista).
+           Só aparece pra quem está logado como dono; canal oculto fica
+           acinzentado, com o olho cortado, e some da lista de todo mundo. */
+        if (typeof sbIsOwner !== "undefined" && sbIsOwner) {
+          var cloudOffRow = !!state.cloudHidden[ch.url];
+          var eye = document.createElement("span");
+          eye.className = "star eye-btn";
+          eye.setAttribute("role", "button");
+          eye.setAttribute("tabindex", "0");
+          eye.setAttribute("aria-pressed", cloudOffRow ? "true" : "false");
+          eye.setAttribute("aria-label", (cloudOffRow ? "Mostrar " : "Ocultar ") + ch.name + (cloudOffRow ? " pros clientes de novo" : " dos clientes"));
+          eye.innerHTML = cloudOffRow ? eyeOffSVG() : eyeSVG();
+          var doEye = function (ev) { ev.stopPropagation(); ev.preventDefault(); if (typeof toggleCloudHidden === "function") toggleCloudHidden(ch); };
+          eye.addEventListener("click", doEye);
+          eye.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") doEye(ev); });
+          row.appendChild(eye);
+        }
 
         row.addEventListener("click", function () { playChannel(ch); render(); });
         return row;
@@ -5882,6 +5960,13 @@ insert into public.owners (user_id)
             " · " + seriesN + (seriesN === 1 ? " série separada" : " séries separadas") +
             (rows.length !== state.channels.length ? " · " + rows.length + " neste filtro/busca" : "");
         }
+        var cloudCountEl = document.getElementById("cmCloudCount");
+        if (cloudCountEl) {
+          var cloudN = Object.keys(state.cloudHidden).length;
+          cloudCountEl.textContent = cloudN + (cloudN === 1 ? " canal oculto" : " canais ocultos") + " pros clientes pelo olhinho — salvo na nuvem: some pra todo mundo, em qualquer aparelho, e você continua vendo acinzentado";
+          var unhideAllBtn = document.getElementById("cmUnhideAll");
+          if (unhideAllBtn) unhideAllBtn.disabled = cloudN === 0;
+        }
         listEl.innerHTML = "";
         if (!rows.length && cmState.source !== "__mine") {
           var empty = document.createElement("p");
@@ -5900,8 +5985,9 @@ insert into public.owners (user_id)
         var shownTotal = 0;
         function makeChanRow(ch) {
           var off = !!state.hidden[ch.url];
+          var cloudOff = !!state.cloudHidden[ch.url];
           var row = document.createElement("div");
-          row.className = "adm-item" + (off ? " off" : "");
+          row.className = "adm-item" + (off || cloudOff ? " off" : "");
           if (ch.logo) {
             var im = document.createElement("img");
             im.src = ch.logo; im.alt = ""; im.loading = "lazy";
@@ -5930,6 +6016,12 @@ insert into public.owners (user_id)
             bd.appendChild(mkBadge("Fora do pacote", "warn"));
             meta.appendChild(bd);
           }
+          if (cloudOff) {
+            var bd3 = document.createElement("div");
+            bd3.className = "ai-badges";
+            bd3.appendChild(mkBadge("Oculto pros clientes · olhinho", "warn"));
+            meta.appendChild(bd3);
+          }
           if (catLabel(ch.group) === "Adulto") {
             var bd2 = document.createElement("div");
             bd2.className = "ai-badges";
@@ -5943,6 +6035,17 @@ insert into public.owners (user_id)
           watch.setAttribute("aria-label", "Assistir " + ch.name);
           watch.addEventListener("click", function () { playChannel(ch); });
           row.appendChild(watch);
+          /* Olhinho do dono também aqui no gerenciador: ocultar/mostrar o
+             canal pros clientes, salvo na nuvem pela URL do stream. */
+          if (typeof sbIsOwner !== "undefined" && sbIsOwner) {
+            var eyeB = document.createElement("button");
+            eyeB.type = "button";
+            eyeB.className = "btn small";
+            eyeB.innerHTML = cloudOff ? eyeOffSVG() : eyeSVG();
+            eyeB.setAttribute("aria-label", (cloudOff ? "Mostrar " : "Ocultar ") + ch.name + (cloudOff ? " pros clientes de novo" : " dos clientes"));
+            eyeB.addEventListener("click", function () { if (typeof toggleCloudHidden === "function") toggleCloudHidden(ch); });
+            row.appendChild(eyeB);
+          }
           var tg = document.createElement("button");
           tg.type = "button";
           tg.className = "btn small" + (off ? " primary" : "");
@@ -6038,6 +6141,8 @@ insert into public.owners (user_id)
         renderChanManager();
         render();
       });
+      var cmUnhideAllEl = document.getElementById("cmUnhideAll");
+      if (cmUnhideAllEl) cmUnhideAllEl.addEventListener("click", function () { if (typeof sbUnhideAllChannels === "function") sbUnhideAllChannels(); });
       var cmResetEl = document.getElementById("cmReset");
       if (cmResetEl) cmResetEl.addEventListener("click", function () {
         setCmMsg("Recomeçando só com a lista do Brasil…", false);
@@ -6913,6 +7018,74 @@ insert into public.owners (user_id)
           });
           if (added) { renderAdmList(); render(); }
         });
+      }
+      /* ---------- Olhinho do dono: canais ocultos pros clientes ----------
+         Tabela hidden_channels (a URL do stream é a chave, então vale pra
+         canal de qualquer lista). Todo mundo LÊ a tabela — é assim que o
+         canal some pra todos os clientes, em qualquer aparelho — e só o
+         dono ESCREVE (a RLS do SQL de configuração garante). O dono
+         continua vendo os ocultos, acinzentados e com o olho cortado. */
+      function sbLoadHiddenChannels() {
+        if (!sb) return Promise.resolve();
+        return sb.from("hidden_channels").select("url, name, hidden_at").then(function (r) {
+          if (r && r.error) return; /* tabela ainda não criada: nada some */
+          var map = {};
+          ((r && r.data) || []).forEach(function (row) {
+            if (row && row.url) map[row.url] = { name: row.name || "", at: row.hidden_at || "" };
+          });
+          state.cloudHidden = map;
+          render();
+          if (typeof renderChanManager === "function") renderChanManager();
+        }, function () {});
+      }
+      function toggleCloudHidden(ch) {
+        if (!ch || !ch.url) return;
+        if (!(typeof sbIsOwner !== "undefined" && sbIsOwner)) return; /* olhinho é só do dono */
+        var url = ch.url;
+        var wasHidden = !!state.cloudHidden[url];
+        var prev = state.cloudHidden[url];
+        function revert() {
+          if (wasHidden) state.cloudHidden[url] = prev; else delete state.cloudHidden[url];
+          render();
+          if (typeof renderChanManager === "function") renderChanManager();
+        }
+        if (wasHidden) delete state.cloudHidden[url];
+        else state.cloudHidden[url] = { name: ch.name || "", at: new Date().toISOString() };
+        render();
+        if (typeof renderChanManager === "function") renderChanManager();
+        if (!sb) { revert(); return; } /* sem nuvem não tem como persistir: desfaz */
+        var write = wasHidden
+          ? sb.from("hidden_channels").delete().eq("url", url)
+          : sb.from("hidden_channels").upsert({ url: url, name: ch.name || "" }, { onConflict: "url" });
+        Promise.resolve(write).then(function (r) {
+          if (r && r.error) {
+            revert();
+            if (typeof setCmMsg === "function") setCmMsg("Não consegui salvar o olhinho na nuvem. Confira se a tabela hidden_channels já foi criada (SQL em “Configuração do Supabase”, no Painel do dono) e tente de novo.", true);
+          }
+        }, function () { revert(); });
+      }
+      function sbUnhideAllChannels() {
+        if (!(typeof sbIsOwner !== "undefined" && sbIsOwner)) return;
+        var urls = Object.keys(state.cloudHidden);
+        if (!urls.length) return;
+        var backup = state.cloudHidden;
+        function revertAll() {
+          state.cloudHidden = backup;
+          render();
+          if (typeof renderChanManager === "function") renderChanManager();
+        }
+        state.cloudHidden = {};
+        render();
+        if (typeof renderChanManager === "function") renderChanManager();
+        if (!sb) { revertAll(); return; }
+        Promise.resolve(sb.from("hidden_channels").delete().in("url", urls)).then(function (r) {
+          if (r && r.error) {
+            revertAll();
+            if (typeof setCmMsg === "function") setCmMsg("Não consegui mostrar todos na nuvem — tenta de novo.", true);
+          } else if (typeof setCmMsg === "function") {
+            setCmMsg("Pronto: nenhum canal oculto — todos voltaram a aparecer pros clientes.", false);
+          }
+        }, function () { revertAll(); });
       }
       function sbSaveMovie(item, done) {
         if (!sb) { if (done) done(false); return; }
@@ -8498,6 +8671,7 @@ insert into public.owners (user_id)
         }, function () { sbIsOwner = false; }).then(function () {
           applyAuthUI();
           activateFavProfile(); /* Minha Lista e Continuar assistindo passam a ser deste login */
+          sbLoadHiddenChannels(); /* com o status de dono definido: dono vê os ocultos acinzentados, cliente perde os ocultos da lista */
           return sbLoadClients();
         }).then(function () {
           if (sbIsOwner) sbLoadSessions();
@@ -8525,6 +8699,7 @@ insert into public.owners (user_id)
         sbUser = null; sbIsOwner = false; sbClients = []; sbViewerId = "";
         activateFavProfile(); /* saiu: Minha Lista volta a ser a do visitante, neste aparelho */
         applyAuthUI();
+        sbLoadHiddenChannels(); /* saiu da conta do dono: os canais ocultos somem da lista aqui também */
         renderClients();
         renderOnline();
         if (typeof renderProfile === "function") renderProfile();
@@ -8851,7 +9026,7 @@ insert into public.owners (user_id)
         if (sbBooted || !sb) return;
         sbBooted = true;
         sbStatusSummary();
-        Promise.all([sbLoadMovies(), sbLoadMessages(), sbLoadAdminLists(), sbLoadSocial(), sbLoadPlayStats(), sbLoadTmdbKey()]).then(function () {
+        Promise.all([sbLoadMovies(), sbLoadMessages(), sbLoadAdminLists(), sbLoadSocial(), sbLoadPlayStats(), sbLoadTmdbKey(), sbLoadHiddenChannels()]).then(function () {
           if (sbUser) return sbAfterAuth();
           return sbLoadClients();
         }).then(function () {
