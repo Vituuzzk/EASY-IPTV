@@ -1219,6 +1219,7 @@
       <hr class="side-sep" />
       <button type="button" data-nav="perfil" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg>Perfil / Dono</button>
       <button type="button" data-nav="adm" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="9" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1.5"/><rect x="13.5" y="12" width="7.5" height="9" rx="1.5"/><rect x="3" y="15.5" width="7.5" height="5.5" rx="1.5"/></svg>Painel do dono</button>
+      <button type="button" data-nav="clientes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7.5" r="3.5"/><path d="M2.5 20.5v-1.6a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1.6"/><path d="M16 4.4a3.5 3.5 0 0 1 0 6.7"/><path d="M18.6 14.3a5 5 0 0 1 2.9 4.6v1.6"/></svg>Clientes</button>
     </aside>
     <nav class="bottom-nav" aria-label="Navegação inferior">
       <button type="button" data-nav="inicio" aria-pressed="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg>Início</button>
@@ -1504,6 +1505,74 @@ export default async function handler(req, res) {
           <button class="btn small" type="button" id="admScreenBack" style="margin-left:auto">Voltar</button>
         </div>
         <div id="admScreenSlot"></div>
+      </section>
+
+      <!-- Clientes: tela dedicada do dono (login, vencimento, Pix e online) -->
+      <section id="clientesScreen" aria-label="Clientes" hidden>
+        <div class="shelf-head" style="margin-top:26px">
+          <h2>Clientes</h2>
+          <span class="shelf-count">Gerencie quem assina: login, vencimento, Pix e quem está online</span>
+          <button class="btn small" type="button" id="clientesBack" style="margin-left:auto">Voltar</button>
+        </div>
+        <p class="note" id="clientesLocked" hidden>Só o dono vê os clientes. Entre com a conta de dono no Painel do dono pra gerenciar as assinaturas.</p>
+        <div id="clientesBody">
+          <div id="clientesStats"></div>
+
+          <h3 class="adm-h">Novo cliente</h3>
+          <p class="adm-sub">Cria o <strong>login do cliente</strong> (e-mail + senha) e a <strong>assinatura</strong> de uma vez só: o cliente já entra no app com essa conta. <strong>Anote a senha inicial e passe pro cliente</strong> — depois só dá pra trocar a senha, não ver a atual.</p>
+          <div class="load-msg" id="clientesSetupMsg" role="status"></div>
+          <form class="adm-form" id="newClientForm">
+            <label>Nome do cliente *
+              <input type="text" id="ncName" placeholder="Ex.: Maria Silva" autocomplete="off" required />
+            </label>
+            <label>E-mail do login *
+              <input type="email" id="ncEmail" placeholder="Ex.: cliente@email.com" autocomplete="off" required />
+            </label>
+            <label>Senha inicial *
+              <input type="password" id="ncPass" placeholder="Mínimo 6 caracteres — anote e passe pro cliente" autocomplete="new-password" minlength="6" required />
+            </label>
+            <label>Assinatura vence em
+              <input type="date" id="ncExpires" />
+            </label>
+            <label>Chave Pix (vai no lembrete de renovação)
+              <input type="text" id="ncPix" placeholder="Ex.: seu e-mail, CPF, telefone ou chave aleatória" autocomplete="off" />
+            </label>
+            <label>Forma de pagamento
+              <select id="ncPay">
+                <option value="">—</option>
+                <option value="Pix">Pix</option>
+                <option value="Cartão">Cartão</option>
+                <option value="Boleto">Boleto</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </label>
+            <div class="full">
+              <button class="btn primary" type="submit" id="ncSubmit">Criar cliente e login</button>
+            </div>
+          </form>
+          <div class="load-msg" id="clientesMsg" role="status"></div>
+
+          <h3 class="adm-h">Assinantes</h3>
+          <div class="adm-form">
+            <label>Buscar cliente
+              <input type="text" id="clientesSearch" placeholder="Nome, e-mail ou @" autocomplete="off" />
+            </label>
+            <div id="clientesFilters" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end">
+              <button class="pill" type="button" data-cf="todos" aria-pressed="true">Todos</button>
+              <button class="pill" type="button" data-cf="ativos" aria-pressed="false">Ativos</button>
+              <button class="pill" type="button" data-cf="vencendo" aria-pressed="false">Vencendo em 7 dias</button>
+              <button class="pill" type="button" data-cf="vencidos" aria-pressed="false">Vencidos</button>
+              <button class="pill" type="button" data-cf="suspensos" aria-pressed="false">Suspensos</button>
+            </div>
+          </div>
+          <div class="adm-list" id="clientesList"></div>
+
+          <h3 class="adm-h">Quem está online</h3>
+          <p class="adm-sub">Quem está com o app aberto <strong>agora</strong> (visto nos últimos 5 minutos) e o que está assistindo. A lista se atualiza sozinha; você também pode atualizar na hora no botão abaixo.</p>
+          <div class="adm-list" id="clientesOnlineList"></div>
+          <div class="adm-actions"><button class="btn" type="button" id="clientesRefresh">Atualizar agora</button><span class="note" id="clientesOnlineUpdated" style="margin:0"></span></div>
+        </div>
       </section>
 
       <!-- Guia de programação (EPG / XMLTV) -->
@@ -2210,6 +2279,7 @@ insert into public.owners (user_id)
         <!-- Clientes e assinaturas -->
         <h3 class="adm-h">Clientes e assinaturas</h3>
         <p class="adm-sub">Cadastre quem assina o serviço e acompanhe a <strong>data limite</strong> de cada um. Com um toque você <strong>renova por +30 dias</strong> ou <strong>cancela</strong> a assinatura. Cada cliente pode ter <strong>chave Pix</strong> e <strong>forma de pagamento</strong>: quando a assinatura está pra vencer, ele ganha o selo <strong>“vence em X dias”</strong> e o botão <strong>Lembrete</strong> envia o aviso de renovação já com o Pix, pela caixa de mensagens do app.</p>
+        <div class="adm-actions"><button class="btn small" type="button" id="openClientesScreen">Abrir a tela de Clientes</button></div>
         <form class="adm-form" id="clientForm">
           <label>Nome do cliente *
             <input type="text" id="clName" placeholder="Ex.: Maria Silva" autocomplete="off" required />
@@ -2239,7 +2309,7 @@ insert into public.owners (user_id)
           <label>Status
             <select id="clStatus">
               <option value="ativo">Ativo</option>
-              <option value="cancelado">Cancelado</option>
+              <option value="suspenso">Suspenso</option>
             </select>
           </label>
           <div class="full">
@@ -5624,6 +5694,7 @@ insert into public.owners (user_id)
         else if (key === "chat") { syncNavUI(); showScreen("chat"); if (typeof initChat === "function") initChat(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
         else if (key === "guia") { syncNavUI(); showScreen("guia"); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
         else if (key === "adm") { syncNavUI(); showScreen("adm"); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        else if (key === "clientes") { syncNavUI(); showScreen("clientes"); if (typeof renderClientesScreen === "function") renderClientesScreen(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
         else if (key === "perfil") {
           syncNavUI();
           showScreen("perfil");
@@ -5845,6 +5916,8 @@ insert into public.owners (user_id)
         if (settingsSection) settingsSection.hidden = name !== "config";
         var as = document.getElementById("admScreen");
         if (as) as.hidden = name !== "adm";
+        var cls = document.getElementById("clientesScreen");
+        if (cls) cls.hidden = name !== "clientes";
         var av = document.getElementById("avisosSection");
         if (av) av.hidden = name !== "avisos";
         var so = document.getElementById("socialSection");
@@ -7263,6 +7336,9 @@ insert into public.owners (user_id)
           sbClients = [];
           renderClients();
           renderOnline();
+          if (typeof renderClientesStats === "function") renderClientesStats();
+          if (typeof renderClientesList === "function") renderClientesList();
+          if (typeof renderClientesOnline === "function") renderClientesOnline();
           if (typeof renderProfile === "function") renderProfile();
           sbStatusSummary();
           return Promise.resolve();
@@ -7275,6 +7351,9 @@ insert into public.owners (user_id)
           }
           renderClients();
           renderOnline();
+          if (typeof renderClientesStats === "function") renderClientesStats();
+          if (typeof renderClientesList === "function") renderClientesList();
+          if (typeof renderClientesOnline === "function") renderClientesOnline();
           renderInbox();
           if (typeof renderProfile === "function") renderProfile();
           sbStatusSummary();
@@ -7307,7 +7386,7 @@ insert into public.owners (user_id)
           sbClients.forEach(function (c) {
             var o = document.createElement("option");
             o.value = String(c.id);
-            o.textContent = (c.name || "Cliente") + (String(c.status || "").toLowerCase() === "cancelado" ? " (cancelado)" : "");
+            o.textContent = (c.name || "Cliente") + (isClientOff(c) ? " (suspenso)" : "");
             viewerSelectEl.appendChild(o);
           });
           viewerSelectEl.value = sbViewerId || curV;
@@ -7330,9 +7409,8 @@ insert into public.owners (user_id)
         /* Aviso de vencimento pro dono: quantas assinaturas vencem em até 7 dias */
         var dueCount = 0;
         sbClients.forEach(function (cx) {
-          var stx = String(cx.status || "ativo").toLowerCase();
           var dx = daysLeft(cx.expires_at);
-          if (stx !== "cancelado" && dx !== null && dx <= 7) dueCount++;
+          if (!isClientOff(cx) && dx !== null && dx <= 7) dueCount++;
         });
         if (dueCount > 0) {
           var banner = document.createElement("div");
@@ -7344,7 +7422,7 @@ insert into public.owners (user_id)
         sbClients.forEach(function (c) {
           var row = document.createElement("div");
           var dRow = daysLeft(c.expires_at);
-          row.className = "adm-item wrap" + (String(c.status || "ativo").toLowerCase() !== "cancelado" && dRow !== null && dRow <= 7 ? " due-soon" : "");
+          row.className = "adm-item wrap" + (!isClientOff(c) && dRow !== null && dRow <= 7 ? " due-soon" : "");
 
           var ini = document.createElement("span");
           ini.className = "ai-ph";
@@ -7378,6 +7456,8 @@ insert into public.owners (user_id)
           var d = daysLeft(c.expires_at);
           if (status === "cancelado") {
             badges.appendChild(mkBadge("Cancelado", "bad"));
+          } else if (status === "suspenso") {
+            badges.appendChild(mkBadge("Suspenso", "bad"));
           } else if (d === null) {
             badges.appendChild(mkBadge(typeof c.expires_at === "undefined" ? "Ativo" : "Ativo · sem vencimento", "ok"));
           } else if (d < 0) {
@@ -7402,9 +7482,10 @@ insert into public.owners (user_id)
 
           var toggle = document.createElement("button");
           toggle.type = "button"; toggle.className = "btn small";
-          toggle.textContent = status === "cancelado" ? "Reativar" : "Cancelar";
-          toggle.setAttribute("aria-label", (status === "cancelado" ? "Reativar" : "Cancelar") + " assinatura de " + (c.name || "cliente"));
-          toggle.addEventListener("click", function () { sbSetClientStatus(c, status === "cancelado" ? "ativo" : "cancelado"); });
+          var cOff = isClientOff(c);
+          toggle.textContent = cOff ? "Reativar" : "Suspender";
+          toggle.setAttribute("aria-label", (cOff ? "Reativar" : "Suspender") + " assinatura de " + (c.name || "cliente"));
+          toggle.addEventListener("click", function () { sbSetClientStatus(c, cOff ? "ativo" : "suspenso"); });
           actions.appendChild(toggle);
 
           var warn = document.createElement("button");
@@ -7481,7 +7562,9 @@ insert into public.owners (user_id)
         if (!sb) { setClientMsg("Sem conexão com o Supabase agora.", true); return; }
         sb.from("clients").update({ status: status }).eq("id", c.id).then(function (r) {
           if (r && r.error) { setClientMsg("Não consegui atualizar " + (c.name || "o cliente") + ": " + r.error.message, true); return; }
-          setClientMsg(status === "cancelado"
+          setClientMsg(status === "suspenso"
+            ? "Assinatura de " + (c.name || "cliente") + " suspensa."
+            : status === "cancelado"
             ? "Assinatura de " + (c.name || "cliente") + " cancelada."
             : "Assinatura de " + (c.name || "cliente") + " reativada.", false);
           sbLoadClients();
@@ -7576,15 +7659,442 @@ insert into public.owners (user_id)
         });
       }
 
+      /* ---------- Tela de Clientes (dedicada, só do dono) ----------
+         Reaproveita a mesma base do Painel do dono (sbClients, sbSessions e
+         as ações sbExtendClient / sbSetClientStatus / sbSendReminder /
+         sbSaveClientPix): aqui é só outra forma de ver e filtrar. */
+      var clientesFilter = "todos";
+      var clientesQuery = "";
+      var clientesConfigured = null; /* null = ainda não sondado */
+      function isClientOff(c) { var s = String((c && c.status) || "ativo").toLowerCase(); return s === "cancelado" || s === "suspenso"; }
+      function clientStatusKey(c) {
+        if (isClientOff(c)) return "suspenso";
+        var d = daysLeft(c.expires_at);
+        if (d === null) return "ativo";
+        if (d < 0) return "vencido";
+        if (d <= 7) return "vencendo";
+        return "ativo";
+      }
+      function setClientesMsg(t, e) { sbMsg(document.getElementById("clientesMsg"), t, e); }
+      function setClientesSetupMsg(t, e) { sbMsg(document.getElementById("clientesSetupMsg"), t, e); }
+      function clientesAvatarEl(c) {
+        var ini = document.createElement("span");
+        ini.className = "ai-ph round";
+        var av = c ? (c.avatar_url || "") : "";
+        var hue = av.indexOf("hue:") === 0 ? parseInt(av.slice(4), 10) : artHue(c ? c.name : "Cliente");
+        if (isNaN(hue)) hue = artHue(c ? c.name : "Cliente");
+        if (/^(https?:|data:image)/i.test(av)) {
+          ini.style.background = "#222";
+          var im = document.createElement("img");
+          im.src = av; im.alt = "";
+          im.onerror = function () {
+            ini.innerHTML = "";
+            ini.style.background = "linear-gradient(140deg, hsl(" + hue + ",62%,42%), hsl(" + ((hue + 40) % 360) + ",58%,22%))";
+            ini.textContent = initials(c ? c.name : "Cliente");
+          };
+          ini.appendChild(im);
+        } else {
+          ini.style.background = "linear-gradient(140deg, hsl(" + hue + ",62%,42%), hsl(" + ((hue + 40) % 360) + ",58%,22%))";
+          ini.textContent = initials(c ? c.name : "Cliente");
+        }
+        return ini;
+      }
+      function applyClientesConfigUI() {
+        var btn = document.getElementById("ncSubmit");
+        if (clientesConfigured === true) {
+          setClientesSetupMsg("", false);
+          var m1 = document.getElementById("clientesSetupMsg");
+          if (m1) m1.className = "load-msg";
+          if (btn) btn.disabled = false;
+        } else if (clientesConfigured === false) {
+          if (btn) btn.disabled = true;
+        }
+      }
+      function probeClientesConfig() {
+        if (clientesConfigured !== null) { applyClientesConfigUI(); return; }
+        var btn = document.getElementById("ncSubmit");
+        if (btn) btn.disabled = true;
+        var fail = function () {
+          clientesConfigured = false;
+          setClientesSetupMsg("A criação de login com senha só funciona no site publicado (Vercel) — aqui na prévia ela fica desligada.", true);
+          applyClientesConfigUI();
+        };
+        try {
+          fetch("/api/create-client").then(function (r) {
+            if (!r || !r.ok) { fail(); return null; }
+            return r.json().catch(function () { return null; });
+          }).then(function (j) {
+            if (j === null || j === undefined) return;
+            if (j.configured === true) {
+              clientesConfigured = true;
+              applyClientesConfigUI();
+            } else {
+              clientesConfigured = false;
+              setClientesSetupMsg("A criação de login com senha ainda não foi ligada: falta configurar SUPABASE_SERVICE_ROLE_KEY (e SUPABASE_URL) nas variáveis de ambiente do projeto no Vercel.", true);
+              applyClientesConfigUI();
+            }
+          }, fail);
+        } catch (e) { fail(); }
+      }
+      function renderClientesScreen() {
+        var locked = document.getElementById("clientesLocked");
+        var body = document.getElementById("clientesBody");
+        if (!sbIsOwner) {
+          if (locked) locked.hidden = false;
+          if (body) body.hidden = true;
+          return;
+        }
+        if (locked) locked.hidden = true;
+        if (body) body.hidden = false;
+        renderClientesStats();
+        renderClientesList();
+        renderClientesOnline();
+        probeClientesConfig();
+        sbLoadSessions();
+        sbLoadClients();
+      }
+      function renderClientesStats() {
+        var box = document.getElementById("clientesStats");
+        if (!box) return;
+        box.innerHTML = "";
+        if (!sbClients.length) {
+          var p = document.createElement("p");
+          p.className = "note"; p.style.margin = "0 0 6px";
+          p.textContent = "Nenhum cliente ainda.";
+          box.appendChild(p);
+          return;
+        }
+        var total = sbClients.length, ativos = 0, vencendo = 0, vencidos = 0, suspensos = 0;
+        sbClients.forEach(function (c) {
+          var k = clientStatusKey(c);
+          if (k === "suspenso") suspensos++;
+          else if (k === "vencido") vencidos++;
+          else if (k === "vencendo") { vencendo++; ativos++; }
+          else ativos++;
+        });
+        var online = sbSessions.filter(isOnline).length;
+        var wrap = document.createElement("div");
+        wrap.style.display = "flex"; wrap.style.flexWrap = "wrap"; wrap.style.gap = "6px";
+        wrap.appendChild(mkBadge(total + (total === 1 ? " cliente" : " clientes"), ""));
+        wrap.appendChild(mkBadge(ativos + (ativos === 1 ? " ativo" : " ativos"), "ok"));
+        wrap.appendChild(mkBadge(vencendo + " vencendo", "warn"));
+        wrap.appendChild(mkBadge(vencidos + (vencidos === 1 ? " vencido" : " vencidos"), "bad"));
+        wrap.appendChild(mkBadge(suspensos + (suspensos === 1 ? " suspenso" : " suspensos"), "bad"));
+        wrap.appendChild(mkBadge(online + " online", "ok"));
+        box.appendChild(wrap);
+      }
+      function renderClientesList() {
+        var listEl = document.getElementById("clientesList");
+        if (!listEl) return;
+        listEl.innerHTML = "";
+        var q = clientesQuery.trim().toLowerCase();
+        var rows = sbClients.filter(function (c) {
+          var k = clientStatusKey(c);
+          if (clientesFilter === "ativos" && k !== "ativo" && k !== "vencendo") return false;
+          if (clientesFilter === "vencendo" && k !== "vencendo") return false;
+          if (clientesFilter === "vencidos" && k !== "vencido") return false;
+          if (clientesFilter === "suspensos" && k !== "suspenso") return false;
+          if (q) {
+            var hay = ((c.name || "") + " " + (c.contact || "") + " " + (c.username || "")).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+        if (!rows.length) {
+          var empty = document.createElement("p");
+          empty.className = "note"; empty.style.margin = "0";
+          empty.textContent = !sbClients.length
+            ? "Nenhum cliente cadastrado ainda. Crie o primeiro no formulário “Novo cliente” acima."
+            : "Nenhum cliente bate com esse filtro" + (q ? " e essa busca" : "") + ". Troque o filtro ou limpe a busca pra ver os outros.";
+          listEl.appendChild(empty);
+          return;
+        }
+        rows.forEach(function (c) {
+          var dRow = daysLeft(c.expires_at);
+          var row = document.createElement("div");
+          row.className = "adm-item wrap" + (!isClientOff(c) && dRow !== null && dRow <= 7 ? " due-soon" : "");
+          row.appendChild(clientesAvatarEl(c));
+
+          var meta = document.createElement("div");
+          meta.className = "ai-meta ai-lines";
+          var nm = document.createElement("div");
+          nm.className = "ai-name";
+          nm.textContent = c.name || "Cliente sem nome";
+          if (c.username) {
+            var hs = document.createElement("span");
+            hs.className = "ai-handle";
+            hs.textContent = " @" + sanitizeUsername(c.username);
+            nm.appendChild(hs);
+          }
+          meta.appendChild(nm);
+          var sbLine = document.createElement("div");
+          sbLine.className = "ai-sub";
+          var bits = [];
+          if (c.contact) bits.push(c.contact);
+          if (typeof c.expires_at !== "undefined") bits.push("Vence em " + fmtDate(c.expires_at));
+          sbLine.textContent = bits.join(" · ");
+          meta.appendChild(sbLine);
+          if (c.pix_key || c.pay_method) {
+            var pixLine = document.createElement("div");
+            pixLine.className = "ai-sub";
+            pixLine.textContent = (c.pay_method ? "Pagamento: " + c.pay_method : "") +
+              (c.pix_key ? (c.pay_method ? " · " : "") + "Pix: " + c.pix_key : "");
+            meta.appendChild(pixLine);
+          }
+          /* Sessão online deste cliente: o que ele está assistindo agora */
+          var live = null;
+          for (var si = 0; si < sbSessions.length; si++) {
+            var sx = sbSessions[si];
+            if (sx.client_id != null && String(sx.client_id) === String(c.id) && isOnline(sx)) { live = sx; break; }
+          }
+          if (live) {
+            var liveLine = document.createElement("div");
+            liveLine.className = "ai-sub";
+            liveLine.textContent = "Assistindo agora: " + (live.channel || "Navegando no catálogo");
+            meta.appendChild(liveLine);
+          }
+          var badges = document.createElement("div");
+          badges.className = "ai-badges";
+          var status = String(c.status || "ativo").toLowerCase();
+          var d = daysLeft(c.expires_at);
+          if (isClientOff(c)) {
+            badges.appendChild(mkBadge(status === "cancelado" ? "Cancelado" : "Suspenso", "bad"));
+          } else if (d === null) {
+            badges.appendChild(mkBadge(typeof c.expires_at === "undefined" ? "Ativo" : "Ativo · sem vencimento", "ok"));
+          } else if (d < 0) {
+            badges.appendChild(mkBadge("Vencido há " + Math.abs(d) + (Math.abs(d) === 1 ? " dia" : " dias"), "bad"));
+          } else if (d === 0) {
+            badges.appendChild(mkBadge("Vence hoje", "warn"));
+          } else if (d <= 7) {
+            badges.appendChild(mkBadge("Vence em " + d + (d === 1 ? " dia" : " dias"), "warn"));
+          } else {
+            badges.appendChild(mkBadge("Ativo · vence em " + d + " dias", "ok"));
+          }
+          if (live) badges.appendChild(mkBadge("Online", "ok"));
+          meta.appendChild(badges);
+          row.appendChild(meta);
+
+          var actions = document.createElement("div");
+          actions.className = "row-actions";
+          var renew = document.createElement("button");
+          renew.type = "button"; renew.className = "btn small primary"; renew.textContent = "+30 dias";
+          renew.setAttribute("aria-label", "Renovar assinatura de " + (c.name || "cliente") + " por mais 30 dias");
+          renew.addEventListener("click", function () { sbExtendClient(c); });
+          actions.appendChild(renew);
+
+          var cOff = isClientOff(c);
+          var toggle = document.createElement("button");
+          toggle.type = "button"; toggle.className = "btn small";
+          toggle.textContent = cOff ? "Reativar" : "Suspender";
+          toggle.setAttribute("aria-label", (cOff ? "Reativar" : "Suspender") + " assinatura de " + (c.name || "cliente"));
+          toggle.addEventListener("click", function () { sbSetClientStatus(c, cOff ? "ativo" : "suspenso"); });
+          actions.appendChild(toggle);
+
+          var remind = document.createElement("button");
+          remind.type = "button"; remind.className = "btn small"; remind.textContent = "Lembrete";
+          remind.setAttribute("aria-label", "Enviar lembrete de renovação com Pix pra " + (c.name || "cliente"));
+          remind.addEventListener("click", function () { sbSendReminder(c); });
+          actions.appendChild(remind);
+
+          var pixBtn = document.createElement("button");
+          pixBtn.type = "button"; pixBtn.className = "btn small"; pixBtn.textContent = "Pix";
+          pixBtn.setAttribute("aria-label", "Editar chave Pix de " + (c.name || "cliente"));
+          actions.appendChild(pixBtn);
+
+          var del = document.createElement("button");
+          del.type = "button"; del.className = "btn small"; del.textContent = "Remover";
+          del.setAttribute("aria-label", "Remover " + (c.name || "cliente"));
+          actions.appendChild(del);
+          row.appendChild(actions);
+
+          /* Confirmação embutida na linha (a caixa de confirmação do
+             navegador não funciona dentro do app): pergunta aqui mesmo
+             antes de apagar */
+          var delEd = document.createElement("div");
+          delEd.className = "pix-editor";
+          var delTxt = document.createElement("p");
+          delTxt.style.margin = "0"; delTxt.style.flex = "1 1 100%"; delTxt.style.fontSize = ".9rem";
+          delTxt.textContent = "Remover " + (c.name || "este cliente") + "? A assinatura some do app. O login dele no Supabase Auth continua existindo e pode ser apagado lá em Authentication se quiser.";
+          delEd.appendChild(delTxt);
+          var delYes = document.createElement("button");
+          delYes.type = "button"; delYes.className = "btn small primary"; delYes.textContent = "Sim, remover";
+          delYes.addEventListener("click", function () { sbDeleteClient(c); });
+          delEd.appendChild(delYes);
+          var delNo = document.createElement("button");
+          delNo.type = "button"; delNo.className = "btn small"; delNo.textContent = "Cancelar";
+          delNo.addEventListener("click", function () { delEd.classList.remove("show"); });
+          delEd.appendChild(delNo);
+          del.addEventListener("click", function () { delEd.classList.toggle("show"); });
+          row.appendChild(delEd);
+
+          var pixEd = document.createElement("div");
+          pixEd.className = "pix-editor";
+          var pixLab = document.createElement("label");
+          pixLab.textContent = "Chave Pix";
+          var pixIn = document.createElement("input");
+          pixIn.type = "text"; pixIn.value = c.pix_key || "";
+          pixIn.placeholder = "E-mail, CPF, telefone ou chave aleatória";
+          pixIn.setAttribute("autocomplete", "off");
+          pixLab.appendChild(pixIn);
+          pixEd.appendChild(pixLab);
+          var payLab = document.createElement("label");
+          payLab.textContent = "Forma de pagamento";
+          var paySel = document.createElement("select");
+          ["", "Pix", "Cartão", "Boleto", "Dinheiro", "Outro"].forEach(function (op) {
+            var o = document.createElement("option");
+            o.value = op; o.textContent = op || "—";
+            paySel.appendChild(o);
+          });
+          paySel.value = c.pay_method || "";
+          payLab.appendChild(paySel);
+          pixEd.appendChild(payLab);
+          var pixSave = document.createElement("button");
+          pixSave.type = "button"; pixSave.className = "btn small primary"; pixSave.textContent = "Salvar Pix";
+          pixSave.addEventListener("click", function () { sbSaveClientPix(c, pixIn.value.trim(), paySel.value); });
+          pixEd.appendChild(pixSave);
+          pixBtn.addEventListener("click", function () { pixEd.classList.toggle("show"); });
+          row.appendChild(pixEd);
+
+          listEl.appendChild(row);
+        });
+      }
+      function sbDeleteClient(c) {
+        if (!sb) { setClientesMsg("Sem conexão com o Supabase agora.", true); return; }
+        sb.from("clients").delete().eq("id", c.id).then(function (r) {
+          if (r && r.error) { setClientesMsg("Não consegui remover " + (c.name || "o cliente") + ": " + r.error.message, true); return; }
+          setClientesMsg("Cliente " + (c.name || "") + " removido.", false);
+          sbLoadClients();
+        }, function () { setClientesMsg("Falha de conexão ao remover. Tente de novo.", true); });
+      }
+      function sbCreateClient(e) {
+        e.preventDefault();
+        var name = document.getElementById("ncName").value.trim();
+        var email = document.getElementById("ncEmail").value.trim();
+        var pass = document.getElementById("ncPass").value;
+        var expires = document.getElementById("ncExpires").value || null;
+        var pix = document.getElementById("ncPix").value.trim();
+        var pay = document.getElementById("ncPay").value;
+        if (!name) { setClientesMsg("Preencha o nome do cliente.", true); return; }
+        if (!email || email.indexOf("@") === -1) { setClientesMsg("Preencha um e-mail válido pro login do cliente.", true); return; }
+        if (!pass || pass.length < 6) { setClientesMsg("A senha inicial precisa ter pelo menos 6 caracteres.", true); return; }
+        if (!sb || !sb.auth) { setClientesMsg("Sem conexão com o Supabase agora — tente recarregar a página.", true); return; }
+        setClientesMsg("Criando o cliente e o login…", false);
+        sb.auth.getSession().then(function (res) {
+          var session = res && res.data ? res.data.session : null;
+          var token = session ? session.access_token : "";
+          if (!token) { setClientesMsg("Entre com a conta de dono antes de criar um cliente.", true); return; }
+          fetch("/api/create-client", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+            body: JSON.stringify({ name: name, email: email, password: pass, expires_at: expires, pix_key: pix || null, pay_method: pay || null, status: "ativo" })
+          }).then(function (r) {
+            return r.json().catch(function () { return null; }).then(function (j) { return { ok: r.ok, body: j }; });
+          }).then(function (out) {
+            var j = out.body || {};
+            if (out.ok) {
+              setClientesMsg("Cliente " + name + " criado com o login " + email + ". Anote a senha inicial agora — depois só dá pra trocar a senha, não ver a atual.", false);
+              var form = document.getElementById("newClientForm");
+              if (form) form.reset();
+              var exp = document.getElementById("ncExpires");
+              if (exp) { var nd = new Date(); nd.setDate(nd.getDate() + 30); exp.value = toDateStr(nd); }
+              sbLoadClients();
+              return;
+            }
+            if (j.code === "not_configured") {
+              clientesConfigured = false;
+              setClientesSetupMsg("A criação de login com senha ainda não foi ligada: falta configurar SUPABASE_SERVICE_ROLE_KEY (e SUPABASE_URL) nas variáveis de ambiente do projeto no Vercel.", true);
+              applyClientesConfigUI();
+              return;
+            }
+            setClientesMsg(j.error ? "Não consegui criar o cliente: " + j.error : "Não consegui criar o cliente. Tente de novo.", true);
+          }, function () { setClientesMsg("Falha de conexão ao criar o cliente. Tente de novo.", true); });
+        }, function () { setClientesMsg("Não consegui pegar sua sessão de dono. Entre de novo e tente outra vez.", true); });
+      }
+      function renderClientesOnline() {
+        var listEl = document.getElementById("clientesOnlineList");
+        if (!listEl) return;
+        var online = sbSessions.filter(isOnline);
+        listEl.innerHTML = "";
+        if (!online.length) {
+          var empty = document.createElement("p");
+          empty.className = "note"; empty.style.margin = "0";
+          empty.textContent = "Ninguém online agora. Quando um cliente abrir o app e escolher o nome dele, ele aparece aqui.";
+          listEl.appendChild(empty);
+        } else {
+          var seenKeys = {};
+          online.forEach(function (s) {
+            var key = String(s.client_id != null ? s.client_id : "") + "|" + String(s.channel || "");
+            if (seenKeys[key]) return;
+            seenKeys[key] = true;
+            var c = s.client_id != null ? clientById(s.client_id) : null;
+            var row = document.createElement("div");
+            row.className = "adm-item";
+            row.appendChild(clientesAvatarEl(c));
+            var meta = document.createElement("div");
+            meta.className = "ai-meta ai-lines";
+            var nm = document.createElement("div");
+            nm.className = "ai-name";
+            nm.textContent = c ? c.name : "Visitante (sem nome)";
+            if (c && c.username) {
+              var hs = document.createElement("span");
+              hs.className = "ai-handle";
+              hs.textContent = " @" + sanitizeUsername(c.username);
+              nm.appendChild(hs);
+            }
+            meta.appendChild(nm);
+            var sub = document.createElement("div");
+            sub.className = "ai-sub";
+            sub.textContent = (s.channel ? "Assistindo: " + s.channel : "Navegando no catálogo") + " · " + timeAgo(s.last_seen);
+            meta.appendChild(sub);
+            row.appendChild(meta);
+            var badge = mkBadge("Online", "ok");
+            var dot = document.createElement("span");
+            dot.className = "dot";
+            badge.insertBefore(dot, badge.firstChild);
+            row.appendChild(badge);
+            listEl.appendChild(row);
+          });
+        }
+        var upd = document.getElementById("clientesOnlineUpdated");
+        if (upd) upd.textContent = "Atualizado às " + pad2(new Date().getHours()) + ":" + pad2(new Date().getMinutes()) + ":" + pad2(new Date().getSeconds());
+      }
+      /* Eventos da tela de Clientes */
+      (function initClientesScreen() {
+        var exp = document.getElementById("ncExpires");
+        if (exp && !exp.value) { var d30 = new Date(); d30.setDate(d30.getDate() + 30); exp.value = toDateStr(d30); }
+        var form = document.getElementById("newClientForm");
+        if (form) form.addEventListener("submit", sbCreateClient);
+        var search = document.getElementById("clientesSearch");
+        if (search) search.addEventListener("input", function () { clientesQuery = search.value; renderClientesList(); });
+        var filters = document.getElementById("clientesFilters");
+        if (filters) {
+          filters.addEventListener("click", function (ev) {
+            var b = ev.target && ev.target.closest ? ev.target.closest("[data-cf]") : null;
+            if (!b) return;
+            clientesFilter = b.getAttribute("data-cf") || "todos";
+            var btns = filters.querySelectorAll("[data-cf]");
+            for (var i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", btns[i] === b ? "true" : "false");
+            renderClientesList();
+          });
+        }
+        var refresh = document.getElementById("clientesRefresh");
+        if (refresh) refresh.addEventListener("click", function () { sbLoadSessions(); sbLoadClients(); });
+        var back = document.getElementById("clientesBack");
+        if (back) back.addEventListener("click", function () { goNav("inicio"); });
+        var openBtn = document.getElementById("openClientesScreen");
+        if (openBtn) openBtn.addEventListener("click", function () { goNav("clientes"); });
+      })();
+
       /* ---------- Quem está online (sessions) ---------- */
       function sbLoadSessions() {
         /* A lista de quem está online é só do dono logado — visitante não lê sessions. */
-        if (!sbIsOwner) { sbSessions = []; sbOnlineCount = 0; renderOnline(); return Promise.resolve(); }
+        if (!sbIsOwner) { sbSessions = []; sbOnlineCount = 0; renderOnline(); if (typeof renderClientesOnline === "function") renderClientesOnline(); return Promise.resolve(); }
         return sbList("sessions").then(function (rows) {
           sbSessions = rows.slice().sort(function (a, b) {
             return String(b.last_seen || "") < String(a.last_seen || "") ? -1 : 1;
           });
           renderOnline();
+          if (typeof renderClientesOnline === "function") renderClientesOnline();
           sbStatusSummary();
         });
       }
@@ -8553,9 +9063,9 @@ insert into public.owners (user_id)
         if (badges) {
           badges.innerHTML = "";
           var st = String(c.status || "ativo").toLowerCase();
-          badges.appendChild(mkBadge(st === "cancelado" ? "Assinatura cancelada" : "Assinatura ativa", st === "cancelado" ? "bad" : "ok"));
+          badges.appendChild(mkBadge(st === "suspenso" ? "Assinatura suspensa" : st === "cancelado" ? "Assinatura cancelada" : "Assinatura ativa", isClientOff(c) ? "bad" : "ok"));
           var dl = daysLeft(c.expires_at);
-          if (typeof c.expires_at !== "undefined" && c.expires_at && dl !== null && st !== "cancelado") {
+          if (typeof c.expires_at !== "undefined" && c.expires_at && dl !== null && !isClientOff(c)) {
             badges.appendChild(mkBadge(dl < 0 ? "Vencida há " + Math.abs(dl) + "d" : dl === 0 ? "Vence hoje" : "Vence em " + dl + "d", dl < 0 ? "bad" : dl <= 7 ? "warn" : ""));
           }
         }
@@ -8584,7 +9094,7 @@ insert into public.owners (user_id)
             d.appendChild(s); d.appendChild(b); lines.appendChild(d);
           }
           var st2 = String(c.status || "ativo").toLowerCase();
-          line("Status", st2 === "cancelado" ? "Cancelada" : "Ativa");
+          line("Status", st2 === "suspenso" ? "Suspensa" : st2 === "cancelado" ? "Cancelada" : "Ativa");
           if (typeof c.expires_at === "undefined") line("Data limite", "Não carregou neste aparelho");
           else if (!c.expires_at) line("Data limite", "Sem data definida");
           else line("Data limite", fmtDate(c.expires_at));
@@ -8837,7 +9347,7 @@ insert into public.owners (user_id)
       if (gateFormEl) gateFormEl.addEventListener("submit", function (e) { e.preventDefault(); gateSignIn(); });
       var gateVisitBtn = document.getElementById("gateVisit");
       if (gateVisitBtn) gateVisitBtn.addEventListener("click", function () { gateVisitor = true; updateGate(); });
-      var OWNER_IDS = ["admForm", "admMsg", "admList", "admActions", "tmdbBox", "clientForm", "clientMsg", "clientList", "onlineList", "onlineActions", "msgForm", "msgMsg", "msgList"];
+      var OWNER_IDS = ["admForm", "admMsg", "admList", "admActions", "tmdbBox", "clientForm", "clientMsg", "clientList", "onlineList", "onlineActions", "msgForm", "msgMsg", "msgList", "openClientesScreen"];
       function applyAuthUI() {
         var locked = !sbIsOwner;
         OWNER_IDS.forEach(function (id) {
@@ -8860,6 +9370,7 @@ insert into public.owners (user_id)
         }
         if (typeof renderProfile === "function") renderProfile();
         updateGate();
+        if (state.screen === "clientes" && typeof renderClientesScreen === "function") renderClientesScreen();
       }
       var authOpenGateEl = document.getElementById("authOpenGate");
       if (authOpenGateEl) {
