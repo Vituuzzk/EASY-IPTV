@@ -900,6 +900,11 @@
       .profile-menu-row > svg:first-child { flex: none; color: var(--ink-2); }
       .profile-menu-row .pm-chev { margin-left: auto; flex: none; color: var(--ink-2); }
       .profile-menu-row:active { background: rgba(255,255,255,.05); }
+      /* Capa (banner) do perfil: faixa larga no topo do cartão; o avatar
+         sobe por cima da borda de baixo dela, estilo rede social */
+      .profile-cover { margin: -20px -20px 0; height: clamp(120px, 30vw, 200px); border-radius: 16px 16px 0 0; overflow: hidden; background: linear-gradient(120deg, #26262c, #17171b); }
+      .profile-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .profile-cover + .profile-head { margin-top: -46px; padding: 0 8px; position: relative; }
       .profile-head { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
       .avatar-big { width: 96px; height: 96px; border-radius: 50%; flex: none; overflow: hidden; display: grid; place-items: center; color: #fff; font-family: "Archivo Expanded","Archivo",sans-serif; font-weight: 800; font-size: 2rem; border: 3px solid rgba(255,255,255,.18); box-shadow: 0 10px 26px rgba(0,0,0,.5); }
       .avatar-big img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1441,6 +1446,7 @@ export default async function handler(req, res) {
             <button class="btn" type="button" id="profileOutBtn1">Sair da conta</button>
           </div>
           <div id="profileBody" hidden>
+            <div class="profile-cover" id="profileCover" aria-hidden="true"></div>
             <div class="profile-head">
               <div class="avatar-big" id="profileAvatar" aria-hidden="true">?</div>
               <div class="p-meta">
@@ -1478,6 +1484,17 @@ export default async function handler(req, res) {
                 <input type="file" id="profileFileInput" accept="image/*" hidden />
                 <label>…ou cole o link da foto
                   <input type="url" id="profilePhotoInput" placeholder="https://…/minha-foto.jpg" inputmode="url" />
+                </label>
+                <div style="font-size:.85rem;font-weight:700;color:var(--ink-2);margin-bottom:4px">Sua capa (banner no topo do perfil)</div>
+                <div class="pf-photo-actions">
+                  <label class="file-label" for="profileBannerFileInput" style="min-height:2.6rem">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5l5 5"/><path d="M4 20h16"/></svg>
+                    Enviar capa do aparelho
+                  </label>
+                </div>
+                <input type="file" id="profileBannerFileInput" accept="image/*" hidden />
+                <label>…ou cole o link da capa
+                  <input type="url" id="profileBannerInput" placeholder="https://…/minha-capa.jpg" inputmode="url" />
                 </label>
                 <div style="font-size:.85rem;font-weight:700;color:var(--ink-2);margin-bottom:4px">Sem foto? Escolha uma cor pro avatar</div>
                 <div class="avatar-swatches" id="profileSwatches" role="group" aria-label="Escolher a cor do avatar"></div>
@@ -1812,7 +1829,7 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
         <p>Subiu um filme pro <strong>seu próprio servidor</strong>? Cadastre ele aqui com o link direto do vídeo e ele entra no catálogo, na prateleira <strong>Meus filmes</strong>, pra assistir na hora — com direito a voltar e avançar o vídeo. Vale pra arquivo <strong>.mp4</strong> (toca direto) e pra link <strong>.m3u8</strong>. Com você <strong>logado como dono</strong> e o Supabase conectado (status logo abaixo), os filmes são <strong>salvos na nuvem</strong> e aparecem pra todo mundo que abrir o app, em qualquer aparelho. Sem login, nada de clientes nem de gestão aparece — é a proteção dos dados dos seus clientes. Adicione só filmes seus. Logo abaixo ficam <strong>clientes, quem está online e mensagens</strong>.</p>
         <div class="tmdb-box" id="tmdbBox">
           <h4>Preenchimento automático — TMDB (filmes e séries) e Jikan (animes)</h4>
-          <p>Digitando o título no formulário abaixo, o app preenche sozinho <strong style="color:var(--ink)">capa, sinopse, ano, gênero e duração</strong> com o melhor resultado encontrado — a lista de sugestões continua aparecendo pra trocar por outro título, se quiser. <strong style="color:var(--ink)">Animes</strong> vêm do Jikan (MyAnimeList) e <strong style="color:var(--ink)">não precisam de chave</strong> — é só pôr a categoria em Anime e digitar. <strong style="color:var(--ink)">Filmes e séries</strong> vêm do TMDB e precisam da sua chave gratuita da API: crie a conta grátis em <a href="https://www.themoviedb.org" target="_blank" rel="noopener">themoviedb.org</a>, entre em <strong style="color:var(--ink)">Configurações → API</strong> e copie a chave da API. Cole aqui embaixo: ela fica <strong style="color:var(--ink)">guardada na nuvem</strong> (app_config), nunca no código do app. Enquanto não tiver chave, o formulário continua manual, como sempre.</p>
+          <p>Digitando o título no formulário abaixo, o app preenche sozinho <strong style="color:var(--ink)">capa, imagem de fundo em HD pro banner, sinopse, ano, gênero e duração</strong> com o melhor resultado encontrado — a lista de sugestões continua aparecendo pra trocar por outro título, se quiser. <strong style="color:var(--ink)">Animes</strong> vêm do Jikan (MyAnimeList) e <strong style="color:var(--ink)">não precisam de chave</strong> — é só pôr a categoria em Anime e digitar. <strong style="color:var(--ink)">Filmes e séries</strong> vêm do TMDB e precisam da sua chave gratuita da API: crie a conta grátis em <a href="https://www.themoviedb.org" target="_blank" rel="noopener">themoviedb.org</a>, entre em <strong style="color:var(--ink)">Configurações → API</strong> e copie a chave da API. Cole aqui embaixo: ela fica <strong style="color:var(--ink)">guardada na nuvem</strong> (app_config), nunca no código do app. Enquanto não tiver chave, o formulário continua manual, como sempre.</p>
           <div class="tmdb-row">
             <input type="password" id="tmdbKeyInput" placeholder="Chave da API do TMDB" autocomplete="off" />
             <button class="btn" type="button" id="tmdbKeySave">Salvar chave</button>
@@ -1879,7 +1896,9 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
 -- Cliente logado: vê e edita SÓ a própria linha (nome, @ e avatar) e a própria assinatura.
 -- Dono (quem estiver na tabela owners): gerencia tudo.
 
+alter table public.movies add column if not exists backdrop_url text;
 alter table public.clients add column if not exists avatar_url text;
+alter table public.clients add column if not exists banner_url text;
 alter table public.clients add column if not exists username text;
 alter table public.clients add column if not exists user_id uuid;
 
@@ -3609,11 +3628,14 @@ insert into public.owners (user_id)
       }
 
       /* ---------- Fundo do banner (imagem de verdade, estilo Netflix) ----------
-         - Filme/série do catálogo: a capa vira a imagem de fundo.
+         - Filme/série do catálogo: o fundo é o BACKDROP em HD do TMDB
+           (imagem de fundo em paisagem, w1280) quando o título tem um;
+           sem backdrop, a capa (na versão maior, w780) segura o banner
+           enquanto o backdrop é buscado pelo título.
          - Canal: a logo NÃO é fundo de banner (é pequena e quadrada;
            esticada, virava uma mancha escura gigante desfocada). Canal
            usa o degradê limpo com o nome em destaque.
-         - Sem capa (ou capa quebrada): degradê próprio do item, com o
+         - Sem imagem (ou imagem quebrada): degradê próprio do item, com o
            nome gigante ao fundo — nunca banner vazio.
          O degradê escuro do .hero fica por cima de tudo, então o nome e
          os botões continuam legíveis em qualquer caso. */
@@ -3637,21 +3659,68 @@ insert into public.owners (user_id)
           heroBackdrop.style.display = state.current ? "none" : "";
           return;
         }
-        /* Só filme/série tem imagem de fundo: a capa. Canal nunca usa a
-           logo como fundo — cai no degradê com o nome em destaque. */
-        if (isTitle && ch.logo && !heroBadBg[ch.logo]) {
-          heroGradient.classList.remove("show");
-          heroBackdrop.classList.add("is-poster");
-          heroBackdrop.onerror = function () {
-            heroBadBg[ch.logo] = true;
-            heroBackdrop.classList.remove("is-poster");
-            heroGradientOn(ch); /* capa quebrou: cai pro degradê com o nome */
-          };
-          if (heroBackdrop.getAttribute("src") !== ch.logo) heroBackdrop.src = ch.logo;
-          heroBackdrop.style.display = state.current ? "none" : "";
-        } else {
-          heroGradientOn(ch);
+        /* Só filme/série tem imagem de fundo. Canal nunca usa a logo como
+           fundo — cai no degradê com o nome em destaque. */
+        if (isTitle) {
+          var bg = ch.backdrop && !heroBadBg[ch.backdrop] ? ch.backdrop : "";
+          if (bg) { /* backdrop em HD: paisagem, cobre o banner sem distorcer */
+            heroGradient.classList.remove("show");
+            heroBackdrop.onerror = function () {
+              heroBadBg[bg] = true;
+              setHeroBackdrop(ch, isTitle); /* backdrop quebrou: tenta a capa */
+            };
+            if (heroBackdrop.getAttribute("src") !== bg) heroBackdrop.src = bg;
+            heroBackdrop.style.display = state.current ? "none" : "";
+            return;
+          }
+          /* Sem backdrop salvo: busca no TMDB pelo título; a capa segura o
+             banner enquanto isso (e pra sempre, se não achar backdrop). */
+          ensureHeroBackdrop(ch);
+          var poster = ch.logo ? ch.logo.replace("image.tmdb.org/t/p/w342/", "image.tmdb.org/t/p/w780/") : "";
+          if (poster && !heroBadBg[poster]) {
+            heroGradient.classList.remove("show");
+            heroBackdrop.classList.add("is-poster");
+            heroBackdrop.onerror = function () {
+              heroBadBg[poster] = true;
+              heroBackdrop.classList.remove("is-poster");
+              heroGradientOn(ch); /* capa quebrou: cai pro degradê com o nome */
+            };
+            if (heroBackdrop.getAttribute("src") !== poster) heroBackdrop.src = poster;
+            heroBackdrop.style.display = state.current ? "none" : "";
+            return;
+          }
         }
+        heroGradientOn(ch);
+      }
+      /* Backdrop em HD pros títulos que já estão no catálogo sem um: busca
+         no TMDB pelo título (uma vez por título, por sessão). Achou: guarda
+         no item, salva o backdrop_url no registro do filme no Supabase (pra
+         ficar guardado de vez, não só nesta sessão) e, se o banner ainda
+         mostra esse título, o fundo troca sozinho pra imagem em HD. */
+      var heroBackdropTried = {};
+      function ensureHeroBackdrop(ch) {
+        if (!ch || ch.backdrop || !ch.name) return;
+        var key = ch.url || ch.name;
+        if (heroBackdropTried[key]) return;
+        if (!state.tmdbKey) return; /* chave ainda não carregou: tenta na próxima montagem do banner */
+        heroBackdropTried[key] = true;
+        fetch("https://api.themoviedb.org/3/search/multi?api_key=" + encodeURIComponent(state.tmdbKey) + "&language=pt-BR&include_adult=false&query=" + encodeURIComponent(ch.name))
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            var hit = null;
+            (j.results || []).forEach(function (x) {
+              if (!hit && (x.media_type === "movie" || x.media_type === "tv") && x.backdrop_path) hit = x;
+            });
+            if (!hit) return;
+            ch.backdrop = "https://image.tmdb.org/t/p/w1280" + hit.backdrop_path;
+            if (sb && ch.sbId) {
+              /* Se a coluna backdrop_url ainda não existe na nuvem, o erro é
+                 ignorado: o backdrop vale nesta sessão e o SQL do painel cria a coluna */
+              Promise.resolve(sb.from("movies").update({ backdrop_url: ch.backdrop }).eq("id", ch.sbId)).catch(function () {});
+            }
+            if (heroShownCh === ch) setHeroBackdrop(ch, true);
+          })
+          .catch(function () {});
       }
       var KIND_LABEL = { movie: "Filme", series: "Série", anime: "Anime", kids: "Infantil" };
 
@@ -6123,6 +6192,7 @@ insert into public.owners (user_id)
               var rt = d.runtime || (d.episode_run_time && d.episode_run_time[0]) || 0;
               if (rt) it.durMin = rt;
               if (!it.synopsis && d.overview) it.synopsis = d.overview;
+              if (!it.backdrop && d.backdrop_path) it.backdrop = "https://image.tmdb.org/t/p/w1280" + d.backdrop_path;
               if (stillCurrent()) fillAdmFromMeta(it, keepList);
             })
             .catch(function () { if (stillCurrent()) fillAdmFromMeta(it, keepList); });
@@ -6147,6 +6217,7 @@ insert into public.owners (user_id)
                 return {
                   source: "Jikan", title: a.title_english || a.title || "",
                   poster: (a.images && a.images.jpg && (a.images.jpg.large_image_url || a.images.jpg.image_url)) || "",
+                  backdrop: (a.trailer && a.trailer.images && (a.trailer.images.maximum_image_url || a.trailer.images.large_image_url)) || "",
                   synopsis: a.synopsis || "", year: yr, genre: genres[0] || "", durMin: durMin, cat: "Animation",
                   metaLine: "Anime · " + (yr || "—") + (genres[0] ? " · " + genres[0] : "") + " · via Jikan/MyAnimeList"
                 };
@@ -6164,6 +6235,7 @@ insert into public.owners (user_id)
                   source: "TMDB", tmdbId: x.id, isTv: isTv,
                   title: x.title || x.name || "",
                   poster: x.poster_path ? "https://image.tmdb.org/t/p/w342" + x.poster_path : "",
+                  backdrop: x.backdrop_path ? "https://image.tmdb.org/t/p/w1280" + x.backdrop_path : "",
                   synopsis: x.overview || "", year: date ? date.slice(0, 4) : "", genre: "", durMin: 0,
                   cat: isTv ? "Series" : "Movies",
                   metaLine: (isTv ? "Série" : "Filme") + " · " + (date ? date.slice(0, 4) : "—") + " · via TMDB"
@@ -6242,6 +6314,9 @@ insert into public.owners (user_id)
         if (yr >= 1900 && yr <= 2100) newItem.year = yr;
         if (gn) newItem.genre = gn;
         if (dm > 0) newItem.duration = dm * 60;
+        /* O backdrop em HD achado pela busca (TMDB/Jikan) entra junto com a
+           capa: é ele que o banner usa de fundo */
+        if (admMeta && admMeta.backdrop) newItem.backdrop = admMeta.backdrop;
         admMeta = null;
         hideSuggest();
         state.myItems.unshift(newItem);
@@ -6431,7 +6506,7 @@ insert into public.owners (user_id)
             if (state.myItems.some(function (x) { return x.url === m.video_url; })) return;
             state.myItems.push({
               name: m.title || "Filme", group: m.category || "Movies",
-              logo: m.poster_url || "", url: m.video_url, desc: m.synopsis || "",
+              logo: m.poster_url || "", backdrop: m.backdrop_url || "", url: m.video_url, desc: m.synopsis || "",
               vod: isVodUrl(m.video_url), mine: true, sbId: m.id
             });
             added = true;
@@ -6441,12 +6516,24 @@ insert into public.owners (user_id)
       }
       function sbSaveMovie(item, done) {
         if (!sb) { if (done) done(false); return; }
-        sb.from("movies").insert({
+        var row = {
           title: item.name, video_url: item.url, poster_url: item.logo || null,
           category: item.group || "Movies", synopsis: item.desc || null
-        }).select().then(function (r) {
-          if (r && !r.error && r.data && r.data[0]) { item.sbId = r.data[0].id; if (done) done(true); }
-          else if (done) done(false);
+        };
+        /* Backdrop em HD vai junto com a capa; se a coluna backdrop_url
+           ainda não existe na nuvem, salva sem ela e tenta de novo */
+        if (item.backdrop) row.backdrop_url = item.backdrop;
+        sb.from("movies").insert(row).select().then(function (r) {
+          if (r && !r.error && r.data && r.data[0]) { item.sbId = r.data[0].id; if (done) done(true); return; }
+          if (row.backdrop_url) {
+            delete row.backdrop_url;
+            sb.from("movies").insert(row).select().then(function (r2) {
+              if (r2 && !r2.error && r2.data && r2.data[0]) { item.sbId = r2.data[0].id; if (done) done(true); }
+              else if (done) done(false);
+            }, function () { if (done) done(false); });
+            return;
+          }
+          if (done) done(false);
         }, function () { if (done) done(false); });
       }
       function sbRemoveMovie(item) {
@@ -7681,7 +7768,33 @@ insert into public.owners (user_id)
 
       /* ---------- Meu perfil: nome e avatar editáveis + assinatura do cliente ---------- */
       var profilePendingAvatar = null; /* null = sem mudança; "hue:N" | URL | data: */
+      var profilePendingBanner = null; /* null = sem mudança; URL | data: | "" (tirar a capa) */
       var profileSwatchHues = [8, 28, 48, 95, 140, 190, 220, 265, 320];
+      /* ---------- Capa (banner) do perfil: imagem larga no topo do cartão ---------- */
+      function profileBannerOf(c) {
+        if (profilePendingBanner !== null) return profilePendingBanner;
+        return (c && c.banner_url) ? String(c.banner_url) : "";
+      }
+      function paintProfileCover(c) {
+        var box = document.getElementById("profileCover");
+        if (!box || !c) return;
+        var v = profileBannerOf(c);
+        box.innerHTML = "";
+        if (/^(https?:|data:image)/i.test(v)) {
+          var im = document.createElement("img");
+          im.src = v; im.alt = "";
+          im.onerror = function () { paintProfileCoverFallback(box, c); };
+          box.style.background = "#222";
+          box.appendChild(im);
+        } else { paintProfileCoverFallback(box, c); }
+      }
+      function paintProfileCoverFallback(box, c) {
+        /* Sem capa escolhida: degradê na cor do avatar/nome — nunca faixa vazia */
+        var hue = artHue(c.name || "C");
+        var av = profileAvatarOf(c);
+        if (av.indexOf("hue:") === 0) { var h = parseInt(av.slice(4), 10); if (!isNaN(h)) hue = h; }
+        box.style.background = "linear-gradient(120deg, hsl(" + hue + ",52%,26%) 0%, hsl(" + ((hue + 40) % 360) + ",55%,13%) 100%)";
+      }
       function profileAvatarOf(c) {
         if (profilePendingAvatar !== null) return profilePendingAvatar;
         return (c && c.avatar_url) ? String(c.avatar_url) : "";
@@ -7790,6 +7903,7 @@ insert into public.owners (user_id)
         if (loginBox) loginBox.hidden = true;
         if (noLink) noLink.hidden = true;
         if (body) body.hidden = false;
+        paintProfileCover(c);
         paintProfileAvatar(c);
         var nameShow = document.getElementById("profileNameShow");
         if (nameShow) nameShow.textContent = c.name || "Cliente";
@@ -7820,6 +7934,11 @@ insert into public.owners (user_id)
         if (photoInput && document.activeElement !== photoInput) {
           var av = (c.avatar_url && /^https?:/i.test(c.avatar_url)) ? c.avatar_url : "";
           photoInput.value = profilePendingAvatar && /^https?:/i.test(profilePendingAvatar) ? profilePendingAvatar : av;
+        }
+        var bannerInput = document.getElementById("profileBannerInput");
+        if (bannerInput && document.activeElement !== bannerInput) {
+          var bv = (c.banner_url && /^https?:/i.test(c.banner_url)) ? c.banner_url : "";
+          bannerInput.value = profilePendingBanner && /^https?:/i.test(profilePendingBanner) ? profilePendingBanner : bv;
         }
         var lines = document.getElementById("profileSubLines");
         if (lines) {
@@ -7898,6 +8017,38 @@ insert into public.owners (user_id)
           img.src = url;
           file.value = "";
         });
+        var bannerLink = document.getElementById("profileBannerInput");
+        if (bannerLink) bannerLink.addEventListener("input", function () {
+          profilePendingBanner = bannerLink.value.trim();
+          var c = myClient();
+          if (c) paintProfileCover(c);
+        });
+        var bannerFile = document.getElementById("profileBannerFileInput");
+        if (bannerFile) bannerFile.addEventListener("change", function () {
+          var f = bannerFile.files && bannerFile.files[0];
+          if (!f) return;
+          var url = URL.createObjectURL(f);
+          var img = new Image();
+          img.onload = function () {
+            /* Recorte largo (1280×450) cobrindo a faixa da capa, igual ao
+               fluxo da foto: a imagem vira data: e salva junto do perfil */
+            var W = 1280, H = 450;
+            var cv = document.createElement("canvas");
+            cv.width = W; cv.height = H;
+            var ctx = cv.getContext("2d");
+            var scale = Math.max(W / img.width, H / img.height);
+            var w = img.width * scale, h = img.height * scale;
+            ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+            URL.revokeObjectURL(url);
+            profilePendingBanner = cv.toDataURL("image/jpeg", 0.82);
+            var c = myClient();
+            if (c) paintProfileCover(c);
+            setProfileMsg("Capa pronta — toque em “Salvar perfil” pra guardar.", false);
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); setProfileMsg("Não consegui ler essa imagem de capa. Tente outra.", true); };
+          img.src = url;
+          bannerFile.value = "";
+        });
         var admBtn = document.getElementById("profileAdmBtn");
         if (admBtn) admBtn.addEventListener("click", function () { openAdmScreen(); });
         var save = document.getElementById("profileSaveBtn");
@@ -7914,12 +8065,15 @@ insert into public.owners (user_id)
           }
           var updates = { name: name, username: uname ? uname : null };
           if (profilePendingAvatar !== null) updates.avatar_url = profilePendingAvatar;
+          if (profilePendingBanner !== null) updates.banner_url = profilePendingBanner;
           var dropped = [];
           function appliedLocally(note) {
             c.name = name;
             c.username = uname;
             if (profilePendingAvatar !== null) c.avatar_url = profilePendingAvatar;
+            if (profilePendingBanner !== null) c.banner_url = profilePendingBanner;
             profilePendingAvatar = null;
+            profilePendingBanner = null;
             renderClients();
             renderProfile();
             if (typeof presenceBeat === "function") presenceBeat();
@@ -7927,13 +8081,13 @@ insert into public.owners (user_id)
           }
           if (!sb) { appliedLocally("Perfil atualizado aqui neste aparelho (sem conexão com a nuvem agora)."); return; }
           setProfileMsg("Salvando…", false);
-          /* Se a nuvem ainda não tem alguma coluna nova (username/avatar_url),
-             tira só ela da gravação e tenta de novo — o resto salva igual. */
+          /* Se a nuvem ainda não tem alguma coluna nova (username/avatar_url/
+             banner_url), tira só ela da gravação e tenta de novo — o resto salva igual. */
           (function trySave(upd) {
             sb.from("clients").update(upd).eq("id", c.id).then(function (r) {
               if (r && r.error) {
                 var emsg = String(r.error.message || "").toLowerCase();
-                var drop = ["username", "avatar_url"].filter(function (col) {
+                var drop = ["username", "avatar_url", "banner_url"].filter(function (col) {
                   return upd[col] !== undefined && emsg.indexOf(col) !== -1;
                 });
                 if (drop.length) {
@@ -7944,8 +8098,8 @@ insert into public.owners (user_id)
                 return;
               }
               appliedLocally(dropped.length
-                ? "Nome salvo na nuvem! O @ e a foto entram depois que o dono rodar o SQL atualizado do perfil (no Painel do dono)."
-                : "Perfil salvo! Nome, @ e foto já estão na nuvem, em qualquer aparelho.");
+                ? "Nome salvo na nuvem! O @, a foto e a capa entram depois que o dono rodar o SQL atualizado do perfil (no Painel do dono)."
+                : "Perfil salvo! Nome, @, foto e capa já estão na nuvem, em qualquer aparelho.");
             }, function () { appliedLocally("Perfil atualizado neste aparelho (a nuvem não respondeu agora)."); });
           })(updates);
         });
