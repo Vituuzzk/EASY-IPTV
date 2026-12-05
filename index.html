@@ -77,13 +77,11 @@
         text-transform: uppercase; white-space: nowrap; color: rgba(255,255,255,.08);
         pointer-events: none; user-select: none;
       }
-      /* Destaque é filme/série: a capa vira o fundo do banner (o degradê
-         escuro do .hero por cima mantém título e botões legíveis) */
-      .hero-backdrop.is-poster { object-fit: cover; object-position: center 22%; }
-      /* Logo de canal NUNCA vira fundo do banner: é uma imagem pequena e
-         quadrada; esticada pra cobrir o banner ela virava uma mancha escura
-         gigante desfocada (o "círculo" que o dono viu). Canal em destaque
-         usa o degradê limpo com o nome (ver heroGradientOn). */
+      /* Capa/poster NUNCA vira fundo do banner: é uma imagem vertical;
+         esticada pra cobrir o banner ela ficava feia e embaçada. Sem o
+         backdrop em HD do TMDB, o banner usa só o degradê limpo com o
+         nome do título (ver heroGradientOn). O mesmo vale pra logo de
+         canal, que é pequena e quadrada. */
 
       .hero {
         position: absolute; inset: 0; z-index: 2;
@@ -206,6 +204,9 @@
         display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
         padding: 10px 14px 14px; background: #101013; border-top: 1px solid #1e1e24;
       }
+      /* As configurações do player só aparecem com algo tocando: na tela
+         inicial, sem nada no player, o bloco inteiro fica escondido. */
+      .player-tools[hidden] { display: none; }
       .player-tools .tools-label { font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
       .engine-group {
         display: inline-flex; background: var(--surface-2); border: 1px solid var(--line);
@@ -1040,6 +1041,20 @@
       .proxy-code { background: #0c0c0e; border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow-x: auto; font-size: .76rem; line-height: 1.55; white-space: pre; color: #d7f5e3; max-height: 380px; overflow-y: auto; }
       .proxy-own-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
       .proxy-own-row input { flex: 1 1 280px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); min-height: 2.6rem; }
+      /* Informações do Proxy recolhidas: ficam escondidas atrás do "..."
+         e só aparecem quando alguém toca pra abrir. */
+      .proxy-fold { flex: 1 1 100%; width: 100%; }
+      .proxy-fold > summary {
+        display: inline-flex; align-items: center; gap: 9px; cursor: pointer; list-style: none;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+        border-radius: 999px; padding: 7px 14px; font-size: .85rem; font-weight: 800; min-height: 2.1rem;
+      }
+      .proxy-fold > summary::-webkit-details-marker { display: none; }
+      .proxy-fold > summary:hover { border-color: var(--accent); color: var(--ink); }
+      .proxy-fold[open] > summary { color: var(--ink); border-color: var(--accent); }
+      .proxy-fold .fold-dots { letter-spacing: .14em; font-weight: 800; }
+      .proxy-fold .proxy-row { margin-top: 10px; }
+      .proxy-fold-body { margin-top: 12px; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       [hidden] { display: none !important; }
     </style>
@@ -1184,7 +1199,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>
           </button>
         </div>
-        <div class="player-tools" aria-label="Opções do reprodutor">
+        <div class="player-tools" id="playerTools" aria-label="Opções do reprodutor" hidden>
           <span class="tools-label">Reprodutor</span>
           <div class="engine-group" role="group" aria-label="Escolher reprodutor">
             <button type="button" id="enginePadrao" aria-pressed="true">Principal</button>
@@ -1194,6 +1209,8 @@
           <button class="tool-btn" type="button" id="copyStreamBtn" disabled>Copiar link do canal</button>
           <a class="tool-btn" id="openStreamLink" href="#" target="_blank" rel="noopener" hidden>Abrir stream direto ↗</a>
           <span class="player-hint" id="engineHint"><strong>Principal:</strong> melhor qualidade. Se um canal travar ou der erro em todos, troque pro <strong>Alternativo</strong> — ele tenta mais vezes, com outra configuração, e costuma abrir canais que o principal não abre.</span>
+          <details class="proxy-fold">
+            <summary aria-label="Proxy — tocar pra abrir as informações e opções do proxy"><span>Proxy</span><span class="fold-dots" aria-hidden="true">•••</span></summary>
           <div class="proxy-row" aria-label="Proxy para canais HTTP">
             <button class="proxy-toggle" type="button" id="proxyToggle" aria-pressed="true"><span class="pdot"></span>Proxy HTTP: ligado</button>
             <label class="sr-only" for="proxySelect">Intermediário do proxy</label>
@@ -1213,6 +1230,7 @@
               </div>
             </div>
           </div>
+          </details>
         </div>
       </section>
 
@@ -1293,6 +1311,9 @@
         <div id="settingsSlotLists"></div>
         <div class="manager" style="margin-top:18px" id="proxyManager">
           <h2>Proxy — pra canal HTTP tocar na página HTTPS</h2>
+          <details class="proxy-fold">
+            <summary aria-label="Informações do proxy — tocar pra abrir status, endereço e avisos"><span>Informações do proxy</span><span class="fold-dots" aria-hidden="true">•••</span></summary>
+            <div class="proxy-fold-body">
           <p>O site roda em <strong>HTTPS</strong> e o navegador barra vídeo em <strong>HTTP</strong> (mixed content). Com o <strong>proxy ligado</strong>, o app pede o vídeo HTTP pro <strong>proxy do próprio site</strong> — a função <strong>api/proxy.js</strong> publicada junto com o app no Vercel, no endereço <strong>/api/proxy</strong> deste mesmo site — que busca lá e devolve em HTTPS: pro navegador fica tudo HTTPS e o canal toca. <strong>Já vem ligado e funcionando, sem colar endereço nenhum.</strong> Canal que já é HTTPS <strong>não</strong> passa pelo proxy. <strong>Nenhuma URL vai pra relay público por padrão</strong>: a URL de um canal pode embutir login de provedor, e ela só deve passar pelo servidor do próprio site.</p>
           <p><strong>Não precisa configurar nada:</strong> com o app no Vercel, o proxy é o /api/proxy do próprio site e o app usa ele sozinho. O campo abaixo só serve se um dia você quiser usar um proxy hospedado em <strong>outro endereço</strong>. Se o /api/proxy <strong>não responder</strong> neste endereço (a função não foi publicada junto, por exemplo), aí sim o app mostra o aviso de configurar — e, enquanto isso, canal HTTP <strong>não</strong> é enviado a nenhum terceiro.</p>
           <div class="proxy-own-row">
@@ -1364,6 +1385,8 @@ export default async function handler(req, res) {
               <a class="btn" href="data:text/plain;base64,Ly8gYXBpL3Byb3h5LmpzIOKAlCBFYXN5IElQVFYgwrcgcHJveHkgSFRUUCAtPiBIVFRQUyBwcm8gVmVyY2VsCi8vIEZpY2EgbmEgcGFzdGEgYXBpLyBuYSByYWl6IGRvIHByb2pldG8gbm8gVmVyY2VsLgovLyBVc28gbm8gYXBwOiBodHRwczovL3NldS1wcm9qZXRvLnZlcmNlbC5hcHAvYXBpL3Byb3h5P3VybD08VVJMX0RPX0NBTkFMPgovLyBCdXNjYSBvIHN0cmVhbSBIVFRQLCByZWVzY3JldmUgYSBwbGF5bGlzdCAubTN1OCBwcmEgY2FkYSBwZWRhw6dvIGRvIHbDrWRlbwovLyB0YW1iw6ltIHBhc3NhciBwb3IgZWxlLCBlIGRldm9sdmUgdHVkbyBlbSBIVFRQUyBjb20gQ09SUyBsaWJlcmFkby4KCmV4cG9ydCBkZWZhdWx0IGFzeW5jIGZ1bmN0aW9uIGhhbmRsZXIocmVxLCByZXMpIHsKICByZXMuc2V0SGVhZGVyKCJBY2Nlc3MtQ29udHJvbC1BbGxvdy1PcmlnaW4iLCAiKiIpOwogIHJlcy5zZXRIZWFkZXIoIkFjY2Vzcy1Db250cm9sLUFsbG93LU1ldGhvZHMiLCAiR0VULCBPUFRJT05TIik7CiAgcmVzLnNldEhlYWRlcigiQWNjZXNzLUNvbnRyb2wtQWxsb3ctSGVhZGVycyIsICIqIik7CiAgaWYgKHJlcS5tZXRob2QgPT09ICJPUFRJT05TIikgcmV0dXJuIHJlcy5zdGF0dXMoMjA0KS5lbmQoKTsKCiAgY29uc3QgdGFyZ2V0ID0gcmVxLnF1ZXJ5LnVybDsKICBpZiAoIXRhcmdldCB8fCAhL15odHRwcz86XC9cLy9pLnRlc3QodGFyZ2V0KSkgewogICAgcmV0dXJuIHJlcy5zdGF0dXMoNDAwKS5zZW5kKCJQYXNzZSA/dXJsPWh0dHBzOi8vLi4uIG91IGh0dHA6Ly8uLi4iKTsKICB9CiAgdHJ5IHsKICAgIGNvbnN0IHVwID0gYXdhaXQgZmV0Y2godGFyZ2V0LCB7CiAgICAgIGhlYWRlcnM6IHsgIlVzZXItQWdlbnQiOiAiTW96aWxsYS81LjAgRWFzeUlQVFYtUHJveHkiLCBSZWZlcmVyOiAiIiB9LAogICAgICByZWRpcmVjdDogImZvbGxvdyIsCiAgICB9KTsKICAgIGlmICghdXAub2spIHJldHVybiByZXMuc3RhdHVzKHVwLnN0YXR1cykuc2VuZCgiT3JpZ2VtIHJlc3BvbmRldSAiICsgdXAuc3RhdHVzKTsKCiAgICBjb25zdCBjdCA9IHVwLmhlYWRlcnMuZ2V0KCJjb250ZW50LXR5cGUiKSB8fCAiIjsKICAgIGNvbnN0IGlzUGxheWxpc3QgPSAvXC5tM3U4PygkfFs/I10pL2kudGVzdCh0YXJnZXQpIHx8IGN0LmluY2x1ZGVzKCJtcGVndXJsIik7CgogICAgaWYgKGlzUGxheWxpc3QpIHsKICAgICAgbGV0IHRleHQgPSBhd2FpdCB1cC50ZXh0KCk7CiAgICAgIGNvbnN0IGJhc2UgPSB0YXJnZXQuc2xpY2UoMCwgdGFyZ2V0Lmxhc3RJbmRleE9mKCIvIikgKyAxKTsKICAgICAgY29uc3Qgc2VsZiA9ICIvYXBpL3Byb3h5P3VybD0iOwogICAgICB0ZXh0ID0gdGV4dC5zcGxpdCgvXHI/XG4vKS5tYXAoKGxpbmUpID0+IHsKICAgICAgICBjb25zdCB0ID0gbGluZS50cmltKCk7CiAgICAgICAgaWYgKCF0KSByZXR1cm4gbGluZTsKICAgICAgICBpZiAodC5zdGFydHNXaXRoKCIjIikpIHsKICAgICAgICAgIHJldHVybiBsaW5lLnJlcGxhY2UoL1VSST0iKFteIl0rKSIvZywgKG0sIHUpID0+IHsKICAgICAgICAgICAgY29uc3QgYWJzID0gL15odHRwcz86XC9cLy9pLnRlc3QodSkgPyB1IDogYmFzZSArIHU7CiAgICAgICAgICAgIHJldHVybiAnVVJJPSInICsgc2VsZiArIGVuY29kZVVSSUNvbXBvbmVudChhYnMpICsgJyInOwogICAgICAgICAgfSk7CiAgICAgICAgfQogICAgICAgIGNvbnN0IGFicyA9IC9eaHR0cHM/OlwvXC8vaS50ZXN0KHQpID8gdCA6IGJhc2UgKyB0OwogICAgICAgIHJldHVybiBzZWxmICsgZW5jb2RlVVJJQ29tcG9uZW50KGFicyk7CiAgICAgIH0pLmpvaW4oIlxuIik7CiAgICAgIHJlcy5zZXRIZWFkZXIoIkNvbnRlbnQtVHlwZSIsICJhcHBsaWNhdGlvbi92bmQuYXBwbGUubXBlZ3VybCIpOwogICAgICByZXMuc2V0SGVhZGVyKCJDYWNoZS1Db250cm9sIiwgIm5vLXN0b3JlIik7CiAgICAgIHJldHVybiByZXMuc3RhdHVzKDIwMCkuc2VuZCh0ZXh0KTsKICAgIH0KCiAgICByZXMuc2V0SGVhZGVyKCJDb250ZW50LVR5cGUiLCBjdCB8fCAiYXBwbGljYXRpb24vb2N0ZXQtc3RyZWFtIik7CiAgICBjb25zdCBsZW4gPSB1cC5oZWFkZXJzLmdldCgiY29udGVudC1sZW5ndGgiKTsKICAgIGlmIChsZW4pIHJlcy5zZXRIZWFkZXIoIkNvbnRlbnQtTGVuZ3RoIiwgbGVuKTsKICAgIGNvbnN0IGJ1ZiA9IEJ1ZmZlci5mcm9tKGF3YWl0IHVwLmFycmF5QnVmZmVyKCkpOwogICAgcmV0dXJuIHJlcy5zdGF0dXMoMjAwKS5zZW5kKGJ1Zik7CiAgfSBjYXRjaCAoZSkgewogICAgcmV0dXJuIHJlcy5zdGF0dXMoNTAyKS5zZW5kKCJQcm94eSBuYW8gYWxjYW5jb3UgYSBvcmlnZW06ICIgKyBlLm1lc3NhZ2UpOwogIH0KfQo=" download="proxy.js" style="text-decoration:none;display:inline-flex;align-items:center">Baixar api/proxy.js</a>
             </div>
             <p class="note">Limite honesto: no plano grátis do Vercel, vídeo pesa — aguenta testar e atender os primeiros clientes. Com muita gente ao mesmo tempo, o caminho definitivo é o app nativo no celular, onde HTTP toca direto sem proxy.</p>
+          </details>
+            </div>
           </details>
         </div>
         <div class="manager" style="margin-top:18px">
@@ -2933,6 +2956,12 @@ insert into public.owners (user_id)
       /* ---------- Elements ---------- */
       var video = document.getElementById("video");
       var playerEmpty = document.getElementById("playerEmpty");
+      var playerTools = document.getElementById("playerTools");
+      /* As configurações do player (motores Principal/Alternativo/Nativo,
+         copiar link, textos e Proxy) só aparecem quando algo está tocando:
+         na tela inicial, com "Nenhum canal tocando", o bloco fica escondido
+         e aparece sozinho quando um filme, série ou canal começa. */
+      function syncPlayerTools() { if (playerTools) playerTools.hidden = !state.current; }
       var playerStatus = document.getElementById("playerStatus");
       var playerStatusText = document.getElementById("playerStatusText");
       var heroTitle = document.getElementById("heroTitle");
@@ -3196,6 +3225,7 @@ insert into public.owners (user_id)
           showScreen("inicio"); syncNavUI(); render();
         }
         state.current = ch;
+        syncPlayerTools(); /* algo começou a tocar: as opções do player aparecem */
         if (isHttpUrl(ch.url) && !state.ownProxyBase) checkDefaultProxy(); /* confirma se o /api/proxy do site tá no ar */
         if (ch.group !== "Teste") {
           state.history = [ch.url].concat(state.history.filter(function (u) { return u !== ch.url; })).slice(0, 30);
@@ -3629,9 +3659,11 @@ insert into public.owners (user_id)
 
       /* ---------- Fundo do banner (imagem de verdade, estilo Netflix) ----------
          - Filme/série do catálogo: o fundo é o BACKDROP em HD do TMDB
-           (imagem de fundo em paisagem, w1280) quando o título tem um;
-           sem backdrop, a capa (na versão maior, w780) segura o banner
-           enquanto o backdrop é buscado pelo título.
+           (imagem de fundo em paisagem, w1280) quando o título tem um.
+           Sem backdrop em HD, a capa/poster NUNCA vira fundo do banner
+           (é vertical e, esticada, ficava feia e embaçada): o banner
+           fica só com o degradê limpo e o nome do título, enquanto o
+           backdrop é buscado — e pra sempre, se não houver backdrop.
          - Canal: a logo NÃO é fundo de banner (é pequena e quadrada;
            esticada, virava uma mancha escura gigante desfocada). Canal
            usa o degradê limpo com o nome em destaque.
@@ -3651,7 +3683,6 @@ insert into public.owners (user_id)
         heroBackdrop.style.display = "none";
       }
       function setHeroBackdrop(ch, isTitle) {
-        heroBackdrop.classList.remove("is-poster");
         heroBackdrop.onerror = null;
         if (!ch) { /* sem destaque: volta pra imagem padrão do app */
           heroGradient.classList.remove("show");
@@ -3659,36 +3690,26 @@ insert into public.owners (user_id)
           heroBackdrop.style.display = state.current ? "none" : "";
           return;
         }
-        /* Só filme/série tem imagem de fundo. Canal nunca usa a logo como
-           fundo — cai no degradê com o nome em destaque. */
+        /* Só filme/série tem imagem de fundo, e só o BACKDROP em HD do
+           TMDB. Canal nunca usa a logo como fundo, e título sem backdrop
+           NUNCA usa a capa/poster como fundo: cai no degradê limpo com o
+           nome em destaque. */
         if (isTitle) {
           var bg = ch.backdrop && !heroBadBg[ch.backdrop] ? ch.backdrop : "";
           if (bg) { /* backdrop em HD: paisagem, cobre o banner sem distorcer */
             heroGradient.classList.remove("show");
             heroBackdrop.onerror = function () {
               heroBadBg[bg] = true;
-              setHeroBackdrop(ch, isTitle); /* backdrop quebrou: tenta a capa */
+              heroGradientOn(ch); /* backdrop quebrou: degradê limpo — nunca a capa */
             };
             if (heroBackdrop.getAttribute("src") !== bg) heroBackdrop.src = bg;
             heroBackdrop.style.display = state.current ? "none" : "";
             return;
           }
-          /* Sem backdrop salvo: busca no TMDB pelo título; a capa segura o
-             banner enquanto isso (e pra sempre, se não achar backdrop). */
+          /* Sem backdrop salvo: busca no TMDB pelo título (quando achar,
+             o fundo troca sozinho pra imagem em HD). Enquanto não tem —
+             e se não achar — o banner é só o degradê limpo com o nome. */
           ensureHeroBackdrop(ch);
-          var poster = ch.logo ? ch.logo.replace("image.tmdb.org/t/p/w342/", "image.tmdb.org/t/p/w780/") : "";
-          if (poster && !heroBadBg[poster]) {
-            heroGradient.classList.remove("show");
-            heroBackdrop.classList.add("is-poster");
-            heroBackdrop.onerror = function () {
-              heroBadBg[poster] = true;
-              heroBackdrop.classList.remove("is-poster");
-              heroGradientOn(ch); /* capa quebrou: cai pro degradê com o nome */
-            };
-            if (heroBackdrop.getAttribute("src") !== poster) heroBackdrop.src = poster;
-            heroBackdrop.style.display = state.current ? "none" : "";
-            return;
-          }
         }
         heroGradientOn(ch);
       }
@@ -4698,6 +4719,7 @@ insert into public.owners (user_id)
         renderChips();
         syncFilterSelects();
         updateHero();
+        syncPlayerTools(); /* sem nada tocando, as opções do player somem */
         /* Cabeçalho da tela atual: cada tela de categoria se apresenta sozinha */
         if (typeof screenHeadEl !== "undefined" && screenHeadEl) {
           var scrTitles = { tv: "TV ao Vivo · Canais", abertos: "TV Aberta · Canais abertos", filmes: "Filmes", series: "Séries", animes: "Animes", infantil: "Infantil", esportes: "Esportes", noticias: "Notícias", documentarios: "Documentários", musica: "Música", novelas: "Novelas", regionais: "Regionais e Internacionais", adulto: "Adulto (18+)", favoritos: "Minha lista", historico: "Histórico" };
