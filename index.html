@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Archivo+Expanded:wght@700;800&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.all.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <style>
       :root {
@@ -1270,6 +1271,7 @@
             <button type="button" id="engineCompat" aria-pressed="false">Alternativo</button>
             <button type="button" id="engineNativo" aria-pressed="false">Nativo</button>
             <button type="button" id="engineTS" aria-pressed="false">TS</button>
+            <button type="button" id="engineDASH" aria-pressed="false">DASH</button>
           </div>
           <button class="tool-btn" type="button" id="copyStreamBtn" disabled>Copiar link do canal</button>
           <a class="tool-btn" id="openStreamLink" href="#" target="_blank" rel="noopener" hidden>Abrir stream direto ↗</a>
@@ -2928,7 +2930,7 @@ insert into public.owners (user_id)
         tmdbKey: "", /* chave do TMDB do dono — vem da nuvem (app_config), nunca do código */
         current: null,
         featured: null,
-        playerMode: "padrao", /* padrao | compat | nativo | ts */
+        playerMode: "padrao", /* padrao | compat | nativo | ts | dash */
         autoTried: {}, /* url -> {compat:bool, nativo:bool} nesta tentativa */
         stallTimer: null,
         proxyEnabled: true, /* canal HTTP passa pelo proxy e toca na página */
@@ -3093,13 +3095,15 @@ insert into public.owners (user_id)
         padrao: document.getElementById("enginePadrao"),
         compat: document.getElementById("engineCompat"),
         nativo: document.getElementById("engineNativo"),
-        ts: document.getElementById("engineTS")
+        ts: document.getElementById("engineTS"),
+        dash: document.getElementById("engineDASH")
       };
       var ENGINE_HINTS = {
         padrao: "<strong>Principal:</strong> melhor qualidade. Se um canal travar ou der erro em todos, troque pro <strong>Alternativo</strong> — ele tenta mais vezes, com outra configuração, e costuma abrir canais que o principal não abre.",
         compat: "<strong>Alternativo ativo:</strong> configuração de compatibilidade — mais tentativas, buffer maior e sem travas de baixa latência. É o sub-reprodutor pra canais difíceis. Se ele abrir, deixe nele.",
         nativo: "<strong>Nativo ativo:</strong> usa o player do próprio navegador (Safari/iPhone usa esse por padrão). Bom pra testar se o problema é do HLS.js.",
-        ts: "<strong>TS ativo:</strong> motor pra streams MPEG-TS puros (vídeo TS direto, sem playlist .m3u8) — é o caso dos canais de painéis que devolvem <strong>video/mp2t</strong>. Pra canal HLS normal, o Principal costuma ser melhor."
+        ts: "<strong>TS ativo:</strong> motor pra streams MPEG-TS puros (vídeo TS direto, sem playlist .m3u8) — é o caso dos canais de painéis que devolvem <strong>video/mp2t</strong>. Pra canal HLS normal, o Principal costuma ser melhor.",
+        dash: "<strong>DASH ativo:</strong> motor pra streams MPEG-DASH (manifesto <strong>.mpd</strong>) — é o caso de canais como RTP 1, RTP 2 e SIC, que os outros motores não abrem. Pra canal HLS normal, o Principal costuma ser melhor."
       };
       /* Motor TS (mpegts.js): instância viva do player TS, pra destruir ao
          trocar de canal/motor igual ao HLS.js */
@@ -3114,6 +3118,19 @@ insert into public.owners (user_id)
           try { tsPlayer.detachMediaElement(); } catch (e) {}
           try { tsPlayer.destroy(); } catch (e) {}
           tsPlayer = null;
+        }
+      }
+      /* Motor DASH (dash.js): instância viva do player DASH, pra destruir ao
+         trocar de canal/motor igual ao HLS.js e ao mpegts.js */
+      var dashPlayer = null;
+      function dashSupported() {
+        return !!(window.dashjs && dashjs.MediaPlayer && dashjs.MediaPlayer().create);
+      }
+      function destroyDash() {
+        if (dashPlayer) {
+          try { dashPlayer.pause(); } catch (e) {}
+          try { dashPlayer.reset(); } catch (e) {}
+          dashPlayer = null;
         }
       }
       function showStatus(msg) {
@@ -3183,7 +3200,7 @@ insert into public.owners (user_id)
             return;
           }
         }
-        /* Cadeia automática: principal -> alternativo -> nativo -> TS -> painel final */
+        /* Cadeia automática: principal -> alternativo -> nativo -> TS/DASH -> painel final */
         if (modeUsed === "padrao" && !tried.compat) {
           tried.compat = true;
           if (needsProxy(ch.url)) state.proxyRelayIdx = 0;
@@ -3207,6 +3224,23 @@ insert into public.owners (user_id)
           startPlayback(ch, "padrao", true);
           return;
         }
+        /* Motor DASH falhou (escolhido à mão ou na rota automática): volta pro principal uma vez */
+        if (modeUsed === "dash" && !tried.padrao) {
+          tried.padrao = true;
+          showStatus("O motor DASH não abriu esse canal. Tentando no player principal…");
+          startPlayback(ch, "padrao", true);
+          return;
+        }
+        /* Canal com manifesto .mpd (MPEG-DASH) que veio de outro motor
+           (escolha manual): o motor certo pra ele é o DASH — tenta antes
+           de desistir. A detecção olha a URL ORIGINAL do canal. */
+        if (modeUsed !== "dash" && !tried.dash && dashSupported() && /\.mpd($|[?#])/i.test(ch.url)) {
+          tried.dash = true;
+          if (needsProxy(ch.url)) state.proxyRelayIdx = 0;
+          showStatus("Esse canal usa MPEG-DASH (manifesto .mpd). Tentando no motor DASH…");
+          startPlayback(ch, "dash", true);
+          return;
+        }
         /* Último recurso antes do painel final: o motor TS, que abre streams
            MPEG-TS puros (video/mp2t, sem playlist .m3u8) */
         if (modeUsed !== "ts" && !tried.ts && tsSupported()) {
@@ -3227,12 +3261,13 @@ insert into public.owners (user_id)
         showStatus(msg);
         showFallback(isHttp
           ? "Canal em HTTP: ele toca aqui dentro pelo proxy do próprio site (/api/proxy), que já vem ligado — e nenhuma URL vai pra relay público, porque a URL pode trazer login embutido. Se o proxy do site não respondeu neste endereço, confira Configurações → Proxy. Se o proxy respondeu e mesmo assim não abriu, o canal pode estar fora do ar; copie o link e abra no VLC, onde HTTP toca direto."
-          : "Testamos o principal, o alternativo, o nativo e o TS e nenhum abriu “" + ch.name + "”. Se o vídeo de teste aqui embaixo tocar, seu player está funcionando — o problema é esse canal específico (fora do ar ou bloqueado na região). Nesse caso, copie o link e tente num app externo, ou escolha outro canal da lista.");
+          : "Testamos o principal, o alternativo, o nativo, o TS e o DASH e nenhum abriu “" + ch.name + "”. Se o vídeo de teste aqui embaixo tocar, seu player está funcionando — o problema é esse canal específico (fora do ar ou bloqueado na região). Nesse caso, copie o link e tente num app externo, ou escolha outro canal da lista.");
       }
 
       function startPlayback(ch, mode, isAutoRetry) {
         destroyHls();
         destroyTs();
+        destroyDash();
         try { video.pause(); } catch (e) {}
         video.removeAttribute("src");
         video.onerror = null;
@@ -3295,11 +3330,66 @@ insert into public.owners (user_id)
           }
         };
 
+        /* Motor DASH (dash.js): toca stream MPEG-DASH (manifesto .mpd) no
+           mesmo elemento <video>, com autoplay pra ao vivo. Recebe a URL já
+           proxada (playUrl), igual aos outros motores. Conta as tentativas
+           (tried.dashAttempts) no mesmo padrão do TS: se tropeçar de
+           primeira, tenta o DASH mais uma vez antes de desistir. */
+        var playDash = function () {
+          if (!dashSupported()) { handleFatal(ch, mode, "dash-unsupported"); return; }
+          var triedMap = state.autoTried[ch.url] || (state.autoTried[ch.url] = {});
+          triedMap.dash = true;
+          triedMap.dashAttempts = (triedMap.dashAttempts || 0) + 1;
+          try {
+            var myDash = dashjs.MediaPlayer().create();
+            dashPlayer = myDash;
+            myDash.initialize(video, playUrl, true);
+            myDash.on(dashjs.MediaPlayer.events.ERROR, function () {
+              if (dashPlayer !== myDash) return; /* erro tardio de uma instância já trocada: ignora */
+              var tmNow = state.autoTried[ch.url] || {};
+              if ((tmNow.dashAttempts || 0) < 2) {
+                showStatus("O motor DASH falhou de primeira nesse canal. Tentando o DASH de novo…");
+                destroyDash();
+                playDash();
+                return;
+              }
+              handleFatal(ch, mode, "dash-error");
+            });
+            video.addEventListener("canplay", tryPlay, { once: true });
+            armStallWatch(ch, mode);
+          } catch (e) {
+            handleFatal(ch, mode, "dash-error");
+          }
+        };
+
         var isHlsUrl = /\.m3u8?($|[?#])/i.test(ch.url);
+        var isDashUrl = /\.mpd($|[?#])/i.test(ch.url);
         var isFileUrl = /\.(mp4|webm|mov|m4v|ogv)($|[?#])/i.test(ch.url);
 
         /* Motor TS escolhido no seletor: tenta TS em qualquer endereço */
         if (mode === "ts") { playTs(); return; }
+
+        /* Motor DASH escolhido no seletor: tenta DASH em qualquer endereço */
+        if (mode === "dash") { playDash(); return; }
+
+        /* Endereço terminado em .mpd é MPEG-DASH (manifesto): vai direto pro
+           motor DASH, sem gastar as tentativas dos outros motores. A
+           detecção olha a URL ORIGINAL do canal (ch.url), nunca a proxada
+           (playUrl) — foi esse o bug do TS corrigido antes. Se o DASH já
+           queimou as 2 tentativas automáticas neste canal, vai direto pro
+           desfecho da cadeia, com o painel de alternativas. */
+        if (isDashUrl && dashSupported()) {
+          var dashTriedMap = state.autoTried[ch.url] || {};
+          if ((dashTriedMap.dashAttempts || 0) >= 2) {
+            var dashDoneMap = state.autoTried[ch.url] || (state.autoTried[ch.url] = {});
+            dashDoneMap.padrao = true; dashDoneMap.compat = true; dashDoneMap.nativo = true;
+            handleFatal(ch, "dash", "dash-exhausted");
+            return;
+          }
+          if (!dashTriedMap.dashAttempts) showStatus("Esse canal é MPEG-DASH (manifesto .mpd) — abrindo direto no motor DASH…");
+          playDash();
+          return;
+        }
 
         /* Endereço sem .m3u8 e sem extensão de arquivo de vídeo: quase
            sempre é MPEG-TS puro (painéis tipo Xtream devolvem video/mp2t e
