@@ -1812,7 +1812,7 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
         <p>Subiu um filme pro <strong>seu próprio servidor</strong>? Cadastre ele aqui com o link direto do vídeo e ele entra no catálogo, na prateleira <strong>Meus filmes</strong>, pra assistir na hora — com direito a voltar e avançar o vídeo. Vale pra arquivo <strong>.mp4</strong> (toca direto) e pra link <strong>.m3u8</strong>. Com você <strong>logado como dono</strong> e o Supabase conectado (status logo abaixo), os filmes são <strong>salvos na nuvem</strong> e aparecem pra todo mundo que abrir o app, em qualquer aparelho. Sem login, nada de clientes nem de gestão aparece — é a proteção dos dados dos seus clientes. Adicione só filmes seus. Logo abaixo ficam <strong>clientes, quem está online e mensagens</strong>.</p>
         <div class="tmdb-box" id="tmdbBox">
           <h4>Preenchimento automático — TMDB (filmes e séries) e Jikan (animes)</h4>
-          <p>Digitando o título no formulário abaixo, o app sugere títulos com capa; tocando numa sugestão, ele preenche sozinho <strong style="color:var(--ink)">capa, sinopse, ano, gênero e duração</strong>. <strong style="color:var(--ink)">Animes</strong> vêm do Jikan (MyAnimeList) e <strong style="color:var(--ink)">não precisam de chave</strong> — é só pôr a categoria em Anime e digitar. <strong style="color:var(--ink)">Filmes e séries</strong> vêm do TMDB e precisam da sua chave gratuita da API: crie a conta grátis em <a href="https://www.themoviedb.org" target="_blank" rel="noopener">themoviedb.org</a>, entre em <strong style="color:var(--ink)">Configurações → API</strong> e copie a chave da API. Cole aqui embaixo: ela fica <strong style="color:var(--ink)">guardada na nuvem</strong> (app_config), nunca no código do app. Enquanto não tiver chave, o formulário continua manual, como sempre.</p>
+          <p>Digitando o título no formulário abaixo, o app preenche sozinho <strong style="color:var(--ink)">capa, sinopse, ano, gênero e duração</strong> com o melhor resultado encontrado — a lista de sugestões continua aparecendo pra trocar por outro título, se quiser. <strong style="color:var(--ink)">Animes</strong> vêm do Jikan (MyAnimeList) e <strong style="color:var(--ink)">não precisam de chave</strong> — é só pôr a categoria em Anime e digitar. <strong style="color:var(--ink)">Filmes e séries</strong> vêm do TMDB e precisam da sua chave gratuita da API: crie a conta grátis em <a href="https://www.themoviedb.org" target="_blank" rel="noopener">themoviedb.org</a>, entre em <strong style="color:var(--ink)">Configurações → API</strong> e copie a chave da API. Cole aqui embaixo: ela fica <strong style="color:var(--ink)">guardada na nuvem</strong> (app_config), nunca no código do app. Enquanto não tiver chave, o formulário continua manual, como sempre.</p>
           <div class="tmdb-row">
             <input type="password" id="tmdbKeyInput" placeholder="Chave da API do TMDB" autocomplete="off" />
             <button class="btn" type="button" id="tmdbKeySave">Salvar chave</button>
@@ -6010,9 +6010,11 @@ insert into public.owners (user_id)
         });
       }
 
-      /* ---------- TMDB + Jikan: sugestões que preenchem o formulário ----------
-         Digitando o título, o app busca nas bases e, ao tocar numa sugestão,
-         preenche capa, sinopse, ano, gênero e duração sozinho. Animes vêm do
+      /* ---------- TMDB + Jikan: preenchimento automático do formulário ----------
+         Digitando o título (com debounce), o app busca nas bases e já preenche
+         capa, sinopse, ano, gênero e duração com o melhor resultado, sem
+         precisar tocar em nada; a lista de sugestões continua visível pra
+         trocar por outro resultado. Animes vêm do
          Jikan (MyAnimeList, sem chave); filmes e séries, do TMDB, com a chave
          gratuita do dono guardada na nuvem (app_config, chave tmdb_key) —
          nunca no código. Sem chave, o formulário segue manual. */
@@ -6087,7 +6089,7 @@ insert into public.owners (user_id)
         });
         b.hidden = false;
       }
-      function fillAdmFromMeta(m) {
+      function fillAdmFromMeta(m, keepList) {
         var set = function (id, val) { var el = document.getElementById(id); if (el && val) el.value = val; };
         set("admTitle", m.title);
         set("admPoster", m.poster);
@@ -6098,10 +6100,19 @@ insert into public.owners (user_id)
         var cat = document.getElementById("admCat");
         if (cat && m.cat) cat.value = m.cat;
         admMeta = m;
-        hideSuggest();
+        if (!keepList) hideSuggest();
         setAdmMsg("Preenchido pela base de dados (" + m.source + "): capa, sinopse, ano, gênero e duração. Agora é só colar o link do vídeo e adicionar ao catálogo.", false);
       }
-      function applySuggestion(it) {
+      function applySuggestion(it, autoQ) {
+        /* No modo automático (autoQ = texto digitado), só preenche se o dono
+           não continuou digitando outra coisa enquanto a busca voltava. */
+        function stillCurrent() {
+          if (autoQ == null) return true;
+          var t = document.getElementById("admTitle");
+          var v = t ? t.value.trim() : "";
+          return v === autoQ || v === it.title;
+        }
+        var keepList = autoQ != null;
         if (it.source === "TMDB" && it.tmdbId) {
           /* A busca traz o básico; os detalhes (gêneros e duração) vêm desta chamada */
           setAdmMsg("Buscando os detalhes no TMDB…", false);
@@ -6112,12 +6123,12 @@ insert into public.owners (user_id)
               var rt = d.runtime || (d.episode_run_time && d.episode_run_time[0]) || 0;
               if (rt) it.durMin = rt;
               if (!it.synopsis && d.overview) it.synopsis = d.overview;
-              fillAdmFromMeta(it);
+              if (stillCurrent()) fillAdmFromMeta(it, keepList);
             })
-            .catch(function () { fillAdmFromMeta(it); });
+            .catch(function () { if (stillCurrent()) fillAdmFromMeta(it, keepList); });
           return;
         }
-        fillAdmFromMeta(it);
+        if (stillCurrent()) fillAdmFromMeta(it, keepList);
       }
       function runAdmSearch(q) {
         var catEl = document.getElementById("admCat");
@@ -6168,7 +6179,12 @@ insert into public.owners (user_id)
           var all = [];
           lists.forEach(function (l) { all = all.concat(l); });
           var t = document.getElementById("admTitle");
-          if (t && t.value.trim() === q) renderSuggest(all);
+          if (t && t.value.trim() === q) {
+            renderSuggest(all);
+            /* Automático: já preenche com o melhor resultado; a lista continua
+               visível pra trocar por outro título se o dono quiser. */
+            if (all.length) applySuggestion(all[0], q);
+          }
         });
       }
       (function initAdmSuggest() {
