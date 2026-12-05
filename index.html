@@ -957,7 +957,7 @@
       .pf-hint.err { color: #ff8f96; }
       .pf-photo-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
       .pf-photo-actions .file-label { margin: 0; }
-      /* Seções do perfil: Favoritos, Tempo de Tela, Histórico, Avaliações, Progresso, Biblioteca */
+      /* Seções do perfil: Minha Lista, Continuar assistindo, Histórico, Séries em andamento, Tempo de Tela, Avaliações */
       .hub-sec { margin-top: 28px; }
       .hub-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
       .hub-head h3 { margin: 0; font-size: 1.28rem; font-weight: 800; letter-spacing: -.01em; }
@@ -996,6 +996,34 @@
       .prog-left { position: absolute; left: 7px; bottom: 7px; z-index: 4; background: rgba(8,8,10,.85); color: #fff; font-size: .72rem; font-weight: 800; border-radius: 6px; padding: 3px 8px; pointer-events: none; }
       .prog-status { width: 100%; margin-top: 6px; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: .82rem; font-weight: 600; min-height: 2.4rem; }
       .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-top: 12px; }
+      /* ---------- Perfil organizado: assinatura em faixa, resumos compactos ---------- */
+      /* Faixa da assinatura logo abaixo do cabeçalho: status, data limite e
+         dias restantes lado a lado, sem ocupar um bloco inteiro */
+      .sub-strip { margin-top: 18px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px; }
+      .sub-strip .sub-strip-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .sub-strip .sub-strip-head h3 { margin: 0; font-size: .98rem; font-weight: 800; }
+      .sub-strip .sub-strip-head .ss-note { color: var(--ink-2); font-size: .8rem; }
+      .sub-strip #profileSubLines { display: flex; flex-wrap: wrap; gap: 6px 34px; margin-top: 8px; }
+      .sub-strip .sub-line { border-bottom: 0; padding: 3px 0; gap: 10px; }
+      .sub-strip .sub-line strong { text-align: left; }
+      /* Tempo de Tela compacto: uma faixa só com total + repartição em linha */
+      .watch-strip { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 12px; }
+      .watch-strip .ws-total .st-label { color: var(--ink-2); font-size: .8rem; font-weight: 700; }
+      .watch-strip .ws-total .st-value { font-size: 1.5rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
+      .watch-strip .ws-parts { display: flex; gap: 8px 22px; flex-wrap: wrap; flex: 1; min-width: 200px; }
+      .watch-strip .ws-part { font-size: .88rem; color: var(--ink-2); }
+      .watch-strip .ws-part strong { color: var(--ink); font-weight: 800; display: block; font-size: .98rem; }
+      .watch-strip .ws-delta { font-size: .8rem; color: var(--ink-2); flex-basis: 100%; }
+      .watch-strip .ws-delta.up { color: #2fbf71; }
+      .watch-strip .ws-delta.down { color: #ff8f96; }
+      /* Séries em andamento: linhas pequenas (nome, progresso, andamento) */
+      .series-line { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; margin-top: 8px; }
+      .series-line .sl-meta { flex: 1; min-width: 0; }
+      .series-line .sl-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .series-line .sl-sub { color: var(--ink-2); font-size: .8rem; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .series-line .prog-status { width: auto; margin-top: 0; flex: none; max-width: 46%; }
+      .hub-sec.mini { margin-top: 20px; }
+      .hub-sec.mini .hub-head h3 { font-size: 1.05rem; }
       /* Chat com foto e @ do lado da mensagem */
       .chat-msg { display: flex; gap: 10px; align-items: flex-start; }
       .chat-msg .c-avatar { width: 38px; height: 38px; border-radius: 50%; flex: none; overflow: hidden; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: .82rem; }
@@ -1546,7 +1574,11 @@ export default async function handler(req, res) {
                 <div class="ai-badges" id="profileBadges" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
               </div>
             </div>
-            <div class="profile-grid">
+            <div class="sub-strip" aria-label="Minha assinatura">
+              <div class="sub-strip-head"><h3>Minha assinatura</h3><span class="ss-note">Pra renovar, pausar ou mudar algo, fala direto com o dono.</span></div>
+              <div id="profileSubLines"></div>
+            </div>
+            <div class="profile-grid" style="grid-template-columns:1fr">
               <div class="profile-box">
                 <h3>Criar / editar perfil</h3>
                 <div class="pf-preview" aria-label="Prévia do seu perfil">
@@ -1595,45 +1627,35 @@ export default async function handler(req, res) {
                 </div>
                 <div class="load-msg" id="profileMsg" role="status"></div>
               </div>
-              <div class="profile-box">
-                <h3>Minha assinatura</h3>
-                <div id="profileSubLines"></div>
-                <p class="profile-note">Pra renovar, pausar ou mudar qualquer coisa da assinatura, fala direto com o dono — é ele quem controla os prazos e libera as contas.</p>
-              </div>
             </div>
             <p class="profile-note"><strong>Sua conta foi criada pelo dono:</strong> sem cadastro aberto e sem login com Google. Você entra com o e-mail e a senha que ele te passar — ninguém entra sem a autorização dele.</p>
           </div>
         </div>
         <!-- Seções do perfil: a vida do cliente no app, com os dados dele -->
         <div id="profileHub">
-          <section class="hub-sec" aria-label="Favoritos">
-            <div class="hub-head"><h3>Favoritos</h3><span class="hub-sub" id="hubFavSub"></span></div>
+          <section class="hub-sec" aria-label="Minha Lista">
+            <div class="hub-head"><h3>Minha Lista</h3><span class="hub-sub" id="hubFavSub"></span></div>
             <div id="hubFavBody"></div>
+          </section>
+          <section class="hub-sec" aria-label="Continuar assistindo">
+            <div class="hub-head"><h3>Continuar assistindo</h3><span class="hub-sub" id="hubContSub"></span></div>
+            <div id="hubContBody"></div>
+          </section>
+          <section class="hub-sec" aria-label="Histórico">
+            <div class="hub-head"><h3>Histórico</h3><span class="hub-sub">O que você assistiu por aqui, mais recente primeiro</span></div>
+            <div id="hubHistBody"></div>
+          </section>
+          <section class="hub-sec mini" aria-label="Séries em andamento">
+            <div class="hub-head"><h3>Séries em andamento</h3><span class="hub-sub">Episódio a episódio, sem ocupar a tela</span></div>
+            <div id="hubProgBody"></div>
           </section>
           <section class="hub-sec" aria-label="Tempo de Tela">
             <div class="hub-head"><h3>Tempo de Tela</h3><span class="hub-sub" id="hubWatchSub"></span></div>
             <div id="hubWatchBody"></div>
           </section>
-          <section class="hub-sec" aria-label="Histórico">
-            <div class="hub-head"><h3>Histórico</h3><span class="hub-sub">O que você assistiu por aqui</span></div>
-            <div id="hubHistBody"></div>
-          </section>
           <section class="hub-sec" aria-label="Avaliações">
             <div class="hub-head"><h3>Avaliações</h3><span class="hub-sub">Suas notas de 1 a 5 estrelas</span></div>
             <div id="hubRateBody"></div>
-          </section>
-          <section class="hub-sec" aria-label="Progresso">
-            <div class="hub-head"><h3>Progresso</h3><span class="hub-sub">Suas séries, episódio a episódio</span></div>
-            <div class="hub-pills" id="hubProgPills" role="group" aria-label="Filtrar séries por andamento"></div>
-            <div id="hubProgBody"></div>
-          </section>
-          <section class="hub-sec" aria-label="Biblioteca">
-            <div class="hub-head"><h3>Biblioteca</h3><span class="hub-sub">Tudo que já passou pela sua conta</span></div>
-            <div class="hub-pills" id="hubLibPills" role="group" aria-label="Filtrar a biblioteca">
-              <button type="button" data-lib="digital" aria-pressed="true">Digital</button>
-              <button type="button" data-lib="personalizado" aria-pressed="false">Personalizado</button>
-            </div>
-            <div id="hubLibBody"></div>
           </section>
         </div>
         <nav class="profile-menu" aria-label="Menu do perfil">
@@ -8047,6 +8069,49 @@ insert into public.owners (user_id)
         });
         body.appendChild(row);
       }
+      /* Continuar assistindo no perfil: os mesmos cartões da tela inicial,
+         com a barrinha de progresso e o ✕ pra tirar da lista */
+      function renderHubContinue() {
+        var body = document.getElementById("hubContBody");
+        if (!body) return;
+        body.innerHTML = "";
+        var items = continueItems();
+        var sub = document.getElementById("hubContSub");
+        if (sub) sub.textContent = items.length ? items.length + (items.length === 1 ? " título" : " títulos") + " pra retomar de onde parou" : "";
+        if (!items.length) {
+          body.appendChild(hubEmpty("Nada no meio do caminho. Quando você pausar um filme, série ou anime, ele aparece aqui pra continuar de onde parou."));
+          return;
+        }
+        var row = document.createElement("div");
+        row.className = "shelf-row";
+        items.slice(0, 12).forEach(function (en) {
+          var ch = en.ch, p = en.p;
+          var card = makePoster(ch, true);
+          var art = card.querySelector(".art");
+          if (art) {
+            var rem = document.createElement("span");
+            rem.className = "cont-remove";
+            rem.setAttribute("role", "button");
+            rem.setAttribute("tabindex", "0");
+            rem.setAttribute("aria-label", "Tirar " + ch.name + " de Continuar assistindo");
+            rem.textContent = "✕";
+            var doRem = function (ev) {
+              ev.stopPropagation(); ev.preventDefault();
+              delete state.progress[ch.url];
+              if (typeof sbDeleteProgress === "function") sbDeleteProgress(ch.url);
+              renderHubContinue();
+              if (state.screen === "inicio") render();
+            };
+            rem.addEventListener("click", doRem);
+            rem.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") doRem(ev); });
+            art.appendChild(rem);
+          }
+          var pc = card.querySelector(".pcat");
+          if (pc) pc.textContent = "Faltam " + fmtDur(p.dur - p.pos) + " · " + Math.round(p.pos / p.dur * 100) + "% assistido";
+          row.appendChild(card);
+        });
+        body.appendChild(row);
+      }
       function fmtWatch(sec) {
         sec = Math.max(0, Math.round(sec || 0));
         var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
@@ -8066,21 +8131,6 @@ insert into public.owners (user_id)
         });
         return tot;
       }
-      function statCard(label, value, deltaSec) {
-        var card = document.createElement("div");
-        card.className = "stat-card";
-        var l = document.createElement("div"); l.className = "st-label"; l.textContent = label;
-        var v = document.createElement("div"); v.className = "st-value"; v.textContent = value;
-        var d = document.createElement("div");
-        var dd = Math.round(deltaSec || 0);
-        if (dd === 0) { d.className = "st-delta"; d.textContent = "Sem alteração"; }
-        else {
-          d.className = "st-delta " + (dd > 0 ? "up" : "down");
-          d.textContent = (dd > 0 ? "+" : "−") + fmtWatch(Math.abs(dd)) + " vs. 7 dias anteriores";
-        }
-        card.appendChild(l); card.appendChild(v); card.appendChild(d);
-        return card;
-      }
       function renderHubWatch() {
         var body = document.getElementById("hubWatchBody");
         if (!body) return;
@@ -8095,13 +8145,32 @@ insert into public.owners (user_id)
         if (sub) sub.textContent = start.toLocaleDateString("pt-BR", { day: "numeric", month: "short" }) + " – hoje · últimos 7 dias";
         var total = cur.series + cur.filmes + cur.live;
         var pTotal = prev.series + prev.filmes + prev.live;
-        var grid = document.createElement("div");
-        grid.className = "stat-grid";
-        grid.appendChild(statCard("Total", fmtWatch(total), total - pTotal));
-        grid.appendChild(statCard("Média diária", fmtWatch(total / 7), (total - pTotal) / 7));
-        grid.appendChild(statCard("Séries", fmtWatch(cur.series), cur.series - prev.series));
-        grid.appendChild(statCard("Filmes", fmtWatch(cur.filmes), cur.filmes - prev.filmes));
-        body.appendChild(grid);
+        /* Resumo compacto: uma faixa só — total em destaque e a repartição em linha */
+        var strip = document.createElement("div");
+        strip.className = "watch-strip";
+        var tot = document.createElement("div"); tot.className = "ws-total";
+        var tl = document.createElement("div"); tl.className = "st-label"; tl.textContent = "Total nos últimos 7 dias";
+        var tv = document.createElement("div"); tv.className = "st-value"; tv.textContent = fmtWatch(total);
+        tot.appendChild(tl); tot.appendChild(tv);
+        strip.appendChild(tot);
+        var parts = document.createElement("div"); parts.className = "ws-parts";
+        [["Séries", cur.series], ["Filmes", cur.filmes], ["TV ao vivo", cur.live], ["Média por dia", total / 7]].forEach(function (pp) {
+          var d = document.createElement("div"); d.className = "ws-part";
+          var s = document.createElement("strong"); s.textContent = fmtWatch(pp[1]);
+          d.appendChild(s);
+          d.appendChild(document.createTextNode(pp[0]));
+          parts.appendChild(d);
+        });
+        strip.appendChild(parts);
+        var dd2 = Math.round(total - pTotal);
+        var dl3 = document.createElement("div");
+        if (dd2 === 0) { dl3.className = "ws-delta"; dl3.textContent = "Mesmo ritmo dos 7 dias anteriores."; }
+        else {
+          dl3.className = "ws-delta " + (dd2 > 0 ? "up" : "down");
+          dl3.textContent = (dd2 > 0 ? "+" : "−") + fmtWatch(Math.abs(dd2)) + " em relação aos 7 dias anteriores.";
+        }
+        strip.appendChild(dl3);
+        body.appendChild(strip);
         if (!total && !pTotal) {
           var note = document.createElement("p");
           note.style.cssText = "margin:10px 0 0;color:var(--ink-2);font-size:.85rem;line-height:1.5";
@@ -8217,7 +8286,7 @@ insert into public.owners (user_id)
           var r = state.ratings[u];
           return { ch: hubItemFromSnapshot({ url: u, name: r.name, logo: r.logo, group: r.group }), r: r };
         }).sort(function (a, b) { return (b.r.ts || 0) - (a.r.ts || 0); });
-        rated.forEach(function (en) {
+        rated.slice(0, 6).forEach(function (en) {
           var dstr = en.r.ts ? new Date(en.r.ts).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }) : "";
           body.appendChild(rateRowFor(en.ch, en.r.stars, dstr ? "Avaliado em " + dstr : kindText(en.ch)));
         });
@@ -8234,7 +8303,7 @@ insert into public.owners (user_id)
           h.style.cssText = "margin:14px 0 2px;color:var(--ink-2);font-size:.88rem;line-height:1.5";
           h.textContent = rated.length ? "Avalie também o que você assistiu:" : "Você ainda não avaliou nada. Dê as estrelas pros títulos que você assistiu:";
           body.appendChild(h);
-          unrated.slice(0, 4).forEach(function (ch) { body.appendChild(rateRowFor(ch, 0, kindText(ch))); });
+          unrated.slice(0, 3).forEach(function (ch) { body.appendChild(rateRowFor(ch, 0, kindText(ch))); });
         }
         if (!rated.length && !unrated.length) {
           body.appendChild(hubEmpty("Nenhuma avaliação ainda. Assista a um título e toque nas estrelas — aqui, no histórico ou na ficha dele — pra deixar sua nota."));
@@ -8276,56 +8345,32 @@ insert into public.owners (user_id)
           };
         }).filter(function (s) { return s.total > 1; }).sort(function (a, b) { return b.lastTs - a.lastTs; });
       }
-      var PROG_FILTERS = [["em dia", "Em dia"], ["encerrada", "Encerrada"], ["progresso", "Em progresso"], ["abandonado", "Abandonado"]];
       function progStatusLabel(st) {
         var map = { "em dia": "Em dia", "encerrada": "Encerrada", "progresso": "Em progresso", "abandonado": "Abandonado" };
         return map[st] || st;
       }
+      /* Séries em andamento: linhas pequenas — nome, quantos episódios já
+         foram e o seletor de andamento, sem grade de cartões nem filtros */
       function renderHubProgress() {
-        var pills = document.getElementById("hubProgPills");
         var body = document.getElementById("hubProgBody");
         if (!body) return;
-        var list = seriesProgressList();
-        if (pills) {
-          pills.innerHTML = "";
-          PROG_FILTERS.forEach(function (f) {
-            var n = list.filter(function (s) { return s.status === f[0]; }).length;
-            var b = document.createElement("button");
-            b.type = "button";
-            b.setAttribute("aria-pressed", state.progressFilter === f[0] ? "true" : "false");
-            b.appendChild(document.createTextNode(f[1] + " "));
-            var sn = document.createElement("span");
-            sn.className = "hp-n";
-            sn.textContent = n;
-            b.appendChild(sn);
-            b.addEventListener("click", function () { state.progressFilter = f[0]; renderHubProgress(); });
-            pills.appendChild(b);
-          });
-        }
         body.innerHTML = "";
+        var list = seriesProgressList();
         if (!list.length) {
-          body.appendChild(hubEmpty("Nenhuma série em andamento por aqui. Quando você começar uma série ou anime, o progresso episódio a episódio aparece nesta seção."));
+          body.appendChild(hubEmpty("Nenhuma série em andamento por aqui. Quando você começar uma série ou anime, ela aparece nesta listinha."));
           return;
         }
-        var shown = list.filter(function (s) { return s.status === state.progressFilter; });
-        if (!shown.length) {
-          body.appendChild(hubEmpty("Nenhuma série neste filtro agora. Troque o filtro ali em cima pra ver as outras."));
-          return;
-        }
-        var grid = document.createElement("div");
-        grid.className = "hub-grid";
-        shown.forEach(function (s) {
-          var wrap = document.createElement("div");
-          wrap.className = "prog-card-wrap";
-          var card = makePoster(s.sample);
-          var pc = card.querySelector(".pcat");
-          if (pc) pc.textContent = s.watched + " de " + s.total + " episódios assistidos";
-          var art = card.querySelector(".art");
-          var chip = document.createElement("span");
-          chip.className = "prog-left";
-          chip.textContent = s.remaining > 0 ? s.remaining + (s.remaining === 1 ? " restante" : " restantes") : "Tudo assistido";
-          if (art) art.appendChild(chip);
-          wrap.appendChild(card);
+        list.slice(0, 10).forEach(function (s) {
+          var line = document.createElement("div");
+          line.className = "series-line";
+          var meta = document.createElement("div"); meta.className = "sl-meta";
+          var nm = document.createElement("div"); nm.className = "sl-name"; nm.textContent = s.sample.name;
+          var sb2 = document.createElement("div"); sb2.className = "sl-sub";
+          sb2.textContent = s.watched + " de " + s.total + " episódios · "
+            + (s.remaining > 0 ? s.remaining + (s.remaining === 1 ? " restante" : " restantes") : "tudo assistido")
+            + " · " + progStatusLabel(s.status);
+          meta.appendChild(nm); meta.appendChild(sb2);
+          line.appendChild(meta);
           var sel = document.createElement("select");
           sel.className = "prog-status";
           sel.setAttribute("aria-label", "Andamento de " + s.sample.name);
@@ -8341,70 +8386,18 @@ insert into public.owners (user_id)
             else delete state.seriesStatus[s.base];
             renderHubProgress();
           });
-          wrap.appendChild(sel);
-          grid.appendChild(wrap);
+          line.appendChild(sel);
+          body.appendChild(line);
         });
-        body.appendChild(grid);
       }
-      function renderHubLibrary() {
-        var pills = document.getElementById("hubLibPills");
-        if (pills) {
-          pills.querySelectorAll("button").forEach(function (b) {
-            b.setAttribute("aria-pressed", b.getAttribute("data-lib") === state.libFilter ? "true" : "false");
-          });
-        }
-        var body = document.getElementById("hubLibBody");
-        if (!body) return;
-        body.innerHTML = "";
-        var map = {};
-        function add(ch) { if (ch && ch.url && !map[ch.url]) map[ch.url] = ch; }
-        Object.keys(state.favorites).forEach(function (u) { add(findItemByUrl(u)); });
-        Object.keys(state.ratings).forEach(function (u) {
-          var r = state.ratings[u];
-          add(hubItemFromSnapshot({ url: u, name: r.name, logo: r.logo, group: r.group }));
-        });
-        Object.keys(state.progress).forEach(function (u) {
-          var p = state.progress[u];
-          add(findItemByUrl(u) || { name: p.name || "Título", logo: p.logo || "", group: p.group || "", url: u, vod: true });
-        });
-        state.historyLog.forEach(function (e) { add(hubItemFromSnapshot(e)); });
-        var items = Object.keys(map).map(function (u) { return map[u]; });
-        var mine = state.libFilter === "personalizado";
-        var shown = items.filter(function (ch) { return mine ? !!ch.mine : !ch.mine; });
-        if (!shown.length) {
-          body.appendChild(hubEmpty(mine
-            ? "Nada personalizado por aqui. Nesta aba ficam os títulos do acervo pessoal — os que o dono sobe pro próprio servidor, na prateleira Meus filmes."
-            : "Sua biblioteca digital tá vazia. Favorite, avalie ou comece a assistir um título do catálogo pra ele entrar aqui."));
-          return;
-        }
-        var grid = document.createElement("div");
-        grid.className = "hub-grid";
-        shown.slice(0, 24).forEach(function (ch) {
-          var card = makePoster(ch);
-          var pc = card.querySelector(".pcat");
-          if (pc) pc.textContent = itemMetaLine(ch);
-          grid.appendChild(card);
-        });
-        body.appendChild(grid);
-      }
-      (function initLibPills() {
-        var pills = document.getElementById("hubLibPills");
-        if (!pills) return;
-        pills.querySelectorAll("button").forEach(function (b) {
-          b.addEventListener("click", function () {
-            state.libFilter = b.getAttribute("data-lib");
-            renderHubLibrary();
-          });
-        });
-      })();
       function renderProfileHub() {
         if (!document.getElementById("profileHub")) return;
         renderHubFavorites();
-        renderHubWatch();
+        renderHubContinue();
         renderHubHistory();
-        renderHubRatings();
         renderHubProgress();
-        renderHubLibrary();
+        renderHubWatch();
+        renderHubRatings();
       }
 
       /* ---------- Meu perfil: nome e avatar editáveis + assinatura do cliente ---------- */
