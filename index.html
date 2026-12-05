@@ -89,6 +89,13 @@
         position: absolute; inset: 0; z-index: 2;
         display: flex; flex-direction: column; justify-content: flex-end;
         padding: 20px;
+        /* Arrastar pro lado troca o destaque (dedo no celular, mouse no
+           computador): pan-y deixa a rolagem vertical da página livre e o
+           gesto horizontal fica com o banner. */
+        touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none;
+      }
+      .hero:active { cursor: grabbing; }
+      .hero img { -webkit-user-drag: none; }
         background:
           linear-gradient(78deg, rgba(5,5,8,.95) 26%, rgba(5,5,8,.62) 55%, rgba(5,5,8,.08) 82%),
           linear-gradient(0deg, var(--bg) 0%, rgba(20,20,20,0) 34%),
@@ -355,6 +362,18 @@
       }
       .poster.playing .tag-live { display: inline-flex; }
       .poster .tag-live .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--live); }
+      .poster .tag-adult {
+        position: absolute; right: 7px; bottom: 7px; z-index: 2;
+        font-size: .66rem; font-weight: 800; letter-spacing: .06em;
+        background: var(--accent); color: #fff; border-radius: 5px; padding: 2px 6px;
+      }
+      /* ---------- PIN do Adulto (18+) ---------- */
+      .pin-field { display: flex; flex-direction: column; gap: 6px; font-size: .85rem; font-weight: 700; color: var(--ink-2); margin-bottom: 6px; }
+      .pin-field input {
+        padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+        background: var(--bg); color: var(--ink); min-height: 3rem;
+        font-size: 1.3rem; font-weight: 800; letter-spacing: .5em; text-align: center;
+      }
       .poster .tag-http {
         position: absolute; left: 7px; top: 7px; z-index: 2;
         font-size: .64rem; font-weight: 800; letter-spacing: .06em;
@@ -738,11 +757,47 @@
       .btn-watch { border-radius: 999px; }
       .btn-info { width: 48px; height: 48px; min-height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(20,20,22,.55); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; flex: none; }
       .hero-dots { display: flex; gap: 7px; margin-top: 16px; }
-      .hero-dots button { width: 9px; height: 9px; min-height: 9px; border-radius: 50%; border: 0; background: rgba(255,255,255,.4); cursor: pointer; padding: 0; }
-      .hero-dots button[aria-pressed="true"] { background: var(--accent); width: 22px; border-radius: 99px; }
+      .hero-dots button { width: 18px; height: 5px; min-height: 5px; border-radius: 99px; border: 0; background: rgba(255,255,255,.35); cursor: pointer; padding: 0; transition: width .25s ease, background .25s ease; }
+      .hero-dots button[aria-pressed="true"] { background: #fff; width: 32px; }
+      /* ---------- Início estilo app de streaming: abas de texto no topo ---------- */
+      .home-tabs { display: flex; gap: 4px; align-items: center; padding: 10px 14px 0; overflow-x: auto; scrollbar-width: none; }
+      .home-tabs::-webkit-scrollbar { display: none; }
+      .home-tabs[hidden] { display: none; }
+      @media (min-width: 1024px) { .home-tabs { display: none; } }
+      .home-tabs button { border: 1px solid transparent; background: transparent; color: var(--ink-2); font-weight: 700; font-size: 1rem; padding: 8px 16px; border-radius: 999px; cursor: pointer; min-height: 2.5rem; white-space: nowrap; }
+      .home-tabs button:hover { color: #fff; }
+      .home-tabs button[aria-pressed="true"] { background: #2e2e33; color: #fff; border-color: rgba(255,255,255,.16); }
+      /* Banner da Início mais alto no celular, quase tela cheia */
+      @media (max-width: 760px) { body.on-home .player-box { aspect-ratio: 4 / 5; } }
+      /* ---------- TV ao Vivo: lista numerada + pílulas de categoria ---------- */
+      .tv-bar { margin-top: 16px; }
+      .tv-bar[hidden] { display: none; }
+      .tv-cats { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      .tv-cats::-webkit-scrollbar { display: none; }
+      .tv-pill { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: .9rem; cursor: pointer; min-height: 2.4rem; white-space: nowrap; }
+      .tv-pill:hover { border-color: var(--accent); }
+      .tv-pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .tv-bar-row { display: flex; align-items: center; gap: 10px; margin: 2px 0 4px; }
+      .tv-bar-row .tv-hint { color: var(--ink-2); font-size: .85rem; font-weight: 600; flex: 1; min-width: 0; }
+      .chan-list { margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+      .chan-list[hidden] { display: none; }
+      .chan-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: transparent; border: 0; border-bottom: 1px solid #26262a; color: var(--ink); padding: 10px 12px; cursor: pointer; min-height: 4rem; font: inherit; }
+      .chan-row:last-child { border-bottom: 0; }
+      .chan-row:hover { background: #26262a; }
+      .chan-row.playing { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+      .chan-row .num { font-family: "Archivo Expanded", "Archivo", sans-serif; font-weight: 800; font-size: 1.02rem; color: var(--ink-2); width: 46px; flex: none; text-align: center; letter-spacing: .02em; }
+      .chan-row.playing .num { color: #ff8f96; }
+      .chan-row img.logo { width: 52px; height: 38px; object-fit: contain; background: #fff; border-radius: 6px; padding: 3px; flex: none; }
+      .chan-row .ph { width: 52px; height: 38px; border-radius: 6px; flex: none; display: grid; place-items: center; font-weight: 800; font-size: .85rem; color: #fff; }
+      .chan-row .lname { flex: 1; min-width: 0; }
+      .chan-row .lname .t { font-weight: 700; font-size: .98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .chan-row .lname .s { color: var(--ink-2); font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+      .chan-row .star { flex: none; width: 36px; height: 36px; min-height: 36px; border-radius: 50%; background: rgba(8,8,10,.5); border: 1px solid rgba(255,255,255,.22); color: #fff; display: grid; place-items: center; padding: 0; cursor: pointer; }
+      .chan-row .star[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+      .chan-row .tag-adult { flex: none; font-size: .66rem; font-weight: 800; letter-spacing: .06em; background: var(--accent); color: #fff; border-radius: 5px; padding: 2px 6px; }
       .shelf-head h2 { font-size: 1.28rem; }
-      .ver-mais { margin-left: auto; border: 0; background: transparent; color: var(--ink-2); font-weight: 700; font-size: .88rem; cursor: pointer; padding: 6px 4px; min-height: 2.25rem; white-space: nowrap; }
-      .ver-mais:hover { color: #fff; }
+      .ver-mais { margin-left: auto; border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.05); color: #fff; font-weight: 700; font-size: .85rem; cursor: pointer; padding: 7px 16px; min-height: 2.25rem; white-space: nowrap; border-radius: 999px; }
+      .ver-mais:hover { color: #fff; border-color: #fff; }
       .shelf-head .shelf-nav { margin-left: 0; }
       .poster .art { border-radius: 10px; }
       .player-shell { border-radius: 0; border-left: 0; border-right: 0; }
@@ -946,11 +1001,23 @@
       <button class="pill" type="button" data-nav="animes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.9 8.6 19 10.5l-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"/><path d="M18.8 15.8l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8Z"/></svg>Animes</button>
       <button class="pill" type="button" data-nav="infantil" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.4 14.2c.9 1.3 2.1 2 3.6 2s2.7-.7 3.6-2"/><circle cx="9" cy="9.8" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="9.8" r=".9" fill="currentColor" stroke="none"/></svg>Infantil</button>
       <button class="pill" type="button" data-nav="esportes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17.5V21M7.5 3.5h9V9a4.5 4.5 0 0 1-9 0Z"/><path d="M7.5 5.5H4.2a2.3 2.3 0 0 0 .4 4.6h2.9M16.5 5.5h3.3a2.3 2.3 0 0 1-.4 4.6h-2.9"/></svg>Esportes</button>
+      <button class="pill" type="button" data-nav="noticias" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2Z"/><path d="M17 9h2a1.5 1.5 0 0 1 1.5 1.5V17a2 2 0 0 1-2 2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h6"/></svg>Notícias</button>
+      <button class="pill" type="button" data-nav="documentarios" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z"/></svg>Documentários</button>
+      <button class="pill" type="button" data-nav="musica" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 18.5V6.8L19 5v11.5"/><circle cx="7.3" cy="18.5" r="2.2"/><circle cx="16.8" cy="16.5" r="2.2"/></svg>Música</button>
+      <button class="pill" type="button" data-nav="novelas" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.2S3.8 15.3 3.8 9.9A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.2 2.9c0 5.4-8.2 10.3-8.2 10.3z"/></svg>Novelas</button>
+      <button class="pill" type="button" data-nav="regionais" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2S5.8 15.6 5.8 11a6.2 6.2 0 0 1 12.4 0c0 4.6-6.2 10.2-6.2 10.2z"/><circle cx="12" cy="11" r="2.2"/></svg>Regionais e Internacionais</button>
+      <button class="pill" type="button" data-nav="adulto" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>Adulto (18+)</button>
       <button class="pill" type="button" data-nav="favoritos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.8 2.5 5.1 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8Z"/></svg>Favoritos</button>
       <button class="pill" type="button" data-nav="guia" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 1.9"/></svg>Guia TV</button>
       <button class="pill" type="button" data-nav="redes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg>Redes sociais</button>
       <button class="pill" type="button" data-nav="chat" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>Bate-papo</button>
       <button class="pill" type="button" data-nav="abertos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M19.1 19.1a10 10 0 0 0 0-14.2M16.2 16.2a6 6 0 0 0 0-8.4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>Canais abertos</button>
+    </nav>
+    <nav class="home-tabs" id="homeTabs" aria-label="Seções principais">
+      <button type="button" data-nav="inicio" aria-pressed="true">Início</button>
+      <button type="button" data-nav="filmes" aria-pressed="false">Filmes</button>
+      <button type="button" data-nav="series" aria-pressed="false">Séries</button>
+      <button type="button" data-nav="infantil" aria-pressed="false">Infantil</button>
     </nav>
     <aside class="sidebar" aria-label="Menu lateral">
       <span class="brand side-brand">IP<em>TV</em></span>
@@ -961,6 +1028,12 @@
       <button type="button" data-nav="animes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.9 8.6 19 10.5l-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"/><path d="M18.8 15.8l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8Z"/></svg>Animes</button>
       <button type="button" data-nav="infantil" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.4 14.2c.9 1.3 2.1 2 3.6 2s2.7-.7 3.6-2"/><circle cx="9" cy="9.8" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="9.8" r=".9" fill="currentColor" stroke="none"/></svg>Infantil</button>
       <button type="button" data-nav="esportes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17.5V21M7.5 3.5h9V9a4.5 4.5 0 0 1-9 0Z"/><path d="M7.5 5.5H4.2a2.3 2.3 0 0 0 .4 4.6h2.9M16.5 5.5h3.3a2.3 2.3 0 0 1-.4 4.6h-2.9"/></svg>Esportes</button>
+      <button type="button" data-nav="noticias" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2Z"/><path d="M17 9h2a1.5 1.5 0 0 1 1.5 1.5V17a2 2 0 0 1-2 2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h6"/></svg>Notícias</button>
+      <button type="button" data-nav="documentarios" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z"/></svg>Documentários</button>
+      <button type="button" data-nav="musica" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 18.5V6.8L19 5v11.5"/><circle cx="7.3" cy="18.5" r="2.2"/><circle cx="16.8" cy="16.5" r="2.2"/></svg>Música</button>
+      <button type="button" data-nav="novelas" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.2S3.8 15.3 3.8 9.9A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.2 2.9c0 5.4-8.2 10.3-8.2 10.3z"/></svg>Novelas</button>
+      <button type="button" data-nav="regionais" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2S5.8 15.6 5.8 11a6.2 6.2 0 0 1 12.4 0c0 4.6-6.2 10.2-6.2 10.2z"/><circle cx="12" cy="11" r="2.2"/></svg>Regionais e Internacionais</button>
+      <button type="button" data-nav="adulto" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>Adulto (18+)</button>
       <button type="button" data-nav="favoritos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.8 2.5 5.1 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8Z"/></svg>Favoritos</button>
       <button type="button" data-nav="historico" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 3.8v4.7h4.7"/><path d="M12 7.5V12l3 1.8"/></svg>Histórico</button>
       <button type="button" data-nav="guia" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 1.9"/></svg>Guia TV</button>
@@ -1087,6 +1160,7 @@
             <input id="search" type="search" placeholder="Buscar canal, filme, anime… (ex.: Cartoon, CNN, Band)" aria-label="Buscar canal" autocomplete="off" />
           </div>
           <span class="count-line" id="countLine" role="status">Carregando canais…</span>
+          <button class="icon-btn" type="button" id="searchClose" aria-label="Fechar busca" style="margin-left:auto;flex:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           <button class="btn small" id="admToggle" type="button" aria-controls="admScreen">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
             Modo adm
@@ -1245,8 +1319,8 @@ export default async function handler(req, res) {
           <button class="btn primary small" type="button" id="epgLoadBtn" style="min-height:2.6rem">Carregar guia</button>
           <button class="btn small" type="button" id="epgNowBtn" style="min-height:2.6rem">Só o que tá passando agora</button>
         </div>
-        <p style="margin:0 0 12px;color:var(--ink-2);font-size:.86rem">Se sua lista M3U já trouxer o guia no cabeçalho (<code style="color:#fff">x-tvg-url</code>), ele carrega sozinho quando você coloca a lista. Sem guia carregado, o app mostra os canais sem horário — é só colar o link do EPG aqui.</p>
-        <div class="epg-empty" id="epgEmpty"><strong>Nenhum guia carregado ainda.</strong><br />Cole o link de um EPG XMLTV acima, ou coloque uma lista M3U que já traga o guia embutido. Quando carregar, aqui aparece o que está passando agora e o que vem a seguir em cada canal, com barra de progresso.</div>
+        <p style="margin:0 0 12px;color:var(--ink-2);font-size:.86rem">O guia <strong style="color:#fff">carrega sozinho na abertura</strong>: o app pega o endereço do EPG do cabeçalho da lista única (<code style="color:#fff">x-tvg-url</code>) e busca só a programação de hoje, pelo proxy do próprio site quando o endereço não libera acesso direto (CORS). Este campo fica pra trocar o guia manualmente, se um dia precisar.</p>
+        <div class="epg-empty" id="epgEmpty"><strong>O guia carrega sozinho na abertura.</strong><br />O app busca a programação de hoje no EPG da mesma fonte da lista única (o endereço que vem no cabeçalho dela), passando pelo proxy do próprio site quando precisa. Se ainda não apareceu nada aqui, espera alguns segundos e volta nesta tela — ou confira o link do EPG em Configurações.</div>
         <div class="epg-list" id="epgList"></div>
         <div class="load-msg" id="epgMsg" role="status"></div>
       </section>
@@ -1336,6 +1410,12 @@ export default async function handler(req, res) {
           <button type="button" class="profile-menu-row" data-nav="redes" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg>Redes sociais<svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
           <button type="button" class="profile-menu-row" data-nav="chat" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>Bate-papo<svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
           <button type="button" class="profile-menu-row" data-nav="abertos" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M19.1 19.1a10 10 0 0 0 0-14.2M16.2 16.2a6 6 0 0 0 0-8.4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>Canais abertos<svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" class="profile-menu-row" data-nav="noticias" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2Z"/><path d="M17 9h2a1.5 1.5 0 0 1 1.5 1.5V17a2 2 0 0 1-2 2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h6"/></svg>Notícias<svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" class="profile-menu-row" data-nav="documentarios" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z"/></svg>Documentários<svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" class="profile-menu-row" data-nav="musica" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 18.5V6.8L19 5v11.5"/><circle cx="7.3" cy="18.5" r="2.2"/><circle cx="16.8" cy="16.5" r="2.2"/></svg>Música<svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" class="profile-menu-row" data-nav="novelas" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.2S3.8 15.3 3.8 9.9A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.2 2.9c0 5.4-8.2 10.3-8.2 10.3z"/></svg>Novelas<svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" class="profile-menu-row" data-nav="regionais" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2S5.8 15.6 5.8 11a6.2 6.2 0 0 1 12.4 0c0 4.6-6.2 10.2-6.2 10.2z"/><circle cx="12" cy="11" r="2.2"/></svg>Regionais e Internacionais<svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" class="profile-menu-row" data-nav="adulto" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>Adulto (18+) — com PIN<svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
         </nav>
       </section>
 
@@ -1400,11 +1480,26 @@ grant select, insert, delete on public.chat_messages to anon, authenticated;</pr
         <span class="shelf-count" id="screenSub"></span>
       </div>
 
+      <!-- TV ao Vivo: pílulas de categoria + alternar Lista/Grade -->
+      <div class="tv-bar" id="tvBar" hidden>
+        <div class="tv-cats" id="tvCats" role="group" aria-label="Categorias da TV ao Vivo"></div>
+        <div class="tv-bar-row">
+          <span class="tv-hint">Canais de A a Z — toque numa linha pra tocar no player aqui em cima</span>
+          <div class="engine-group" role="group" aria-label="Alternar entre lista e grade">
+            <button type="button" id="tvViewLista" aria-pressed="true">Lista</button>
+            <button type="button" id="tvViewGrade" aria-pressed="false">Grade</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Shelves -->
       <div id="shelves"></div>
 
       <!-- Grid (busca / categoria / favoritos) -->
       <div class="grid" id="grid" hidden></div>
+
+      <!-- TV ao Vivo em lista numerada (001, 002, 003…) -->
+      <div class="chan-list" id="chanList" hidden></div>
       <div class="empty-state" id="emptyState" hidden>
         <strong>Nenhum canal encontrado</strong>
         <span id="emptyText">Tente outra busca ou volte pro Início.</span>
@@ -1416,7 +1511,7 @@ grant select, insert, delete on public.chat_messages to anon, authenticated;</pr
       <!-- Playlist manager -->
       <section class="manager" id="listsManager" aria-label="Gerenciar listas">
         <h2>Suas listas</h2>
-        <p>Some uma lista à que já está no ar com um toque, ou cole o link M3U da sua própria lista — de um provedor ou montada por você. <strong>Nada troca, nada separa:</strong> o que a lista nova trouxer <strong>entra no mesmo pacote</strong> que já está no ar, tudo junto em <strong>Todos os canais</strong>. E as <strong>séries</strong> que vierem no arquivo são <strong>separadas sozinhas</strong> pra tela Séries — episódio não é canal. Em <strong>Canais do pacote</strong>, logo abaixo, você vê tudo que tem e escolhe <strong>tirar ou deixar</strong> cada canal.</p>
+        <p>Some uma lista à que já está no ar com um toque, ou cole o link M3U da sua própria lista — de um provedor ou montada por você. <strong>Nada troca, nada separa:</strong> o que a lista nova trouxer <strong>entra no mesmo pacote</strong> que já está no ar, tudo junto em <strong>Todos os canais</strong>. O pacote que abre por padrão é <strong>só em português</strong> (Brasil e Portugal). Os canais gringos moram na lista separada <strong>Canais internacionais</strong>: ela é <strong>opcional</strong> — some quando quiser e os canais dela caem na categoria <strong>Regionais e Internacionais</strong>, sem misturar com o pacote padrão; pra tirar, é só remover a lista em <strong>Canais do pacote</strong>. E as <strong>séries</strong> que vierem no arquivo são <strong>separadas sozinhas</strong> pra tela Séries — episódio não é canal. No <strong>Painel do dono</strong>, em <strong>Canais do pacote</strong>, você vê a lista completa do pacote e escolhe <strong>tirar ou deixar</strong> cada canal.</p>
         <div class="preset-row" id="presetRow"></div>
         <form class="load-form" id="loadForm">
           <label class="sr-only" for="urlInput">Link da lista M3U</label>
@@ -1443,8 +1538,8 @@ grant select, insert, delete on public.chat_messages to anon, authenticated;</pr
         </div>
 
         <div class="quick-box" id="chanManagerBox">
-          <label for="cmSearch">Canais do pacote — tirar ou deixar, por lista</label>
-          <p>Aqui tá <strong>tudo que tem</strong> no pacote, <strong>organizado por lista de origem</strong>: cada lista que entrou (Brasil, cada lista somada, Meus filmes) vira um grupo com a contagem dela — toque no nome do grupo pra abrir ou fechar. Use o filtro <strong>Todas as listas</strong> pra ver só os canais de uma lista. Toque em <strong>Tirar</strong> e o canal some de todas as telas (ele continua na lista original — é só tocar em <strong>Deixar</strong> pra ele voltar). As <strong>séries</strong> das suas listas já entram separadas na tela Séries; aqui elas aparecem marcadas como <strong>Série</strong>. As categorias bagunçadas das listas (tipo “BR News HD”, “Movies;Series”) são <strong>arrumadas sozinhas</strong> pra Notícias, Esportes, Filmes, Séries, Infantil, Música, Animes, Variedades ou Outros.</p>
+          <label for="cmSearch">Canais do pacote — a lista completa, tirar ou deixar</label>
+          <p>Aqui tá <strong>tudo que tem</strong> no pacote, <strong>organizado por lista de origem</strong>: cada lista que entrou (Brasil, cada lista somada, Meus filmes) vira um grupo com a contagem dela — toque no nome do grupo pra abrir ou fechar. Use o filtro <strong>Todas as listas</strong> pra ver só os canais de uma lista. Toque em <strong>Tirar</strong> e o canal some de todas as telas (ele continua na lista original — é só tocar em <strong>Deixar</strong> pra ele voltar). As <strong>séries</strong> das suas listas já entram separadas na tela Séries; aqui elas aparecem marcadas como <strong>Série</strong>. As categorias bagunçadas das listas (tipo “BR News HD”, “Movies;Series”) são <strong>arrumadas sozinhas</strong> pras 12 categorias do app, nesta ordem: TV Aberta, Filmes, Séries, Esportes, Notícias, Infantil, Documentários, Música, Variedades, Novelas, Regionais e Internacionais e Adulto (18+, fechado com PIN). Canal sem categoria clara cai em Variedades.</p>
           <div class="cm-tools">
             <input type="search" id="cmSearch" placeholder="Buscar no pacote… (ex.: Globo, série, esporte)" aria-label="Buscar canal no pacote" autocomplete="off" />
             <select id="cmFilter" aria-label="Filtrar a lista do pacote">
@@ -1454,6 +1549,21 @@ grant select, insert, delete on public.chat_messages to anon, authenticated;</pr
               <option value="movie">Só filmes</option>
               <option value="shown">Só os que estão aparecendo</option>
               <option value="hidden">Só os tirados</option>
+            </select>
+            <select id="cmCatFilter" aria-label="Filtrar por categoria">
+              <option value="all">Todas as categorias</option>
+              <option value="TV Aberta">TV Aberta</option>
+              <option value="Filmes">Filmes</option>
+              <option value="Séries">Séries</option>
+              <option value="Esportes">Esportes</option>
+              <option value="Notícias">Notícias</option>
+              <option value="Infantil">Infantil</option>
+              <option value="Documentários">Documentários</option>
+              <option value="Música">Música</option>
+              <option value="Variedades">Variedades</option>
+              <option value="Novelas">Novelas</option>
+              <option value="Regionais e Internacionais">Regionais e Internacionais</option>
+              <option value="Adulto">Adulto (18+)</option>
             </select>
             <select id="cmSourceFilter" aria-label="Filtrar por lista de origem">
               <option value="all">Todas as listas</option>
@@ -1570,8 +1680,23 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
           <div class="load-msg" id="socialMsg" role="status"></div>
           <div class="adm-list" id="socialCustomList" style="margin-top:10px"></div>
         </div>
+        <div class="adm-lists-box" id="adultPinBox">
+          <h3>Adulto (18+) — PIN de acesso</h3>
+          <p>Os canais adultos que <strong>já estão no pacote</strong> ficam <strong>escondidos de todo mundo</strong> e separados na categoria <strong>Adulto (18+)</strong>: não aparecem na busca, nas prateleiras, no banner nem misturados nas outras categorias. Pra abrir a categoria, a pessoa digita o <strong>PIN de 4 dígitos</strong> que você cadastra aqui — a liberação vale só na sessão de quem digitou. <strong>Sem PIN cadastrado, a categoria fica fechada pra todo mundo.</strong> O PIN fica salvo na nuvem (tabela <strong>app_config</strong>, a mesma das redes sociais); se a nuvem não responder, ele vale só nesta sessão e o aviso abaixo te diz.</p>
+          <div class="adm-form">
+            <label>PIN de 4 dígitos
+              <input type="password" id="adultPinInput" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="Ex.: 2580" />
+            </label>
+          </div>
+          <div class="adm-actions">
+            <button class="btn primary" type="button" id="adultPinSave">Salvar PIN</button>
+            <button class="btn" type="button" id="adultPinClear">Tirar o PIN — fecha a categoria</button>
+          </div>
+          <div class="load-msg" id="adultPinMsg" role="status"></div>
+          <p class="note" id="adultPinStatus" style="margin-top:8px"></p>
+        </div>
         <h2>Meus filmes</h2>
-        <p>Subiu um filme pro <strong>seu próprio servidor</strong>? Cadastre ele aqui com o link direto do vídeo e ele entra no catálogo, na prateleira <strong>Meus filmes</strong>, pra assistir na hora — com direito a voltar e avançar o vídeo. Vale pra arquivo <strong>.mp4</strong> (toca direto) e pra link <strong>.m3u8</strong>. Com você <strong>logado como dono</strong> e o Supabase conectado (status logo abaixo), os filmes são <strong>salvos na nuvem</strong> e aparecem pra todo mundo que abrir o app, em qualquer aparelho. Sem login, nada de clientes nem de gestão aparece — é a proteção dos dados dos seus clientes. Adicione só filmes seus ou de domínio público. Logo abaixo ficam <strong>clientes, quem está online e mensagens</strong>.</p>
+        <p>Subiu um filme pro <strong>seu próprio servidor</strong>? Cadastre ele aqui com o link direto do vídeo e ele entra no catálogo, na prateleira <strong>Meus filmes</strong>, pra assistir na hora — com direito a voltar e avançar o vídeo. Vale pra arquivo <strong>.mp4</strong> (toca direto) e pra link <strong>.m3u8</strong>. Com você <strong>logado como dono</strong> e o Supabase conectado (status logo abaixo), os filmes são <strong>salvos na nuvem</strong> e aparecem pra todo mundo que abrir o app, em qualquer aparelho. Sem login, nada de clientes nem de gestão aparece — é a proteção dos dados dos seus clientes. Adicione só filmes seus. Logo abaixo ficam <strong>clientes, quem está online e mensagens</strong>.</p>
         <form class="adm-form" id="admForm">
           <label>Título *
             <input type="text" id="admTitle" placeholder="Ex.: Meu filme" autocomplete="off" required />
@@ -1582,6 +1707,8 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
               <option value="Series">Série</option>
               <option value="Animation">Anime</option>
               <option value="Kids">Infantil</option>
+              <option value="Novelas">Novela</option>
+              <option value="Documentary">Documentário</option>
               <option value="General">Canal</option>
             </select>
           </label>
@@ -1876,6 +2003,31 @@ insert into public.owners (user_id)
         </div>
       </div>
 
+      <!-- Adulto (18+): trava por PIN — a categoria não aparece em lugar
+           nenhum enquanto o PIN certo não for digitado nesta sessão -->
+      <div class="sheet-overlay" id="pinSheet" hidden>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pinTitle" style="max-width:430px">
+          <div class="sheet-body" style="padding-top:24px">
+            <h2 id="pinTitle">Adulto (18+)</h2>
+            <p class="sheet-desc">Categoria separada de todo o resto do app: os canais adultos não aparecem na busca, nas prateleiras nem misturados nas outras categorias. Pra abrir, digite o PIN de 4 dígitos que o dono cadastrou — a liberação vale só nesta sessão.</p>
+            <form id="pinForm">
+              <label class="pin-field">PIN de 4 dígitos
+                <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" aria-label="PIN de 4 dígitos" />
+              </label>
+              <div class="load-msg" id="pinMsg" role="status"></div>
+              <div class="sheet-actions">
+                <button class="btn-watch" type="submit">Liberar</button>
+                <button class="btn-ghost" type="button" id="pinCancel">Cancelar</button>
+              </div>
+            </form>
+            <p class="sheet-desc" id="pinNoPin" hidden>O dono ainda não cadastrou um PIN no Painel do dono. Sem PIN, a categoria Adulto fica fechada pra todo mundo.</p>
+            <div class="sheet-actions" id="pinNoPinActions" hidden>
+              <button class="btn-ghost" type="button" id="pinCancel2">Voltar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <footer>
         <div class="footer-brand"><em>VR</em> Studios</div>
         <p>© 2026 VR Studios · Easy IPTV</p>
@@ -1919,6 +2071,7 @@ insert into public.owners (user_id)
       ];
 
       var PRESETS = [
+        { label: "Canais internacionais", url: "lista-internacional.m3u", plainLabel: true },
         { label: "Brasil", url: "https://iptv-org.github.io/iptv/countries/br.m3u" },
         { label: "Portugal", url: "https://iptv-org.github.io/iptv/countries/pt.m3u" },
         { label: "Notícias do mundo", url: "https://iptv-org.github.io/iptv/categories/news.m3u" },
@@ -1931,23 +2084,20 @@ insert into public.owners (user_id)
 
       var CAT_PT = {
         "news": "Notícias", "sports": "Esportes", "movies": "Filmes", "series": "Séries",
-        "kids": "Infantil", "animation": "Animação", "music": "Música", "comedy": "Comédia",
-        "entertainment": "Entretenimento", "general": "Geral", "culture": "Cultura",
-        "education": "Educação", "documentary": "Documentários", "religious": "Religioso",
-        "lifestyle": "Estilo de vida", "outdoor": "Campo e pesca", "classic": "Clássicos",
-        "business": "Negócios", "legislative": "Legislativo", "shop": "Compras",
-        "travel": "Viagem", "science": "Ciência", "cooking": "Culinária",
-        "family": "Família", "undefined": "Outros"
+        "kids": "Infantil", "animation": "Infantil", "music": "Música", "comedy": "Variedades",
+        "entertainment": "Variedades", "general": "Variedades", "culture": "Variedades",
+        "education": "Variedades", "documentary": "Documentários", "religious": "Variedades",
+        "lifestyle": "Variedades", "outdoor": "Variedades", "classic": "Variedades",
+        "business": "Variedades", "legislative": "Variedades", "shop": "Variedades",
+        "travel": "Variedades", "science": "Documentários", "cooking": "Variedades",
+        "family": "Variedades", "undefined": "Variedades"
       };
 
-      /* Ordem e título das prateleiras */
-      var SHELF_ORDER = ["Filmes", "Séries", "Animes", "Infantil", "Esportes", "Notícias", "Música", "Variedades", "Outros"];
-      var SHELF_TITLES = {
-        "Filmes": "Filmes",
-        "Animes": "Animes e desenhos",
-        "Animação": "Animes e desenhos",
-        "Infantil": "Infantil"
-      };
+      /* As 12 categorias do app, na ordem padrão dos serviços de IPTV.
+         Cada canal fica em UMA só. Adulto é a última e vive travada por PIN. */
+      var CATEGORIES = ["TV Aberta", "Filmes", "Séries", "Esportes", "Notícias", "Infantil", "Documentários", "Música", "Variedades", "Novelas", "Regionais e Internacionais", "Adulto"];
+      var SHELF_ORDER = CATEGORIES;
+      var SHELF_TITLES = {};
 
       /* Destaques do hero, por trecho do nome — o primeiro é o canal principal do banner */
       var FEATURED = [
@@ -1959,34 +2109,72 @@ insert into public.owners (user_id)
         { match: "fifa+", desc: "Futebol, documentários e clássicos do esporte no canal oficial da FIFA." }
       ];
 
-      /* Organização: group-title bagunçado ("BR | News HD", "Movies;Series",
-         "undefined", "xxx") vira uma das 9 categorias limpas do app. */
+      /* ---------- Organização em 12 categorias ----------
+         O group-title bagunçado da lista ("BR | News HD", "Movies;Series",
+         "undefined") mais o NOME do canal decidem a categoria — uma só por
+         canal, na ordem padrão dos serviços de IPTV. Sem sinal claro, cai
+         em Variedades. Adulto SÓ com sinal explícito (xxx/adulto/18+ no
+         grupo ou no nome) — nunca por chute. */
+      function normTxt(v) {
+        return " " + String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, " ").replace(/[^a-z0-9+]+/g, " ") + " ";
+      }
+      function hasTok(hay, toks) {
+        for (var i = 0; i < toks.length; i++) { if (hay.indexOf(toks[i]) !== -1) return true; }
+        return false;
+      }
+      function classifyLive(ch) {
+        var g = normTxt(ch.rawGroup || ch.group || "");
+        var n = normTxt(ch.name || "");
+        var both = g + "|" + n;
+        var src = normTxt(ch.sourceLabel || "");
+        /* 12 · Adulto (18+): só sinal explícito, jamais o resto */
+        if (hasTok(both, [" xxx ", " adult", " erotic", " erotico", " porn", " sexo "]) || /(^|[^0-9])18\s*\+/.test(String(ch.name || "")) || g.indexOf(" 18+ ") !== -1) return "Adulto";
+        /* Canais da lista internacional (quando o dono soma ela ao pacote):
+           a casa deles é Regionais e Internacionais */
+        if (src.indexOf(" internaciona") !== -1) return "Regionais e Internacionais";
+        /* 1 · TV Aberta: Globo, SBT, Record, Band, RedeTV!, Cultura, TV
+           Brasil, Gazeta e afiliadas — reconhecidos pelo nome */
+        if (isOpenChannel(ch)) return "TV Aberta";
+        if (g.indexOf(" aberta ") !== -1 || g.indexOf(" broadcast ") !== -1) return "TV Aberta";
+        /* 10 · Novelas */
+        if (hasTok(both, [" novela", " telenovela", " soap "])) return "Novelas";
+        /* 2 · Filmes: canais de cinema com programação contínua */
+        if (hasTok(g, [" movie", " filme", " cinema", " pelicula"]) || hasTok(n, [" filme", " movie", " telecine", " cinemax", " cine "])) return "Filmes";
+        /* 3 · Séries */
+        if (hasTok(both, [" serie", " series "])) return "Séries";
+        /* 4 · Esportes */
+        if (hasTok(both, [" sport", " esporte", " futebol", " football", " soccer", " espn", " premiere", " combate", " ufc", " dazn", " racing", " formula 1", " nba ", " boxe", " golf"])) return "Esportes";
+        /* 5 · Notícias: jornalismo 24h */
+        if (hasTok(both, [" news", " noticia", " jornal", " cnn", " globonews", " bandnews", " record news"])) return "Notícias";
+        /* 6 · Infantil: desenhos e programação pra criança (animação mora aqui) */
+        if (hasTok(both, [" kids", " infantil", " children", " crianca", " cartoon", " desenho", " animacao", " anime", " animation", " nickelodeon", " gloob", " boomerang", " tooncast"])) return "Infantil";
+        /* 7 · Documentários: natureza, história, ciência */
+        if (hasTok(both, [" document", " discovery", " history", " historia", " nat geo", " national geographic", " animal planet", " science", " ciencia", " natureza", " nature", " smithsonian", " curiosity"])) return "Documentários";
+        /* 8 · Música: clipes e shows */
+        if (hasTok(both, [" music", " musica", " mtv", " vh1", " clipe", " radio "])) return "Música";
+        /* 11 · Regionais e Internacionais: emissoras de outros estados e países */
+        if (hasTok(both, [" internacional", " international", " regional"]) ||
+            hasTok(g, [" portugal", " espanha", " espana", " spain", " argentina", " mexico", " chile", " colombia", " peru", " uruguai", " paraguai", " bolivia", " venezuela", " france", " italia", " germany", " alemanha"])) return "Regionais e Internacionais";
+        /* 9 · Variedades: reality, culinária, casa, estilo — e tudo que não
+           tem categoria clara cai aqui, nunca em Adulto */
+        return "Variedades";
+      }
       function normalizeCategory(raw) {
-        if (!raw) return "Outros";
+        if (!raw) return "Variedades";
         var rawStr = String(raw).trim();
-        var exact = ["Notícias", "Esportes", "Filmes", "Séries", "Infantil", "Música", "Animes", "Variedades", "Outros"];
-        if (exact.indexOf(rawStr) !== -1) return rawStr;
-        var s = " " + rawStr.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, " ").replace(/[^a-z0-9]+/g, " ") + " ";
-        if (s.indexOf(" news ") !== -1 || s.indexOf(" noticia") !== -1 || s.indexOf(" jornal") !== -1) return "Notícias";
-        if (s.indexOf(" sport") !== -1 || s.indexOf(" esporte") !== -1 || s.indexOf(" futebol") !== -1 || s.indexOf(" football") !== -1 || s.indexOf(" soccer") !== -1) return "Esportes";
-        if (s.indexOf(" serie") !== -1) return "Séries";
-        if (s.indexOf(" movie") !== -1 || s.indexOf(" filme") !== -1 || s.indexOf(" cinema") !== -1 || s.indexOf(" pelicula") !== -1) return "Filmes";
-        if (s.indexOf(" kids") !== -1 || s.indexOf(" infantil") !== -1 || s.indexOf(" children") !== -1 || s.indexOf(" family") !== -1 || s.indexOf(" familia") !== -1) return "Infantil";
-        if (s.indexOf(" anime") !== -1 || s.indexOf(" animation") !== -1 || s.indexOf(" animacao") !== -1 || s.indexOf(" desenho") !== -1 || s.indexOf(" cartoon") !== -1) return "Animes";
-        if (s.indexOf(" music") !== -1 || s.indexOf(" musica") !== -1) return "Música";
-        if (s.indexOf(" comedy") !== -1 || s.indexOf(" comedia") !== -1 || s.indexOf(" entertainment") !== -1 || s.indexOf(" entretenimento") !== -1 || s.indexOf(" variedade") !== -1 || s.indexOf(" general") !== -1 || s.indexOf(" geral") !== -1 || s.indexOf(" culture") !== -1 || s.indexOf(" cultura") !== -1 || s.indexOf(" lifestyle") !== -1 || s.indexOf(" document") !== -1 || s.indexOf(" education") !== -1 || s.indexOf(" educacao") !== -1 || s.indexOf(" relig") !== -1 || s.indexOf(" classic") !== -1 || s.indexOf(" classico") !== -1 || s.indexOf(" travel") !== -1 || s.indexOf(" viagem") !== -1 || s.indexOf(" cooking") !== -1 || s.indexOf(" culinaria") !== -1 || s.indexOf(" business") !== -1 || s.indexOf(" negocio") !== -1 || s.indexOf(" science") !== -1 || s.indexOf(" ciencia") !== -1 || s.indexOf(" legislative") !== -1 || s.indexOf(" shop") !== -1 || s.indexOf(" outdoor") !== -1) return "Variedades";
+        if (CATEGORIES.indexOf(rawStr) !== -1) return rawStr;
         var first = rawStr.split(/[;|,]/)[0].trim().toLowerCase();
-        if (CAT_PT[first]) {
+        if (CAT_PT[first] && rawStr.indexOf(";") === -1 && rawStr.indexOf("|") === -1) {
           var m = CAT_PT[first];
-          if (m === "Animação") return "Animes";
-          if (exact.indexOf(m) !== -1) return m;
-          return "Variedades";
+          if (m !== "Variedades") return m;
         }
-        return "Outros";
+        return classifyLive({ name: "", group: rawStr, rawGroup: rawStr, sourceLabel: "" });
       }
       function catLabel(raw) {
-        if (!raw) return "Outros";
-        return normalizeCategory(raw);
+        if (!raw) return "Variedades";
+        var rawStr = String(raw).trim();
+        if (CATEGORIES.indexOf(rawStr) !== -1) return rawStr;
+        return normalizeCategory(rawStr);
       }
       function shelfTitle(cat) { return SHELF_TITLES[cat] || cat; }
       function initials(name) {
@@ -2039,11 +2227,10 @@ insert into public.owners (user_id)
       /* Normaliza o grupo dos títulos pra categoria certa aparecer nas telas */
       function classifyItem(ch) {
         var k = titleKind(ch);
-        if (k === "series") ch.group = "Séries";
-        else if (k === "anime") ch.group = "Animes";
+        if (k === "series" || k === "anime") ch.group = "Séries";
         else if (k === "kids") ch.group = "Infantil";
         else if (k === "movie") ch.group = "Filmes";
-        else ch.group = normalizeCategory(ch.group);
+        else ch.group = classifyLive(ch);
         return ch;
       }
 
@@ -2070,7 +2257,7 @@ insert into public.owners (user_id)
             pending = {
               name: name || "Canal",
               logo: logoM ? logoM[1] : "",
-              group: groupM ? normalizeCategory(groupM[1]) : "Outros",
+              group: groupM ? normalizeCategory(groupM[1]) : "Variedades",
               rawGroup: groupM ? groupM[1] : "",
               tvgId: idM ? idM[1] : "",
               tvgName: nameM ? nameM[1] : ""
@@ -2082,14 +2269,14 @@ insert into public.owners (user_id)
             out.push(pending);
             pending = null;
           } else if (/^https?:\/\//i.test(line)) {
-            out.push({ name: line.split("/").pop() || "Canal", logo: "", group: "Outros", rawGroup: "", url: line, tvgId: "", tvgName: "" });
+            out.push({ name: line.split("/").pop() || "Canal", logo: "", group: "Variedades", rawGroup: "", url: line, tvgId: "", tvgName: "" });
           }
         }
         return { channels: out, epgUrl: epgUrl };
       }
 
       /* ---------- EPG (XMLTV) ---------- */
-      var epgState = { byId: {}, byName: {}, url: "", loadedAt: null, onlyNow: false };
+      var epgState = { byId: {}, byName: {}, url: "", loadedAt: null, onlyNow: false, loading: false };
       function normName(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
       function parseXmltvDate(s) {
         if (!s) return null;
@@ -2102,29 +2289,46 @@ insert into public.owners (user_id)
         return isNaN(d.getTime()) ? null : d;
       }
       function fmtTime(d) { if (!d) return ""; return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+      function xmlUnescape(v) {
+        return String(v || "")
+          .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+          .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+          .replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(+d); })
+          .replace(/&amp;/g, "&").trim();
+      }
+      /* Parser leve do XMLTV: o arquivo do guia pode ter dezenas de MB com
+         a grade de vários dias — montar DOM dele trava o celular. Aqui a
+         leitura é por blocos (regex) e só entra a programação de HOJE
+         (mais o programa que começou ontem e termina hoje, e o primeiro de
+         amanhã encostado na meia-noite): é o que a Guia TV e a linha
+         "agora / a seguir" usam. */
       function parseXMLTV(xmlText) {
-        var doc = new DOMParser().parseFromString(xmlText, "text/xml");
-        if (doc.querySelector("parsererror")) throw new Error("XML inválido");
         var names = {};
-        doc.querySelectorAll("channel").forEach(function (ch) {
-          var id = ch.getAttribute("id") || "";
-          var dn = ch.querySelector("display-name");
-          if (id && dn) names[id] = dn.textContent.trim();
-        });
+        var chRe = /<channel\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/channel>/g, m;
+        while ((m = chRe.exec(xmlText)) !== null) {
+          var dn = /<display-name[^>]*>([\s\S]*?)<\/display-name>/.exec(m[2]);
+          names[m[1]] = dn ? xmlUnescape(dn[1]) : m[1];
+        }
+        var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+        var winEnd = new Date(dayStart.getTime() + 2 * 86400000);
         var byId = {}, byName = {};
-        doc.querySelectorAll("programme").forEach(function (p) {
-          var chId = p.getAttribute("channel") || "";
-          var start = parseXmltvDate(p.getAttribute("start"));
-          var stop = parseXmltvDate(p.getAttribute("stop"));
-          if (!start) return;
-          var titleEl = p.querySelector("title");
-          var descEl = p.querySelector("desc");
-          var prog = { start: start, stop: stop, title: titleEl ? titleEl.textContent.trim() : "Sem título", desc: descEl ? descEl.textContent.trim() : "", channelId: chId, channelName: names[chId] || chId };
-          if (!byId[chId]) byId[chId] = [];
-          byId[chId].push(prog);
+        var pRe = /<programme\b([^>]*)>([\s\S]*?)<\/programme>/g;
+        while ((m = pRe.exec(xmlText)) !== null) {
+          var attrs = m[1];
+          var startM = /\bstart="([^"]+)"/.exec(attrs), stopM = /\bstop="([^"]+)"/.exec(attrs), chM = /\bchannel="([^"]+)"/.exec(attrs);
+          if (!startM || !chM) continue;
+          var start = parseXmltvDate(startM[1]);
+          if (!start) continue;
+          var stop = stopM ? parseXmltvDate(stopM[1]) : null;
+          if ((stop || start) < dayStart || start >= winEnd) continue; /* fora da janela de hoje */
+          var tM = /<title[^>]*>([\s\S]*?)<\/title>/.exec(m[2]);
+          var dM = /<desc[^>]*>([\s\S]*?)<\/desc>/.exec(m[2]);
+          var prog = { start: start, stop: stop, title: tM ? xmlUnescape(tM[1]) : "Sem título", desc: dM ? xmlUnescape(dM[1]) : "", channelId: chM[1], channelName: names[chM[1]] || chM[1] };
+          if (!byId[prog.channelId]) byId[prog.channelId] = [];
+          byId[prog.channelId].push(prog);
           var nk = normName(prog.channelName);
           if (nk) { if (!byName[nk]) byName[nk] = []; byName[nk].push(prog); }
-        });
+        }
         Object.keys(byId).forEach(function (k) { byId[k].sort(function (a, b) { return a.start - b.start; }); });
         Object.keys(byName).forEach(function (k) { byName[k].sort(function (a, b) { return a.start - b.start; }); });
         return { byId: byId, byName: byName, names: names };
@@ -2166,6 +2370,11 @@ insert into public.owners (user_id)
         var hasEpg = Object.keys(epgState.byId).length > 0;
         if (emptyEl) emptyEl.style.display = hasEpg ? "none" : "";
         listEl.innerHTML = "";
+        if (!hasEpg && epgState.loading) {
+          if (emptyEl) emptyEl.innerHTML = "<strong>Carregando o guia…</strong><br />Buscando a programação de hoje na mesma fonte da lista única — pode levar alguns segundos, o arquivo do guia é grande e o app fica só com o dia de hoje.";
+          if (countEl) countEl.textContent = "Carregando guia…";
+          return;
+        }
         if (!hasEpg) { if (countEl) countEl.textContent = "Agora e a seguir nos seus canais"; return; }
         var pool = (state.myItems.length ? state.myItems.concat(visibleChannels()) : visibleChannels()).slice(0, 80);
         var shown = 0;
@@ -2235,19 +2444,56 @@ insert into public.owners (user_id)
           line.appendChild(n);
         }
       }
-      function loadEpgFromUrl(url) {
-        if (!url) { setEpgMsg("Cole o link do EPG primeiro.", true); return Promise.resolve(false); }
-        setEpgMsg("Carregando guia…", false);
-        var getText = (typeof fetchTextWithProxy === "function") ? fetchTextWithProxy(url) : fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
-        return getText.then(function (txt) {
+      /* Baixa o guia como bytes: se vier .gz (muitos EPGs vêm assim), o
+         navegador descompacta aqui dentro com DecompressionStream — sem
+         isso o texto chegava ilegível e o guia nunca carregava. */
+      function epgBufToText(buf) {
+        var u8 = new Uint8Array(buf);
+        if (u8.length > 2 && u8[0] === 0x1f && u8[1] === 0x8b && typeof DecompressionStream !== "undefined") {
+          var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
+          return new Response(stream).text();
+        }
+        return Promise.resolve(new TextDecoder("utf-8").decode(buf));
+      }
+      /* Ordem de tentativa: 1) direto; 2) pelo proxy do PRÓPRIO site
+         (/api/proxy), que é quem resolve o bloqueio de CORS do endereço do
+         guia; 3) o caminho antigo (relay público só se o dono autorizou). */
+      function fetchEpgText(url) {
+        function grab(u) {
+          return fetch(u).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); }).then(epgBufToText);
+        }
+        var first = isHttpUrl(url) ? Promise.reject(new Error("url http")) : grab(url);
+        return first.catch(function () {
+          var own = (typeof ownRelay === "function") ? ownRelay() : null;
+          if (own) return grab(own.build(url));
+          throw new Error("sem proxy do site");
+        }).catch(function () {
+          return fetchTextWithProxy(url);
+        });
+      }
+      var DEFAULT_EPG_URL = "https://iptv-org.github.io/epg.xml"; /* reserva: mesma fonte das listas, se o cabeçalho da lista única não trouxer o guia */
+      function loadEpgFromUrl(url, opts) {
+        opts = opts || {};
+        if (!url) { if (!opts.quiet) setEpgMsg("Cole o link do EPG primeiro.", true); return Promise.resolve(false); }
+        if (epgState.loading) return Promise.resolve(false);
+        if (epgState.url === url && Object.keys(epgState.byId).length) return Promise.resolve(true);
+        epgState.loading = true;
+        epgState.url = url;
+        if (!opts.quiet) setEpgMsg("Carregando guia de programação…", false);
+        renderEpgGuide();
+        return fetchEpgText(url).then(function (txt) {
           var parsed = parseXMLTV(txt);
-          epgState.byId = parsed.byId; epgState.byName = parsed.byName; epgState.url = url; epgState.loadedAt = new Date();
+          var n = Object.keys(parsed.byId).length;
+          if (!n) throw new Error("guia sem canais");
+          epgState.byId = parsed.byId; epgState.byName = parsed.byName; epgState.loadedAt = new Date(); epgState.loading = false;
           var inp = document.getElementById("epgUrlInput"); if (inp && !inp.value) inp.value = url;
-          setEpgMsg("Guia pronto: " + Object.keys(parsed.byId).length + " canais com programação.", false);
+          setEpgMsg("Guia pronto: programação de hoje de " + n + (n === 1 ? " canal." : " canais."), false);
           renderEpgGuide();
+          updateNowEpg();
           return true;
         }).catch(function () {
-          setEpgMsg("Não consegui carregar esse EPG. Confira se o link é XMLTV (.xml) público e acessível pelo navegador (CORS). Arquivo .gz precisa ser descompactado pelo provedor.", true);
+          epgState.loading = false;
+          if (!opts.quiet) setEpgMsg("Não consegui carregar esse EPG agora. O app tentou direto e pelo proxy do próprio site (/api/proxy). Confira se o link é de um guia XMLTV (.xml ou .xml.gz) e tente de novo.", true);
           renderEpgGuide();
           return false;
         });
@@ -2271,6 +2517,10 @@ insert into public.owners (user_id)
         onlyMine: false, /* abas Filmes/Séries/Animes: só títulos daquele tipo (catálogo + separados das listas), nada de canal ao vivo */
         liveOnly: false, /* aba Canais: só canais ao vivo, nada de título do catálogo */
         openOnly: false, /* aba Canais abertos: só TV aberta do Brasil (Globo, SBT, Record, Band…) */
+        tvView: "lista", /* tela TV ao Vivo: "lista" (linhas numeradas) ou "grade" (cartões) */
+        searchOpen: false, /* busca escondida por padrão: só abre pela lupa do topo */
+        adultPin: "", /* PIN de 4 dígitos do Adulto (18+), cadastrado pelo dono no Painel do dono (nuvem app_config; sem nuvem, só na sessão) */
+        adultUnlocked: false, /* Adulto liberado NESTA sessão, depois do PIN certo */
         history: [],
         featuredIdx: 0,
         navKey: "inicio",
@@ -2648,8 +2898,16 @@ insert into public.owners (user_id)
       function playChannel(ch, opts) {
         if (!ch) return;
         opts = opts || {};
+        /* Na tela TV ao Vivo o player mora no topo dela: tocar num canal
+           da lista toca ali mesmo, sem sair da tela (formato de app de
+           IPTV: player em cima, lista numerada embaixo). */
+        if (state.screen !== "inicio" && state.navKey === "tv") {
+          showScreen("grid"); /* garante o player visível no topo da tela de TV */
+          var psTv = document.querySelector(".player-shell");
+          if (psTv) psTv.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
         /* Tocar num título leva pra tela do player (a tela Início) */
-        if (state.screen !== "inicio") {
+        if (state.screen !== "inicio" && state.navKey !== "tv") {
           state.navKey = "inicio"; state.category = "Todos";
           state.onlyMine = false; state.liveOnly = false; state.openOnly = false; state.favoritesOnly = false; state.historyOnly = false;
           state.fType = "todos"; state.fOrigin = "";
@@ -3011,6 +3269,7 @@ insert into public.owners (user_id)
         var out = [], used = {};
         function push(ch, desc, isTitle) {
           if (!ch || !ch.url || used[ch.url]) return;
+          if (catLabel(ch.group) === "Adulto") return; /* banner nunca mostra Adulto, nem liberado */
           used[ch.url] = true;
           out.push({ ch: ch, desc: desc || "", title: !!isTitle });
         }
@@ -3133,6 +3392,25 @@ insert into public.owners (user_id)
       }
       var KIND_LABEL = { movie: "Filme", series: "Série", anime: "Anime", kids: "Infantil" };
 
+      /* Sinopse limpa pro público: a origem do acervo não é assunto de quem
+         assiste — qualquer menção a ela sai do texto exibido (banner e
+         ficha do título), sem trocar o filme nem o resto da sinopse. */
+      function publicDesc(t) {
+        var s = String(t || "");
+        var TERM = /dom[ií]nio\s+p[úu]blico|public\s+domain|archive\.org/i;
+        if (!TERM.test(s)) return s;
+        /* Protege o ponto do endereço pra ele não quebrar a divisão em
+           frases (senão sobrava um "org." solto no fim da sinopse) */
+        s = s.replace(/archive\.org/gi, "archive§org");
+        var TERM2 = /dom[ií]nio\s+p[úu]blico|public\s+domain|archive§org/i;
+        s = s.replace(/\s*\([^)]*(?:dom[ií]nio\s+p[úu]blico|public\s+domain|archive§org)[^)]*\)/gi, "");
+        s = s.replace(/\s*[,;]?\s*(?:dispon[íi]vel|via|fonte|source|hospedado|hosted)(?:\s+(?:em|no|na|at|on|from))?\s+archive§org(?:\s+(?:em|de)\s+[^.!?,;]{0,40})?(?=\s*(?:[.!?]|$))/gi, "");
+        s = s.replace(/\s+archive§org(?=\s*[,.;!?]|$)/gi, "");
+        var sentences = s.match(/[^.!?]+[.!?]+["'”]?|[^.!?]+$/g) || [s];
+        sentences = sentences.filter(function (p) { return !TERM2.test(p); });
+        return sentences.join(" ").replace(/\s{2,}/g, " ").replace(/\s+([.,!?])/g, "$1").replace(/\.{2,}/g, ".").replace(/^[.,\s]+/, "").trim();
+      }
+
       function updateHero() {
         renderHeroDots();
         /* Sem nada tocando, o <video> fica escondido: vazio e com controls,
@@ -3171,7 +3449,7 @@ insert into public.owners (user_id)
         heroMeta.innerHTML = "";
         if (isTitle) {
           heroMeta.appendChild(document.createTextNode((KIND_LABEL[kind] || "Filme") + " · " + shelfTitle(catLabel(f.ch.group)) + " · Gratuito"));
-          heroDesc.textContent = f.ch.desc || f.desc || "Filme do catálogo, pronto pra assistir quando quiser.";
+          heroDesc.textContent = publicDesc(f.ch.desc || f.desc) || "Filme do catálogo, pronto pra assistir quando quiser.";
         } else {
           var dot = document.createElement("span");
           dot.className = "live-dot";
@@ -3186,13 +3464,14 @@ insert into public.owners (user_id)
       function visibleChannels() {
         return state.channels.filter(function (ch) {
           if (state.hidden[ch.url]) return false; /* tirado do pacote no gerenciador */
+          if (!state.adultUnlocked && catLabel(ch.group) === "Adulto") return false; /* Adulto (18+): escondido até liberar com o PIN do dono */
           /* Com o proxy ligado, canal HTTP é tocável (via intermediário HTTPS) — aparece junto */
           return state.proxyEnabled || state.showHttp || isHttps(ch.url);
         });
       }
       /* TV aberta do Brasil: reconhece os canais abertos pelo nome, usando
          só os canais que já estão no pacote (lista única / iptv-org). */
-      var OPEN_EXCLUDE = ["globonews", "globoplay", "bandnews", "band sports", "bandsports"];
+      var OPEN_EXCLUDE = ["globonews", "globoplay", "bandnews", "band sports", "bandsports", "record news"];
       var OPEN_PATTERNS = ["globo", "sbt", "record", "band", "redetv", "rede tv", "cultura", "tv brasil", "gazeta", "rede vida", "aparecida", "tv escola", "canal gov", "tv camara", "tv senado", "futura", "tv justica", "rede brasil", "cnt", "mix tv", "tv diario", "tv serra dourada"];
       function isOpenChannel(ch) {
         if (!ch || titleKind(ch)) return false; /* só canal ao vivo */
@@ -3297,14 +3576,17 @@ insert into public.owners (user_id)
         return state.onlyMine || state.liveOnly || state.openOnly || state.historyOnly || state.favoritesOnly || state.category !== "Todos" || state.query.trim() !== "" || state.fType !== "todos" || !!state.fOrigin;
       }
       function categories() {
+        /* Sempre na ordem das 12 categorias (não por tamanho): é a ordem
+           que aparece nos chips, no filtro da busca e nas prateleiras.
+           Adulto só entra na conta quando está liberado pelo PIN, porque a
+           contagem nasce dos canais visíveis. */
         var counts = {};
         visibleChannels().forEach(function (ch) {
           var c = catLabel(ch.group);
           counts[c] = (counts[c] || 0) + 1;
         });
-        return Object.keys(counts).sort(function (a, b) {
-          return counts[b] - counts[a];
-        }).map(function (c) { return { label: c, n: counts[c] }; });
+        return CATEGORIES.filter(function (c) { return counts[c]; })
+          .map(function (c) { return { label: c, n: counts[c] }; });
       }
 
       /* ---------- Cards ---------- */
@@ -3381,6 +3663,12 @@ insert into public.owners (user_id)
             art.appendChild(tp);
           }
         }
+        if (catLabel(ch.group) === "Adulto") {
+          var ta = document.createElement("span");
+          ta.className = "tag-adult";
+          ta.textContent = "18+";
+          art.appendChild(ta);
+        }
         /* Barra de progresso nos títulos que dá pra continuar */
         var pr = state.progress[ch.url];
         if (pr && pr.dur > 0 && isResumable(ch)) {
@@ -3410,6 +3698,122 @@ insert into public.owners (user_id)
         card.addEventListener("click", function () { if (directPlay) playChannel(ch); else openDetail(ch); });
         return card;
       }
+
+      /* ---------- TV ao Vivo: linha numerada da lista ----------
+         001, 002, 003… + logo + nome + categoria, no tema da casa.
+         Tocar na linha toca o canal no player do topo da tela; a estrela
+         favorita sem tocar. A linha do canal que está tocando acende. */
+      function pad3(n) { var s = String(n); while (s.length < 3) s = "0" + s; return s; }
+      function makeListRow(ch, num) {
+        var row = document.createElement("button");
+        row.type = "button";
+        row.className = "chan-row" + (state.current && state.current.url === ch.url ? " playing" : "");
+        row.setAttribute("data-url", ch.url);
+        row.setAttribute("aria-label", "Assistir " + ch.name);
+
+        var n = document.createElement("span");
+        n.className = "num";
+        n.textContent = pad3(num);
+        row.appendChild(n);
+
+        if (ch.logo) {
+          var img = document.createElement("img");
+          img.className = "logo";
+          img.src = ch.logo;
+          img.alt = "";
+          img.loading = "lazy";
+          img.onerror = function () {
+            var ph = document.createElement("span");
+            ph.className = "ph";
+            ph.style.background = "linear-gradient(140deg, hsl(" + artHue(ch.name) + ",48%,26%), hsl(" + ((artHue(ch.name) + 40) % 360) + ",52%,13%))";
+            ph.textContent = initials(ch.name);
+            row.replaceChild(ph, img);
+          };
+          row.appendChild(img);
+        } else {
+          var ph2 = document.createElement("span");
+          ph2.className = "ph";
+          ph2.style.background = "linear-gradient(140deg, hsl(" + artHue(ch.name) + ",48%,26%), hsl(" + ((artHue(ch.name) + 40) % 360) + ",52%,13%))";
+          ph2.textContent = initials(ch.name);
+          row.appendChild(ph2);
+        }
+
+        var meta = document.createElement("span");
+        meta.className = "lname";
+        var t = document.createElement("span");
+        t.className = "t";
+        t.textContent = ch.name;
+        var sub = document.createElement("span");
+        sub.className = "s";
+        sub.textContent = shelfTitle(catLabel(ch.group)) + (isHttps(ch.url) ? "" : " · HTTP");
+        meta.appendChild(t);
+        meta.appendChild(sub);
+        row.appendChild(meta);
+
+        if (catLabel(ch.group) === "Adulto") {
+          var ta = document.createElement("span");
+          ta.className = "tag-adult";
+          ta.textContent = "18+";
+          row.appendChild(ta);
+        }
+
+        var star = document.createElement("span");
+        star.className = "star";
+        star.setAttribute("role", "button");
+        star.setAttribute("tabindex", "0");
+        star.setAttribute("aria-pressed", state.favorites[ch.url] ? "true" : "false");
+        star.setAttribute("aria-label", (state.favorites[ch.url] ? "Desfavoritar " : "Favoritar ") + ch.name);
+        star.innerHTML = starSVG();
+        if (state.favorites[ch.url]) star.querySelector("svg").setAttribute("fill", "currentColor");
+        var doStar = function (ev) { ev.stopPropagation(); ev.preventDefault(); toggleFav(ch.url); };
+        star.addEventListener("click", doStar);
+        star.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") doStar(ev); });
+        row.appendChild(star);
+
+        row.addEventListener("click", function () { playChannel(ch); render(); });
+        return row;
+      }
+
+      /* Pílulas de categoria da TV ao Vivo: Todos, Favoritos e as
+         categorias presentes no pacote, na ordem das 12. Ficam logo
+         abaixo do player e filtram a lista sem sair da tela. */
+      function renderTvCats() {
+        var box = document.getElementById("tvCats");
+        if (!box) return;
+        box.innerHTML = "";
+        function pill(label, active, fn) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "tv-pill";
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+          b.textContent = label;
+          b.addEventListener("click", fn);
+          box.appendChild(b);
+        }
+        pill("Todos", state.category === "Todos" && !state.favoritesOnly, function () {
+          state.category = "Todos"; state.favoritesOnly = false; state.visible = 60; render();
+        });
+        pill("Favoritos", !!state.favoritesOnly, function () {
+          state.favoritesOnly = true; state.category = "Todos"; state.visible = 60; render();
+        });
+        categories().forEach(function (c) {
+          pill(shelfTitle(c.label), state.category === c.label && !state.favoritesOnly, function () {
+            state.category = c.label; state.favoritesOnly = false; state.visible = 60; render();
+          });
+        });
+      }
+      function syncTvToggle() {
+        var bl = document.getElementById("tvViewLista");
+        var bg = document.getElementById("tvViewGrade");
+        if (bl) bl.setAttribute("aria-pressed", state.tvView === "lista" ? "true" : "false");
+        if (bg) bg.setAttribute("aria-pressed", state.tvView === "grade" ? "true" : "false");
+      }
+      (function wireTvToggle() {
+        var bl = document.getElementById("tvViewLista");
+        var bg = document.getElementById("tvViewGrade");
+        if (bl) bl.addEventListener("click", function () { state.tvView = "lista"; syncTvToggle(); render(); });
+        if (bg) bg.addEventListener("click", function () { state.tvView = "grade"; syncTvToggle(); render(); });
+      })();
 
       /* ---------- Ficha completa do título ----------
          Tocar num card abre a ficha: capa grande, sinopse, categoria,
@@ -3486,7 +3890,8 @@ insert into public.owners (user_id)
         mchip(ch.mine ? "Catálogo do dono" : (ch.sourceLabel || state.listLabel), false);
         if (ch.duration) mchip("Duração: " + fmtDur(ch.duration), false);
         var desc = document.getElementById("dsDesc");
-        if (ch.desc) desc.textContent = ch.desc;
+        var cleanDesc = publicDesc(ch.desc);
+        if (cleanDesc) desc.textContent = cleanDesc;
         else if (!titleKind(ch)) desc.textContent = "Canal ao vivo de " + shelfTitle(catLabel(ch.group)).toLowerCase() + ". Toque em Assistir agora pra ver a programação em tempo real.";
         else desc.textContent = "Ainda não há sinopse cadastrada pra este título.";
         /* Progresso salvo: quanto já viu e quanto falta */
@@ -3571,6 +3976,110 @@ insert into public.owners (user_id)
         });
       })();
 
+      /* ---------- Adulto (18+): trava por PIN ----------
+         A categoria não aparece em busca, prateleira, chip nem filtro
+         enquanto travada (visibleChannels esconde os canais). Abrir pede
+         o PIN de 4 dígitos que o dono cadastra no Painel do dono; sem PIN
+         cadastrado, fica fechada pra todo mundo. Liberou = só esta sessão. */
+      function setPinMsg(t, err) {
+        var el = document.getElementById("pinMsg");
+        if (!el) return;
+        el.textContent = t;
+        el.className = "load-msg" + (t ? " show" : "") + (err ? " err" : "");
+      }
+      function requestAdultAccess() {
+        var sheet = document.getElementById("pinSheet");
+        if (!sheet) return;
+        var hasPin = /^\d{4}$/.test(state.adultPin || "");
+        var form = document.getElementById("pinForm");
+        var noPin = document.getElementById("pinNoPin");
+        var noPinAct = document.getElementById("pinNoPinActions");
+        if (form) form.style.display = hasPin ? "" : "none";
+        if (noPin) noPin.hidden = hasPin;
+        if (noPinAct) noPinAct.hidden = hasPin;
+        setPinMsg("", false);
+        sheet.hidden = false;
+        if (hasPin) {
+          var inp = document.getElementById("pinInput");
+          if (inp) { inp.value = ""; try { inp.focus(); } catch (e) {} }
+        }
+      }
+      function closePinSheet() {
+        var sheet = document.getElementById("pinSheet");
+        if (sheet) sheet.hidden = true;
+      }
+      (function wirePin() {
+        var sheet = document.getElementById("pinSheet");
+        if (!sheet) return;
+        sheet.addEventListener("click", function (e) { if (e.target === sheet) closePinSheet(); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) closePinSheet(); });
+        var c1 = document.getElementById("pinCancel");
+        if (c1) c1.addEventListener("click", closePinSheet);
+        var c2 = document.getElementById("pinCancel2");
+        if (c2) c2.addEventListener("click", closePinSheet);
+        var form = document.getElementById("pinForm");
+        if (form) form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var v = (document.getElementById("pinInput").value || "").trim();
+          if (/^\d{4}$/.test(v) && v === state.adultPin) {
+            state.adultUnlocked = true;
+            closePinSheet();
+            goNav("adulto");
+          } else {
+            setPinMsg("PIN errado — confere os 4 dígitos e tenta de novo.", true);
+            var inp = document.getElementById("pinInput");
+            if (inp) { inp.value = ""; inp.focus(); }
+          }
+        });
+      })();
+
+      /* ---------- Painel do dono: cadastrar/tirar o PIN do Adulto ---------- */
+      function setAdultPinMsg(t, err) {
+        var el = document.getElementById("adultPinMsg");
+        if (!el) return;
+        el.textContent = t;
+        el.className = "load-msg" + (t ? " show" : "") + (err ? " err" : "");
+      }
+      function renderAdultPinStatus() {
+        var el = document.getElementById("adultPinStatus");
+        if (!el) return;
+        el.textContent = /^\d{4}$/.test(state.adultPin || "")
+          ? "Status: PIN cadastrado — a categoria Adulto (18+) abre com ele, e só nesta sessão de quem digitar."
+          : "Status: nenhum PIN cadastrado — a categoria Adulto (18+) está fechada pra todo mundo.";
+      }
+      (function wireAdultPin() {
+        var save = document.getElementById("adultPinSave");
+        var clear = document.getElementById("adultPinClear");
+        if (save) save.addEventListener("click", function () {
+          var v = (document.getElementById("adultPinInput").value || "").trim();
+          if (!/^\d{4}$/.test(v)) { setAdultPinMsg("O PIN precisa ter exatamente 4 dígitos (só números).", true); return; }
+          state.adultPin = v;
+          document.getElementById("adultPinInput").value = "";
+          renderAdultPinStatus();
+          if (typeof sbSaveAdultPin === "function") {
+            sbSaveAdultPin().then(function (ok) {
+              setAdultPinMsg(ok ? "PIN salvo na nuvem — vale pra todos os aparelhos." : "PIN salvo só nesta sessão: a nuvem não respondeu (confira a tabela app_config no Supabase).", !ok);
+            });
+          } else {
+            setAdultPinMsg("PIN salvo só nesta sessão (nuvem não conectada).", false);
+          }
+        });
+        if (clear) clear.addEventListener("click", function () {
+          state.adultPin = "";
+          state.adultUnlocked = false;
+          renderAdultPinStatus();
+          render();
+          if (typeof sbSaveAdultPin === "function") {
+            sbSaveAdultPin().then(function (ok) {
+              setAdultPinMsg(ok ? "PIN retirado — a categoria Adulto (18+) fechou pra todo mundo." : "PIN retirado nesta sessão; a nuvem não confirmou a remoção.", !ok);
+            });
+          } else {
+            setAdultPinMsg("PIN retirado — a categoria Adulto (18+) fechou.", false);
+          }
+        });
+        renderAdultPinStatus();
+      })();
+
       function soonTile(title, text) {
         var d = document.createElement("div");
         d.className = "soon-tile";
@@ -3615,6 +4124,13 @@ insert into public.owners (user_id)
             if (title === "Séries") { goNav("series"); return; }
             if (title === "Infantil") { goNav("infantil"); return; }
             if (title === "Esportes") { goNav("esportes"); return; }
+            if (title === "TV Aberta") { goNav("abertos"); return; }
+            if (title === "Notícias") { goNav("noticias"); return; }
+            if (title === "Documentários") { goNav("documentarios"); return; }
+            if (title === "Música") { goNav("musica"); return; }
+            if (title === "Novelas") { goNav("novelas"); return; }
+            if (title === "Regionais e Internacionais") { goNav("regionais"); return; }
+            if (title === "Adulto") { goNav("adulto"); return; }
             var found = null;
             Object.keys(SHELF_TITLES).forEach(function (k) { if (SHELF_TITLES[k] === title) found = k; });
             state.category = found || (categories().some(function (c) { return c.label === title; }) ? title : "Todos");
@@ -3728,6 +4244,17 @@ insert into public.owners (user_id)
           shelvesEl.appendChild(topSec);
         }
 
+        /* Prateleiras das 12 categorias, na ordem padrão: cada canal na
+           sua categoria, de A a Z. Categoria vazia não vira prateleira.
+           Adulto só aparece aqui com o PIN liberado (visibleChannels já
+           esconde os canais dele enquanto travado). */
+        CATEGORIES.forEach(function (cat) {
+          var items = pool.filter(function (ch) { return catLabel(ch.group) === cat; })
+            .sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" }); })
+            .slice(0, 24);
+          if (items.length) shelvesEl.appendChild(makeShelf(shelfTitle(cat), items, null));
+        });
+
         /* Pacote único SEM repetição e de A a Z: todos os canais juntos numa
            prateleira só, em ordem alfabética — e o pacote já nasce sem
            duplicados (applyChannels junta o mesmo canal vindo de várias
@@ -3822,8 +4349,8 @@ insert into public.owners (user_id)
         updateHero();
         /* Cabeçalho da tela atual: cada tela de categoria se apresenta sozinha */
         if (typeof screenHeadEl !== "undefined" && screenHeadEl) {
-          var scrTitles = { tv: "TV ao Vivo · Canais", abertos: "Canais abertos", filmes: "Filmes", series: "Séries", animes: "Animes", infantil: "Infantil", esportes: "Esportes", favoritos: "Minha lista", historico: "Histórico" };
-          var scrSubs = { tv: "Só canais ao vivo, de A a Z, um cartão por canal — séries e filmes das listas ficam nas telas deles", abertos: "A TV aberta do Brasil que já tá no pacote: Globo, SBT, Record, Band, RedeTV!, TV Cultura, TV Brasil, Gazeta e os outros abertos — de A a Z, um cartão por canal", filmes: "Filmes separados das suas listas e do catálogo, de A a Z — canal ao vivo fica na tela Canais", series: "Séries separadas das suas listas, de A a Z — canal ao vivo fica na tela Canais", animes: "Animes separados das suas listas, de A a Z — canal ao vivo fica na tela Canais", infantil: "Só conteúdo infantil, de A a Z", esportes: "Só esportes, de A a Z" };
+          var scrTitles = { tv: "TV ao Vivo · Canais", abertos: "TV Aberta · Canais abertos", filmes: "Filmes", series: "Séries", animes: "Animes", infantil: "Infantil", esportes: "Esportes", noticias: "Notícias", documentarios: "Documentários", musica: "Música", novelas: "Novelas", regionais: "Regionais e Internacionais", adulto: "Adulto (18+)", favoritos: "Minha lista", historico: "Histórico" };
+          var scrSubs = { tv: "Só canais ao vivo, de A a Z, um cartão por canal — séries e filmes das listas ficam nas telas deles", abertos: "A TV aberta que já tá no pacote: Globo, SBT, Record, Band, RedeTV!, TV Cultura, TV Brasil, Gazeta e afiliadas — de A a Z, um cartão por canal", filmes: "Filmes separados das suas listas e do catálogo, de A a Z — canal ao vivo fica na tela Canais", series: "Séries separadas das suas listas, de A a Z — canal ao vivo fica na tela Canais", animes: "Animes separados das suas listas, de A a Z — canal ao vivo fica na tela Canais", infantil: "Só conteúdo infantil, de A a Z", esportes: "Só esportes, de A a Z", noticias: "Jornalismo 24h, de A a Z", documentarios: "Natureza, história e ciência, de A a Z", musica: "Clipes e shows, de A a Z", novelas: "Canais de novelas e reprises, de A a Z", regionais: "Emissoras de outros estados e países — os canais da lista internacional, quando ela é somada ao pacote — de A a Z", adulto: "Categoria liberada com o PIN do dono nesta sessão — separada de todo o resto, de A a Z" };
           if (isGridMode() && state.screen === "grid") {
             screenHeadEl.hidden = false;
             var tt = document.getElementById("screenTitle");
@@ -3840,6 +4367,8 @@ insert into public.owners (user_id)
         if (!isGridMode()) {
           shelvesEl.hidden = false;
           grid.hidden = true;
+          var clH = document.getElementById("chanList"); if (clH) clH.hidden = true;
+          var tvH = document.getElementById("tvBar"); if (tvH) tvH.hidden = true;
           emptyState.hidden = true;
           moreRow.hidden = true;
           countLine.textContent = visibleChannels().length + " canais · " + state.listLabel.replace(/ · iptv-org$/, "") +
@@ -3849,15 +4378,40 @@ insert into public.owners (user_id)
         }
 
         shelvesEl.hidden = true;
-        grid.hidden = false;
         var list = filtered();
+        /* TV ao Vivo em LISTA numerada: linhas 001, 002, 003… com logo e
+           nome, pílulas de categoria em cima e o botão Lista/Grade pra
+           voltar pros cartões quando quiser. As outras telas seguem na
+           grade de cartões de sempre. */
+        var chanListEl = document.getElementById("chanList");
+        var tvBarEl = document.getElementById("tvBar");
+        var isTvScreen = state.navKey === "tv" && state.liveOnly;
+        if (tvBarEl) {
+          tvBarEl.hidden = !isTvScreen;
+          if (isTvScreen) { renderTvCats(); syncTvToggle(); }
+        }
+        if (isTvScreen && state.tvView === "lista") {
+          grid.hidden = true;
+          if (chanListEl) {
+            chanListEl.hidden = list.length === 0;
+            chanListEl.innerHTML = "";
+            var lfrag = document.createDocumentFragment();
+            list.slice(0, state.visible).forEach(function (ch, idx) { lfrag.appendChild(makeListRow(ch, idx + 1)); });
+            chanListEl.appendChild(lfrag);
+          }
+        } else {
+          if (chanListEl) chanListEl.hidden = true;
+          grid.hidden = false;
+        }
         countLine.textContent = list.length + " canais · " + state.listLabel.replace(/ · iptv-org$/, "") +
           (state.proxyEnabled && typeof hasProxyRoute === "function" && hasProxyRoute() ? " · proxy do site ligado" : state.proxyEnabled ? " · proxy do site não respondeu" : (state.showHttp ? "" : " · " + totalHttps + " via HTTPS de " + state.channels.length));
 
-        grid.innerHTML = "";
-        var frag = document.createDocumentFragment();
-        list.slice(0, state.visible).forEach(function (ch) { frag.appendChild(makePoster(ch)); });
-        grid.appendChild(frag);
+        if (!grid.hidden) {
+          grid.innerHTML = "";
+          var frag = document.createDocumentFragment();
+          list.slice(0, state.visible).forEach(function (ch) { frag.appendChild(makePoster(ch)); });
+          grid.appendChild(frag);
+        }
 
         emptyState.hidden = list.length !== 0;
         if (list.length === 0) {
@@ -4013,7 +4567,7 @@ insert into public.owners (user_id)
         var urls = {};
         Object.keys(state.playCounts).forEach(function (u) { urls[u] = true; });
         Object.keys(state.cloudPlayCounts).forEach(function (u) { urls[u] = true; });
-        return Object.keys(urls).filter(function (u) { return playCountOf(u) > 0 && byUrl[u] && !state.hidden[u]; })
+        return Object.keys(urls).filter(function (u) { return playCountOf(u) > 0 && byUrl[u] && !state.hidden[u] && (state.adultUnlocked || catLabel(byUrl[u].group) !== "Adulto"); })
           .map(function (u) { return byUrl[u]; })
           .sort(function (a, b) {
             if (playCountOf(b.url) !== playCountOf(a.url)) return playCountOf(b.url) - playCountOf(a.url);
@@ -4134,7 +4688,7 @@ insert into public.owners (user_id)
         b.textContent = p.label;
         b.addEventListener("click", function () {
           clearLoadMsg();
-          loadFromUrl(p.url, p.label + " · iptv-org").then(function (res) {
+          loadFromUrl(p.url, p.plainLabel ? p.label : p.label + " · iptv-org").then(function (res) {
             setLoadMsg(res.added
               ? res.added + (res.added === 1 ? " canal de " : " canais de ") + p.label + " entrou no pacote — agora são " + state.channels.length + " no total, tudo junto."
               : "A lista " + p.label + " já estava inteira no pacote — nenhum canal novo.", false);
@@ -4191,7 +4745,9 @@ insert into public.owners (user_id)
         }
       }
       function goNav(key) {
+        var prevKey = state.navKey;
         state.navKey = key;
+        state.searchOpen = false; /* trocar de tela fecha a busca: ela nunca fica fixa */
         state.query = ""; var si = document.getElementById("search"); if (si) si.value = "";
         state.fType = "todos"; state.fOrigin = "";
         state.visible = 60; state.historyOnly = false; state.favoritesOnly = false; state.category = "Todos";
@@ -4201,9 +4757,23 @@ insert into public.owners (user_id)
         else if (key === "abertos") state.openOnly = true;
         else if (key === "filmes") { state.category = "Filmes"; state.onlyMine = true; }
         else if (key === "series") { state.category = "Séries"; state.onlyMine = true; }
-        else if (key === "animes") { state.category = "Animes"; state.onlyMine = true; }
+        else if (key === "animes") { state.onlyMine = true; /* a tela Animes filtra pelo TIPO (kind), não pela categoria: título de anime cai na categoria Séries */ }
         else if (key === "infantil") state.category = "Infantil";
         else if (key === "esportes") state.category = "Esportes";
+        else if (key === "noticias") state.category = "Notícias";
+        else if (key === "documentarios") state.category = "Documentários";
+        else if (key === "musica") state.category = "Música";
+        else if (key === "novelas") state.category = "Novelas";
+        else if (key === "regionais") state.category = "Regionais e Internacionais";
+        else if (key === "adulto") {
+          if (!state.adultUnlocked) {
+            /* Travado: não troca de tela — abre a trava do PIN por cima */
+            state.navKey = prevKey; syncNavUI();
+            if (typeof requestAdultAccess === "function") requestAdultAccess();
+            return;
+          }
+          state.category = "Adulto";
+        }
         else if (key === "favoritos") state.favoritesOnly = true;
         else if (key === "historico") state.historyOnly = true;
         else if (key === "redes") { syncNavUI(); showScreen("redes"); if (typeof renderSocial === "function") renderSocial(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
@@ -4227,8 +4797,32 @@ insert into public.owners (user_id)
       });
       var brandHome = document.getElementById("brandHome");
       if (brandHome) brandHome.addEventListener("click", function (e) { e.preventDefault(); goNav("inicio"); });
+      /* ---------- Busca: escondida por padrão, abre pela lupa ----------
+         Na tela só fica o ícone da lupa no topo. Apertou a lupa, o painel
+         de busca abre já com o foco no campo (teclado sobe no celular) e
+         com botão de fechar; fechou, limpa a busca e volta pra lupa. */
+      function openSearch() {
+        if (state.screen !== "inicio" && state.screen !== "grid") goNav("inicio");
+        state.searchOpen = true;
+        showScreen(state.screen === "grid" ? "grid" : "inicio");
+        var s = document.getElementById("search");
+        if (s) { s.scrollIntoView({ behavior: "smooth", block: "center" }); try { s.focus({ preventScroll: true }); } catch (e) { s.focus(); } }
+      }
+      function closeSearch() {
+        state.searchOpen = false;
+        state.query = "";
+        var s = document.getElementById("search");
+        if (s) s.value = "";
+        if (state.screen === "grid" && state.navKey === "inicio") showScreen("inicio");
+        else showScreen(state.screen);
+        render();
+      }
       var topSearchBtn = document.getElementById("topSearchBtn");
-      if (topSearchBtn) topSearchBtn.addEventListener("click", function () { var s = document.getElementById("search"); s.scrollIntoView({ behavior: "smooth", block: "center" }); s.focus(); });
+      if (topSearchBtn) topSearchBtn.addEventListener("click", function () { if (state.searchOpen) closeSearch(); else openSearch(); });
+      var searchCloseBtn = document.getElementById("searchClose");
+      if (searchCloseBtn) searchCloseBtn.addEventListener("click", closeSearch);
+      var searchInputEl = document.getElementById("search");
+      if (searchInputEl) searchInputEl.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSearch(); });
       var topBellBtn = document.getElementById("topBellBtn");
       if (topBellBtn) topBellBtn.addEventListener("click", function () { openAvisos(); });
       var topGearBtn = document.getElementById("topGearBtn");
@@ -4261,6 +4855,13 @@ insert into public.owners (user_id)
         var adm = document.getElementById("admPanel");
         var admSlot = document.getElementById("admScreenSlot");
         if (adm && admSlot) { admSlot.appendChild(adm); adm.hidden = false; }
+        /* A lista COMPLETA do pacote mora no Painel do dono: o dono vê e
+           gerencia todos os canais (busca, filtro por categoria e por
+           lista, tirar/deixar) sem precisar ir nas Configurações. */
+        var cmBox = document.getElementById("chanManagerBox");
+        var pinBox = document.getElementById("adultPinBox");
+        if (cmBox && adm && pinBox) adm.insertBefore(cmBox, pinBox);
+        else if (cmBox && adm) adm.appendChild(cmBox);
       })();
       /* ---------- Telas: cada aba é uma tela própria, sem página única rolando ---------- */
       var playerShellEl = document.querySelector(".player-shell");
@@ -4271,11 +4872,21 @@ insert into public.owners (user_id)
         var wrapEl = document.querySelector("main.wrap");
         if (wrapEl) { wrapEl.classList.remove("view-in"); void wrapEl.offsetWidth; wrapEl.classList.add("view-in"); }
         var isHome = name === "inicio";
+        var isTv = name === "grid" && state.navKey === "tv";
         var isContent = isHome || name === "grid";
-        if (playerShellEl) playerShellEl.hidden = !isHome;
-        if (typeof fallbackPanel !== "undefined" && fallbackPanel) fallbackPanel.style.display = isHome ? "" : "none";
+        document.body.classList.toggle("on-home", isHome);
+        document.body.classList.toggle("on-tv", isTv);
+        /* O player aparece na Início e no topo da TV ao Vivo */
+        if (playerShellEl) playerShellEl.hidden = !(isHome || isTv);
+        if (typeof fallbackPanel !== "undefined" && fallbackPanel) fallbackPanel.style.display = (isHome || isTv) ? "" : "none";
+        /* Abas de texto (Início/Filmes/Séries/Infantil): só nas telas delas */
+        var ht = document.getElementById("homeTabs");
+        if (ht) ht.hidden = !(isContent && ["inicio", "filmes", "series", "infantil"].indexOf(state.navKey) !== -1);
         var tb = document.getElementById("toolbar");
-        if (tb) tb.hidden = !isContent;
+        /* A barra de busca/filtros só existe com a busca ABERTA (pela lupa) */
+        if (tb) tb.hidden = !(isContent && state.searchOpen);
+        var tsb = document.getElementById("topSearchBtn");
+        if (tsb) tsb.setAttribute("aria-expanded", state.searchOpen ? "true" : "false");
         var ep = document.getElementById("epgSection");
         if (ep) ep.hidden = name !== "guia";
         var ps = document.getElementById("profileSection");
@@ -4295,6 +4906,10 @@ insert into public.owners (user_id)
           emptyState.hidden = true;
           moreRow.hidden = true;
           if (screenHeadEl) screenHeadEl.hidden = true;
+          var cl = document.getElementById("chanList");
+          if (cl) cl.hidden = true;
+          var tvb = document.getElementById("tvBar");
+          if (tvb) tvb.hidden = true;
           var ib = document.getElementById("inbox");
           if (ib) ib.hidden = true;
         }
@@ -4353,6 +4968,49 @@ insert into public.owners (user_id)
         if (heroEl) { heroEl.classList.remove("hero-cycle"); void heroEl.offsetWidth; heroEl.classList.add("hero-cycle"); }
         updateHero();
       }, 9000);
+      /* Banner: arrastar pro lado troca o destaque — dedo no celular e
+         mouse no computador (Pointer Events cobrem os dois). O gesto só
+         conta se for horizontal de verdade; toque em botão não arrasta.
+         Trocar congela a rotação automática por 20s, igual ao toque nos
+         pontinhos, e os pontinhos acompanham (updateHero redesenha). */
+      (function wireHeroSwipe() {
+        var hero = document.getElementById("playerEmpty");
+        if (!hero || !window.PointerEvent) return;
+        var startX = null, startY = null, pid = null, swiped = false;
+        hero.addEventListener("pointerdown", function (e) {
+          if (state.current) return; /* com vídeo tocando, o banner saiu de cena */
+          if (e.target && e.target.closest && e.target.closest("button, a, input, select, textarea")) return;
+          startX = e.clientX; startY = e.clientY; pid = e.pointerId; swiped = false;
+          holdHero(20000);
+        });
+        hero.addEventListener("pointermove", function (e) {
+          if (startX === null || e.pointerId !== pid) return;
+          var dx = e.clientX - startX, dy = e.clientY - startY;
+          if (!swiped && Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            swiped = true;
+            var pool = featuredPool();
+            if (pool.length > 1) {
+              state.featuredIdx = (state.featuredIdx + (dx < 0 ? 1 : -1) + pool.length) % pool.length;
+              holdHero(20000);
+              hero.classList.remove("hero-cycle"); void hero.offsetWidth; hero.classList.add("hero-cycle");
+              updateHero();
+            }
+            startX = null;
+          }
+        });
+        function endSwipe() {
+          if (swiped) {
+            /* O arrasto não pode virar clique no que estava embaixo do dedo */
+            var kill = function (ev) { ev.stopPropagation(); ev.preventDefault(); document.removeEventListener("click", kill, true); };
+            document.addEventListener("click", kill, true);
+            setTimeout(function () { document.removeEventListener("click", kill, true); }, 350);
+          }
+          startX = null; pid = null; swiped = false;
+        }
+        hero.addEventListener("pointerup", endSwipe);
+        hero.addEventListener("pointercancel", function () { startX = null; pid = null; swiped = false; });
+      })();
+
       /* O sino é atualizado por updateBell() a cada carga de avisos (ponto + número de não lidos) */
 
       /* ---------- EPG: botões ---------- */
@@ -4407,7 +5065,7 @@ insert into public.owners (user_id)
          com busca e filtro por tipo. "Tirar" esconde o canal de todas as telas
          (state.hidden) sem apagar nada da lista original; "Deixar" traz de
          volta. As séries separadas aparecem marcadas como Série. Só na sessão. */
-      var cmState = { q: "", filter: "all", source: "all", visible: 120, collapsed: {} };
+      var cmState = { q: "", filter: "all", source: "all", cat: "all", visible: 120, collapsed: {} };
       function setCmMsg(t, err) { var el = document.getElementById("cmMsg"); if (!el) return; el.textContent = t; el.className = "load-msg show" + (err ? " err" : ""); }
       function kindLabel(ch) {
         var k = titleKind(ch);
@@ -4446,6 +5104,7 @@ insert into public.owners (user_id)
         var rows = state.channels.filter(function (ch) {
           var k = titleKind(ch);
           if (cmState.source !== "all" && ch.sourceLabel !== cmState.source) return false;
+          if (cmState.cat !== "all" && catLabel(ch.group) !== cmState.cat) return false;
           if (cmState.filter === "live" && k) return false;
           if (cmState.filter === "series" && k !== "series") return false;
           if (cmState.filter === "movie" && k !== "movie") return false;
@@ -4507,6 +5166,12 @@ insert into public.owners (user_id)
             bd.className = "ai-badges";
             bd.appendChild(mkBadge("Fora do pacote", "warn"));
             meta.appendChild(bd);
+          }
+          if (catLabel(ch.group) === "Adulto") {
+            var bd2 = document.createElement("div");
+            bd2.className = "ai-badges";
+            bd2.appendChild(mkBadge("Adulto · 18+ · com PIN", "bad"));
+            meta.appendChild(bd2);
           }
           row.appendChild(meta);
           var watch = document.createElement("button");
@@ -4597,6 +5262,8 @@ insert into public.owners (user_id)
       if (cmSearchEl) cmSearchEl.addEventListener("input", function () { cmState.q = cmSearchEl.value; cmState.visible = 120; renderChanManager(); });
       var cmFilterEl = document.getElementById("cmFilter");
       if (cmFilterEl) cmFilterEl.addEventListener("change", function () { cmState.filter = cmFilterEl.value; cmState.visible = 120; renderChanManager(); });
+      var cmCatEl = document.getElementById("cmCatFilter");
+      if (cmCatEl) cmCatEl.addEventListener("change", function () { cmState.cat = cmCatEl.value; cmState.visible = 120; renderChanManager(); });
       var cmSourceEl = document.getElementById("cmSourceFilter");
       if (cmSourceEl) cmSourceEl.addEventListener("change", function () { cmState.source = cmSourceEl.value; cmState.visible = 120; renderChanManager(); });
       var cmMoreEl = document.getElementById("cmMore");
@@ -6402,6 +7069,20 @@ insert into public.owners (user_id)
           return true;
         }).catch(function () { return false; });
       }
+      function sbLoadAdultPin() {
+        if (!sb) return Promise.resolve(false);
+        return sb.from("app_config").select("value").eq("key", "adult_pin").single().then(function (res) {
+          if (res.error) throw res.error;
+          var v = String((res.data && res.data.value) || "").trim();
+          state.adultPin = /^\d{4}$/.test(v) ? v : "";
+          if (typeof renderAdultPinStatus === "function") renderAdultPinStatus();
+          return true;
+        }).catch(function () { return false; });
+      }
+      function sbSaveAdultPin() {
+        if (!sb) return Promise.resolve(false);
+        return Promise.resolve(sb.from("app_config").upsert({ key: "adult_pin", value: state.adultPin || "" }, { onConflict: "key" })).then(function (res) { return !(res && res.error); }).catch(function () { return false; });
+      }
       function sbSaveSocial() {
         if (!sb) return Promise.resolve(false);
         return Promise.resolve(sb.from("app_config").upsert({ key: "social", value: JSON.stringify(state.social) }, { onConflict: "key" })).then(function (res) { return !(res && res.error); }).catch(function () { return false; });
@@ -6413,7 +7094,7 @@ insert into public.owners (user_id)
         if (sbBooted || !sb) return;
         sbBooted = true;
         sbStatusSummary();
-        Promise.all([sbLoadMovies(), sbLoadMessages(), sbLoadAdminLists(), sbLoadSocial(), sbLoadPlayStats()]).then(function () {
+        Promise.all([sbLoadMovies(), sbLoadMessages(), sbLoadAdminLists(), sbLoadSocial(), sbLoadPlayStats(), sbLoadAdultPin()]).then(function () {
           if (sbUser) return sbAfterAuth();
           return sbLoadClients();
         }).then(function () {
@@ -6463,6 +7144,13 @@ insert into public.owners (user_id)
       }).catch(function () {
         /* mantém a seleção embutida */
         render();
+      }).then(function () {
+        /* Guia automático: a lista única traz o endereço do EPG no
+           cabeçalho (x-tvg-url) e o applyChannels já dispara a carga.
+           Se nenhuma lista trouxe guia, tenta o EPG padrão da mesma
+           fonte (iptv-org) — a Guia TV nunca abre vazia por falta de
+           tentativa. */
+        if (!epgState.url && !epgState.loading) loadEpgFromUrl(DEFAULT_EPG_URL, { quiet: true, isDefault: true });
       });
     })();
     </script>
