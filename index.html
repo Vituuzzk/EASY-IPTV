@@ -6233,13 +6233,20 @@ insert into public.owners (user_id)
           cliBtnWrap.appendChild(cliBtn);
         }
         secs.clientes.appendChild(cliBtnWrap);
-        if (msgHead) moveRange(msgHead, chanBox && chanBox.parentNode === panel ? chanBox : null, secs.clientes);
         /* Apaga de vez os blocos repetidos (cadastro/online do painel):
-           a tela de Clientes ja tem tudo, uma vez so. */
-        if (cliHead && msgHead) {
+           a tela de Clientes ja tem tudo, uma vez so.
+           ATENCAO: apagar ANTES de mover o msgHead. Se mover primeiro, o
+           msgHead sai do painel e o loop nunca encontra o fim: apaga tudo
+           que vem depois, inclusive as abas recem-montadas (foi o bug que
+           matou o login em 21/12). A trava extra para em qualquer aba. */
+        if (cliHead && msgHead && cliHead.parentNode === panel && msgHead.parentNode === panel) {
           var dn = cliHead;
-          while (dn && dn !== msgHead) { var dnext = dn.nextSibling; if (dn.parentNode) dn.parentNode.removeChild(dn); dn = dnext; }
+          while (dn && dn !== msgHead && dn.parentNode === panel &&
+                 !(dn.classList && dn.classList.contains("adm-tab-sec")) && dn !== bar) {
+            var dnext = dn.nextSibling; panel.removeChild(dn); dn = dnext;
+          }
         }
+        if (msgHead) moveRange(msgHead, chanBox && chanBox.parentNode === panel ? chanBox : null, secs.clientes);
         /* Listas e canais */
         if (admListsBox) secs.listas.appendChild(admListsBox);
         if (chanBox) secs.listas.appendChild(chanBox);
@@ -8158,7 +8165,8 @@ insert into public.owners (user_id)
         if (el("driveSaveBtn")) el("driveSaveBtn").addEventListener("click", saveBatch);
       })();
 
-      document.getElementById("admForm").addEventListener("submit", function (e) {
+      var admFormEl = document.getElementById("admForm");
+      if (admFormEl) admFormEl.addEventListener("submit", function (e) {
         e.preventDefault();
         var title = document.getElementById("admTitle").value.trim();
         var url = normalizeVideoUrl(document.getElementById("admUrl").value);
