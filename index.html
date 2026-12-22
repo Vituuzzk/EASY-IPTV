@@ -1065,7 +1065,7 @@
       .drive-box p { margin: 0 0 10px; color: var(--ink-2); font-size: .86rem; line-height: 1.55; }
       .drive-box .adm-form { margin-top: 10px; }
       .drive-preview { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-      .drive-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--surface); }
+      .drive-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--surface); content-visibility: auto; contain-intrinsic-size: auto 150px; }
       .drive-row.off { opacity: .55; }
       .drive-row img { width: 64px; height: 40px; object-fit: cover; border-radius: 6px; flex: none; background: var(--surface-2); }
       .drive-row .dr-check { width: 1.4rem; height: 1.4rem; flex: none; margin-top: 8px; accent-color: var(--accent); }
@@ -2114,12 +2114,16 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
             <input type="url" id="driveFolderUrl" placeholder="Cole aqui o link da pasta do Drive" inputmode="url" aria-label="Link da pasta do Drive" />
             <button class="btn" type="button" id="drivePasteBtn">Colar</button>
           </div>
-          <div style="margin-top:10px">
-            <button class="btn primary drive-big" type="button" id="driveReadBtn">Ler a pasta</button>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn primary drive-big" type="button" id="driveReadBtn" style="flex:1">Ler a pasta</button>
+            <button class="btn drive-big" type="button" id="driveCancelBtn" hidden style="flex:0 1 auto">Cancelar</button>
           </div>
           <div class="load-msg" id="driveMsg" role="status"></div>
           <video class="adm-test-video" id="driveTestVideo" controls playsinline preload="metadata" hidden></video>
           <div class="drive-preview" id="drivePreview"></div>
+          <div style="margin-top:10px">
+            <button class="btn drive-big" type="button" id="driveMoreBtn" hidden>Mostrar mais episódios</button>
+          </div>
           <div style="margin-top:12px">
             <button class="btn primary drive-big" type="button" id="driveSaveBtn" hidden>Salvar episódios</button>
           </div>
@@ -7652,7 +7656,23 @@ insert into public.owners (user_id)
          vários links de arquivos de uma vez. */
       (function wireDriveImport() {
         var preview = []; /* itens reconhecidos aguardando conferência */
+        var previewShown = 30; /* prévia em lotes: nunca monta centenas de linhas de uma vez */
+        var DRIVE_MAX = 800; /* teto são: pasta gigante não trava o celular */
+        var leitura = null; /* {cancel} da leitura em andamento */
         function el(id) { return document.getElementById(id); }
+        /* Cede o frame pro navegador respirar entre lotes (tela não congela). */
+        function yieldFrame() {
+          return new Promise(function (res) {
+            if (window.requestAnimationFrame) requestAnimationFrame(function () { setTimeout(res, 0); });
+            else setTimeout(res, 0);
+          });
+        }
+        function setReading(on) {
+          var rb = el("driveReadBtn"), cb = el("driveCancelBtn"), lb = el("driveLinksBtn");
+          if (rb) { rb.disabled = !!on; rb.textContent = on ? "Lendo a pasta…" : "Ler a pasta"; }
+          if (cb) cb.hidden = !on;
+          if (lb) lb.disabled = !!on;
+        }
         function dmsg(t, err) {
           var m = el("driveMsg"); if (!m) return;
           m.textContent = t; m.className = "load-msg show" + (err ? " err" : "");
@@ -7727,79 +7747,116 @@ insert into public.owners (user_id)
           return best || "Minha série";
         }
         function buildPreview(rawItems, folderName, sourceNote) {
-          /* rawItems: [{name, id, url, seasonHint, thumb}] */
-          var items = rawItems.map(function (r, idx) {
-            var parsed = parseEpName(r.name || "", r.seasonHint || null);
-            return {
-              fileName: r.name || "", id: r.id || "", url: r.url || (r.id ? driveDirect(r.id) : ""),
-              thumb: r.thumb || (r.id ? driveThumb(r.id) : ""), parsed: parsed, order: idx,
-              checked: true, warn: "", dup: false
-            };
-          }).filter(function (it) { return it.url; });
-          if (!items.length) { dmsg("Não encontrei nenhum vídeo pra reconhecer. Confira o link e o compartilhamento da pasta.", true); return; }
-          var series = seriesTitleFrom(items, folderName);
-          if (!el("driveSeriesTitle").value.trim()) el("driveSeriesTitle").value = series;
-          var poster = el("drivePoster").value.trim();
-          /* Sem nome/episódio reconhecido (links colados sem nome): numera
-             pela ordem, avisando que foi pela ordem. */
-          var anyFound = items.some(function (it) { return it.parsed.found; });
-          items.forEach(function (it, idx) {
-            if (!it.parsed.found && !anyFound) {
-              it.parsed.season = it.parsed.season || 1;
-              it.parsed.episode = idx + 1;
-              it.warn = "Episódio numerado pela ordem dos links — confira antes de salvar.";
-            } else if (!it.parsed.found) {
-              it.warn = "Não reconheci o episódio no nome — ajuste temporada/episódio na mão e marque pra salvar.";
-              it.checked = false;
-            }
-            var sub = it.parsed.subtitle;
-            it.title = series + (it.parsed.season ? " — T" + it.parsed.season : "") +
-                       (it.parsed.episode ? " E" + it.parsed.episode : "") +
-                       (sub && sub.toLowerCase() !== series.toLowerCase() ? " · " + sub : "");
-            it.poster = poster || it.thumb || "";
-          });
-          items.sort(function (a, b) {
-            var sa = a.parsed.season || 999, sb2 = b.parsed.season || 999;
-            if (sa !== sb2) return sa - sb2;
-            var ea = a.parsed.episode || 9999, eb = b.parsed.episode || 9999;
-            if (ea !== eb) return ea - eb;
-            return a.order - b.order;
-          });
-          /* Duplicado SO se for o mesmo link/arquivo. Mesmo episodio com
-             link diferente NAO bloqueia: avisa leve e vem marcado. */
-          var seenUrl = {}, seenEp = {};
-          items.forEach(function (it) {
-            var nurl = normalizeVideoUrl(it.url);
-            var existing = findDupItem(it.url, null);
-            if (existing || seenUrl[nurl]) {
-              it.dup = true; it.checked = false; it.dupItem = existing || null;
-              it.warn = "Esse já tá no catálogo (mesmo link).";
-            } else if (it.parsed.episode) {
-              var key = (it.parsed.season || 1) + "x" + it.parsed.episode;
-              var sameEpSaved = state.myItems.some(function (x) {
-                return x.season === (it.parsed.season || 1) && x.episode === it.parsed.episode &&
-                       String(x.name || "").toLowerCase().indexOf(series.toLowerCase()) === 0;
+          /* rawItems: [{name, id, url, seasonHint, thumb}]
+             Processa em lotes cedendo o frame: pasta com centenas de
+             arquivos nao congela a tela. Duplicado por mapa (uma passada
+             no catalogo), nao varrendo o catalogo pra cada episodio. */
+          var ctrl = leitura || { cancel: false };
+          var total = rawItems.length;
+          var items = [];
+          var idx = 0;
+          function step() {
+            var fim = Math.min(idx + 50, total);
+            for (; idx < fim; idx++) {
+              var r = rawItems[idx];
+              var parsed = parseEpName(r.name || "", r.seasonHint || null);
+              var url = r.url || (r.id ? driveDirect(r.id) : "");
+              if (!url) continue;
+              items.push({
+                fileName: r.name || "", id: r.id || "", url: url,
+                thumb: r.thumb || (r.id ? driveThumb(r.id) : ""), parsed: parsed, order: idx,
+                checked: true, warn: "", dup: false
               });
-              if (sameEpSaved || seenEp[key]) {
-                it.warn = "Já tem um T" + (it.parsed.season || 1) + " E" + it.parsed.episode +
-                          " com outro link. Vai entrar também — desmarque se não quiser.";
-              }
-              seenEp[key] = true;
             }
-            seenUrl[nurl] = true;
-          });
-          preview = items;
-          renderPreview();
-          var marked = items.filter(function (it) { return it.checked; }).length;
-          dmsg(sourceNote + " Reconheci " + items.length + (items.length === 1 ? " vídeo" : " vídeos") +
-               " de “" + series + "”, " + marked + " marcado(s) pra salvar. Confira a prévia, teste um episódio e salve em lote.", false);
-          el("drivePreview").scrollIntoView({ behavior: "smooth", block: "start" });
+            if (ctrl.cancel) { setReading(false); leitura = null; dmsg("Leitura cancelada. Nada foi salvo.", false); return; }
+            if (idx < total) {
+              dmsg("Reconhecendo os episódios… " + idx + " de " + total + ".", false);
+              yieldFrame().then(step);
+              return;
+            }
+            finish();
+          }
+          function finish() {
+            if (!items.length) { setReading(false); leitura = null; dmsg("Não encontrei nenhum vídeo pra reconhecer. Confira o link e o compartilhamento da pasta.", true); return; }
+            var series = seriesTitleFrom(items, folderName);
+            if (!el("driveSeriesTitle").value.trim()) el("driveSeriesTitle").value = series;
+            var poster = el("drivePoster").value.trim();
+            var anyFound = items.some(function (it) { return it.parsed.found; });
+            /* Mapas de duplicado: uma passada so no catalogo. */
+            var catalogUrl = {}, catalogEp = {};
+            var seriesLow = series.toLowerCase();
+            (state.myItems || []).forEach(function (x) {
+              var nu = normalizeVideoUrl(x.url || "");
+              if (nu && !catalogUrl[nu]) catalogUrl[nu] = x;
+              if (x.episode && String(x.name || "").toLowerCase().indexOf(seriesLow) === 0)
+                catalogEp[(x.season || 1) + "x" + x.episode] = true;
+            });
+            var seenUrl = {}, seenEp = {};
+            items.forEach(function (it, i) {
+              if (!it.parsed.found && !anyFound) {
+                it.parsed.season = it.parsed.season || 1;
+                it.parsed.episode = i + 1;
+                it.warn = "Episódio numerado pela ordem dos links — confira antes de salvar.";
+              } else if (!it.parsed.found) {
+                it.warn = "Não reconheci o episódio no nome — ajuste temporada/episódio na mão e marque pra salvar.";
+                it.checked = false;
+              }
+              var sub = it.parsed.subtitle;
+              it.title = series + (it.parsed.season ? " — T" + it.parsed.season : "") +
+                         (it.parsed.episode ? " E" + it.parsed.episode : "") +
+                         (sub && sub.toLowerCase() !== series.toLowerCase() ? " · " + sub : "");
+              it.poster = poster || it.thumb || "";
+            });
+            items.sort(function (a, b) {
+              var sa = a.parsed.season || 999, sb2 = b.parsed.season || 999;
+              if (sa !== sb2) return sa - sb2;
+              var ea = a.parsed.episode || 9999, eb = b.parsed.episode || 9999;
+              if (ea !== eb) return ea - eb;
+              return a.order - b.order;
+            });
+            /* Duplicado SO se for o mesmo link/arquivo. Mesmo episodio com
+               link diferente NAO bloqueia: avisa leve e vem marcado. */
+            items.forEach(function (it) {
+              var nurl = normalizeVideoUrl(it.url);
+              var existing = catalogUrl[nurl] || null;
+              if (existing || seenUrl[nurl]) {
+                it.dup = true; it.checked = false; it.dupItem = existing || null;
+                it.warn = "Esse já tá no catálogo (mesmo link).";
+              } else if (it.parsed.episode) {
+                var key = (it.parsed.season || 1) + "x" + it.parsed.episode;
+                if (catalogEp[key] || seenEp[key]) {
+                  it.warn = "Já tem um T" + (it.parsed.season || 1) + " E" + it.parsed.episode +
+                            " com outro link. Vai entrar também — desmarque se não quiser.";
+                }
+                seenEp[key] = true;
+              }
+              seenUrl[nurl] = true;
+            });
+            preview = items;
+            previewShown = 30;
+            renderPreview();
+            setReading(false); leitura = null;
+            var marked = items.filter(function (it) { return it.checked; }).length;
+            dmsg(sourceNote + " Reconheci " + items.length + (items.length === 1 ? " vídeo" : " vídeos") +
+                 " de “" + series + "”, " + marked + " marcado(s) pra salvar. Confira a prévia, teste um episódio e salve em lote.", false);
+            el("drivePreview").scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+          step();
         }
         function renderPreview() {
           var box = el("drivePreview");
           box.innerHTML = "";
           el("driveSaveBtn").hidden = !preview.length;
-          preview.forEach(function (it) {
+          /* So os primeiros lotes viram linha na tela; o resto espera o
+             "Mostrar mais". Salvar vale pra lista inteira, nao so a vista. */
+          var visiveis = preview.slice(0, previewShown);
+          var more = el("driveMoreBtn");
+          if (more) {
+            more.hidden = preview.length <= previewShown;
+            more.textContent = "Mostrar mais episódios (" + visiveis.length + " de " + preview.length + ")";
+          }
+          var frag = document.createDocumentFragment();
+          visiveis.forEach(function (it) {
             var row = document.createElement("div");
             row.className = "drive-row" + (it.checked ? "" : " off");
             var chk = document.createElement("input");
@@ -7812,7 +7869,7 @@ insert into public.owners (user_id)
             row.appendChild(chk);
             if (it.poster) {
               var im = document.createElement("img");
-              im.src = it.poster; im.alt = ""; im.loading = "lazy";
+              im.src = it.poster; im.alt = ""; im.loading = "lazy"; im.decoding = "async";
               im.onerror = function () { im.style.display = "none"; };
               row.appendChild(im);
             }
@@ -7877,8 +7934,9 @@ insert into public.owners (user_id)
               main.appendChild(acts);
             }
             row.appendChild(main);
-            box.appendChild(row);
+            frag.appendChild(row);
           });
+          box.appendChild(frag);
         }
         function testDriveItem(it) {
           var v = el("driveTestVideo");
@@ -7896,39 +7954,56 @@ insert into public.owners (user_id)
           if (bad.length) { dmsg("Tem episódio marcado sem título ou sem número de episódio. Ajuste na prévia e salve de novo.", true); return; }
           var btn = el("driveSaveBtn");
           btn.disabled = true;
-          var saved = 0, cloudOk = 0, pending = chosen.length;
-          chosen.forEach(function (it) {
-            if (!it.force && findDupItem(it.url, null)) { pending--; return; }
-            if (it.replaceItem) {
-              var old = it.replaceItem;
-              old.name = it.title.trim(); old.logo = it.poster || old.logo;
-              old.season = it.parsed.season || 1; old.episode = it.parsed.episode;
-              saved++; it.savedItem = old;
-              if (old.sbId && typeof sbUpdateMovie === "function") {
-                sbUpdateMovie(old, function (ok) { if (ok) cloudOk++; if (--pending <= 0) finish(); });
-              } else if (--pending <= 0) finish();
-              return;
-            }
-            var item = {
-              name: it.title.trim(), group: "Series", logo: it.poster || "", url: it.url,
-              desc: "", vod: isVodUrl(it.url), mine: true, kind: "episodio",
-              season: it.parsed.season || 1, episode: it.parsed.episode,
-              year: null, genre: null, duration: null
-            };
-            state.myItems.push(item);
-            saved++;
-            it.savedItem = item;
-            if (typeof sbSaveMovie === "function") {
-              sbSaveMovie(item, function (ok) {
-                if (ok) cloudOk++;
-                if (--pending <= 0) finish();
-              });
-            } else if (--pending <= 0) finish();
+          var saved = 0, cloudOk = 0, done = 0, next = 0, active = 0;
+          /* Duplicado por mapa, uma passada so. */
+          var catalogUrl = {};
+          (state.myItems || []).forEach(function (x) {
+            var nu = normalizeVideoUrl(x.url || "");
+            if (nu) catalogUrl[nu] = true;
           });
-          if (!pending) finish();
+          dmsg("Salvando… 0 de " + chosen.length + ".", false);
+          function pump() {
+            while (active < 5 && next < chosen.length) {
+              (function (it) {
+                active++;
+                function oneDone() {
+                  active--; done++;
+                  if (done % 10 === 0 || done === chosen.length)
+                    dmsg("Salvando… " + done + " de " + chosen.length + ".", false);
+                  if (done >= chosen.length) finish(); else pump();
+                }
+                if (!it.force && catalogUrl[normalizeVideoUrl(it.url)]) { oneDone(); return; }
+                if (it.replaceItem) {
+                  var old = it.replaceItem;
+                  old.name = it.title.trim(); old.logo = it.poster || old.logo;
+                  old.season = it.parsed.season || 1; old.episode = it.parsed.episode;
+                  saved++; it.savedItem = old;
+                  if (old.sbId && typeof sbUpdateMovie === "function") {
+                    sbUpdateMovie(old, function (ok) { if (ok) cloudOk++; oneDone(); });
+                  } else oneDone();
+                  return;
+                }
+                var item = {
+                  name: it.title.trim(), group: "Series", logo: it.poster || "", url: it.url,
+                  desc: "", vod: isVodUrl(it.url), mine: true, kind: "episodio",
+                  season: it.parsed.season || 1, episode: it.parsed.episode,
+                  year: null, genre: null, duration: null
+                };
+                state.myItems.push(item);
+                catalogUrl[normalizeVideoUrl(it.url)] = true;
+                saved++;
+                it.savedItem = item;
+                if (typeof sbSaveMovie === "function") {
+                  sbSaveMovie(item, function (ok) { if (ok) cloudOk++; oneDone(); });
+                } else oneDone();
+              })(chosen[next++]);
+            }
+          }
+          pump();
           function finish() {
             btn.disabled = false;
             preview = preview.filter(function (it) { return !it.savedItem; });
+            previewShown = 30;
             renderPreview(); renderAdmList(); render();
             dmsg(saved + (saved === 1 ? " episódio entrou" : " episódios entraram") + " no catálogo" +
                  (cloudOk === saved && saved ? ", salvo(s) na nuvem — já aparece(m) pra todo mundo na prateleira Meus filmes."
@@ -7937,10 +8012,12 @@ insert into public.owners (user_id)
         }
         /* ----- Links colados (sem chave) ----- */
         function readPastedLinks() {
+          if (leitura) return;
           var text = el("driveLinks").value || "";
           var lines = text.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
           var raw = [];
           lines.forEach(function (line) {
+            if (raw.length >= DRIVE_MAX) return;
             var m = line.match(/https?:\/\/\S+/);
             if (!m) return;
             var url = m[0].replace(/[),.;]+$/, "");
@@ -7949,23 +8026,34 @@ insert into public.owners (user_id)
             raw.push({ name: name, id: id, url: id ? driveDirect(id) : normalizeVideoUrl(url) });
           });
           if (!raw.length) { dmsg("Não achei nenhum link na caixa. Cole um link por linha — se puser o nome do arquivo antes do link, eu reconheço o episódio pelo nome.", true); return; }
+          leitura = { cancel: false, limitHit: lines.length > DRIVE_MAX };
+          var ctrl = leitura;
+          setReading(true);
+          var nota = "Links colados lidos." + (ctrl.limitHit ? " Foram muitos links: li os primeiros " + DRIVE_MAX + " pra não travar o celular." : "");
           var key = driveKeyAtual();
           var needNames = raw.filter(function (r) { return !r.name && r.id; });
           if (key && needNames.length) {
-            dmsg("Buscando o nome de " + needNames.length + " arquivo(s) no Drive…", false);
-            var chain = Promise.resolve();
-            needNames.forEach(function (r) {
-              chain = chain.then(function () {
+            var done = 0, i = 0;
+            dmsg("Buscando o nome dos arquivos… 0 de " + needNames.length + ".", false);
+            function batch() {
+              if (ctrl.cancel) { setReading(false); leitura = null; dmsg("Leitura cancelada. Nada foi salvo.", false); return; }
+              if (i >= needNames.length) { buildPreview(raw, "", nota); return; }
+              var lote = needNames.slice(i, i + 5); i += lote.length;
+              Promise.all(lote.map(function (r) {
                 return fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(r.id) +
                              "?fields=name,mimeType&key=" + encodeURIComponent(key))
                   .then(function (res) { return res.ok ? res.json() : null; })
                   .then(function (j) { if (j && j.name) r.name = j.name; })
                   .catch(function () {});
+              })).then(function () {
+                done += lote.length;
+                dmsg("Buscando o nome dos arquivos… " + done + " de " + needNames.length + ".", false);
+                yieldFrame().then(batch);
               });
-            });
-            chain.then(function () { buildPreview(raw, "", "Links colados lidos."); });
+            }
+            batch();
           } else {
-            buildPreview(raw, "", "Links colados lidos.");
+            buildPreview(raw, "", nota);
           }
         }
         /* ----- Pasta do Drive ----- */
@@ -7994,38 +8082,49 @@ insert into public.owners (user_id)
             });
           });
         }
-        function apiListFolder(folderId, key, seasonHint, depth, acc, foldersLeft, pageToken) {
+        function apiListFolder(folderId, key, seasonHint, depth, acc, foldersLeft, pageToken, ctrl) {
+          if (ctrl && (ctrl.cancel || ctrl.limitHit)) return Promise.resolve(acc);
           var q = encodeURIComponent("'" + folderId + "' in parents and trashed = false");
           var url = "https://www.googleapis.com/drive/v3/files?q=" + q +
                     "&fields=nextPageToken,files(id,name,mimeType,thumbnailLink)" +
-                    "&pageSize=1000&orderBy=name&supportsAllDrives=true&includeItemsFromAllDrives=true" +
+                    "&pageSize=200&orderBy=name&supportsAllDrives=true&includeItemsFromAllDrives=true" +
                     (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "") +
                     "&key=" + encodeURIComponent(key);
           return driveFetchJson(url).then(function (j) {
             var sub = [];
             (j.files || []).forEach(function (f) {
+              if (ctrl && ctrl.limitHit) return;
               if (f.mimeType === "application/vnd.google-apps.folder") {
                 if (depth < 3 && foldersLeft.n > 0) { foldersLeft.n--; sub.push(f); }
               } else if (/^video\//.test(f.mimeType || "") || /\.(mp4|mkv|webm|mov|m4v|avi)$/i.test(f.name || "")) {
+                if (acc.length >= DRIVE_MAX) { if (ctrl) ctrl.limitHit = true; return; }
                 acc.push({ name: f.name, id: f.id, seasonHint: seasonHint,
                            thumb: f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, "=s185") : "" });
               }
             });
-            var chain = Promise.resolve();
-            sub.forEach(function (f) {
-              chain = chain.then(function () {
-                return apiListFolder(f.id, key, seasonFromFolder(f.name) || seasonHint, depth + 1, acc, foldersLeft);
+            if (ctrl && !ctrl.cancel)
+              dmsg("Lendo a pasta… " + acc.length + (acc.length === 1 ? " episódio achado" : " episódios achados") + ".", false);
+            /* Cede o frame entre paginas/pastas: tela continua viva. */
+            return yieldFrame().then(function () {
+              var chain = Promise.resolve();
+              sub.forEach(function (f) {
+                chain = chain.then(function () {
+                  if (ctrl && (ctrl.cancel || ctrl.limitHit)) return null;
+                  return apiListFolder(f.id, key, seasonFromFolder(f.name) || seasonHint, depth + 1, acc, foldersLeft, null, ctrl);
+                });
               });
+              if (j.nextPageToken) {
+                chain = chain.then(function () {
+                  if (ctrl && (ctrl.cancel || ctrl.limitHit)) return null;
+                  return apiListFolder(folderId, key, seasonHint, depth, acc, foldersLeft, j.nextPageToken, ctrl);
+                });
+              }
+              return chain.then(function () { return acc; });
             });
-            if (j.nextPageToken) {
-              chain = chain.then(function () {
-                return apiListFolder(folderId, key, seasonHint, depth, acc, foldersLeft, j.nextPageToken);
-              });
-            }
-            return chain.then(function () { return acc; });
           });
         }
         function readFolder() {
+          if (leitura) return; /* ja lendo: nao empilha outra leitura */
           var folderId = driveIdFrom(el("driveFolderUrl").value);
           if (!folderId) { dmsg("Cole primeiro o link da pasta do Drive aqui em cima.", true); return; }
           if (!driveKeyAtual() && driveKeyPromise) {
@@ -8034,6 +8133,9 @@ insert into public.owners (user_id)
             return;
           }
           var key = driveKeyAtual();
+          leitura = { cancel: false, limitHit: false };
+          var ctrl = leitura;
+          setReading(true);
           if (!key) {
             /* Sem chave: tenta a visão pública da pasta; o navegador costuma
                bloquear (CORS), então o aviso já aponta o caminho que funciona. */
@@ -8041,28 +8143,39 @@ insert into public.owners (user_id)
             fetch("https://drive.google.com/embeddedfolderview?id=" + encodeURIComponent(folderId) + "#grid")
               .then(function (res) { if (!res.ok) throw new Error("http"); return res.text(); })
               .then(function (html) {
+                if (ctrl.cancel) { setReading(false); leitura = null; dmsg("Leitura cancelada. Nada foi salvo.", false); return; }
                 var ids = {}, raw = [], m;
                 var re = /\/file\/d\/([A-Za-z0-9_-]+)/g;
-                while ((m = re.exec(html))) { if (!ids[m[1]]) { ids[m[1]] = true; raw.push({ name: "", id: m[1] }); } }
+                while ((m = re.exec(html)) && raw.length < DRIVE_MAX) { if (!ids[m[1]]) { ids[m[1]] = true; raw.push({ name: "", id: m[1] }); } }
                 if (!raw.length) throw new Error("vazia");
                 buildPreview(raw, "", "Pasta lida pela visão pública (sem nomes — episódios numerados pela ordem).");
               })
               .catch(function () {
+                if (ctrl.cancel) return;
+                setReading(false); leitura = null;
                 dmsg("O Google não deixou ler a pasta sozinho. Toque em “Não deu? Cole os links dos episódios” aqui embaixo e cole os links — funciona sem chave. Confira também se a pasta está como “qualquer pessoa com o link”.", true);
               });
             return;
           }
-          dmsg("Lendo a pasta no Drive…", false);
+          dmsg("Lendo a pasta… 0 episódios achados.", false);
           var folderName = "";
           driveFetchJson("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(folderId) +
                 "?fields=name,mimeType&supportsAllDrives=true&key=" + encodeURIComponent(key))
             .then(function (j) { if (j && j.name) folderName = j.name; })
-            .then(function () { return apiListFolder(folderId, key, seasonFromFolder(folderName), 0, [], { n: 30 }); })
+            .then(function () {
+              if (ctrl.cancel) return [];
+              return apiListFolder(folderId, key, seasonFromFolder(folderName), 0, [], { n: 30 }, null, ctrl);
+            })
             .then(function (acc) {
-              if (!acc.length) { dmsg("A pasta abriu, mas não achei vídeo nela (nem nas subpastas). Confira se os episódios estão nessa pasta e se ela está compartilhada como “qualquer pessoa com o link”.", true); return; }
-              buildPreview(acc, folderName, "Pasta “" + (folderName || "do Drive") + "” lida.");
+              if (ctrl.cancel) { setReading(false); leitura = null; dmsg("Leitura cancelada. Nada foi salvo.", false); return; }
+              if (!acc.length) { setReading(false); leitura = null; dmsg("A pasta abriu, mas não achei vídeo nela (nem nas subpastas). Confira se os episódios estão nessa pasta e se ela está compartilhada como “qualquer pessoa com o link”.", true); return; }
+              var nota = "Pasta “" + (folderName || "do Drive") + "” lida." +
+                (ctrl.limitHit ? " Pasta gigante: li os primeiros " + DRIVE_MAX + " vídeos pra não travar o celular — o resto fica pra outra pasta." : "");
+              buildPreview(acc, folderName, nota);
             })
             .catch(function (err) {
+              setReading(false); leitura = null;
+              if (ctrl.cancel) { dmsg("Leitura cancelada. Nada foi salvo.", false); return; }
               dmsg(String(err && err.message || "Não consegui ler a pasta. Confira o link e o compartilhamento."), true);
             });
         }
@@ -8182,6 +8295,13 @@ insert into public.owners (user_id)
           }
         });
         if (el("driveReadBtn")) el("driveReadBtn").addEventListener("click", readFolder);
+        if (el("driveCancelBtn")) el("driveCancelBtn").addEventListener("click", function () {
+          if (leitura) { leitura.cancel = true; dmsg("Cancelando a leitura…", false); }
+        });
+        if (el("driveMoreBtn")) el("driveMoreBtn").addEventListener("click", function () {
+          previewShown += 30;
+          renderPreview();
+        });
         if (el("drivePasteBtn")) el("drivePasteBtn").addEventListener("click", function () {
           var inp = el("driveFolderUrl");
           function done(txt) {
