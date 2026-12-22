@@ -7931,15 +7931,39 @@ insert into public.owners (user_id)
           }
         }
         /* ----- Pasta do Drive ----- */
-        function apiListFolder(folderId, key, seasonHint, depth, acc, foldersLeft) {
+        function driveErroPT(status, body) {
+          var txt = "";
+          try { txt = JSON.stringify(body || {}); } catch (e) {}
+          if (/API_KEY_INVALID|API key not valid/i.test(txt))
+            return "A chave do Google não vale (inválida ou apagada). Cole a chave de novo em “Nome, capa e chave” aqui embaixo.";
+          if (/SERVICE_DISABLED|has not been used|is disabled/i.test(txt))
+            return "A Google Drive API não está ativada no projeto da chave. Ative em console.cloud.google.com, em APIs e serviços, Biblioteca, Google Drive API, Ativar. Depois toque em Ler a pasta de novo.";
+          if (/REFERRER|referer|blocked.*key|key.*blocked/i.test(txt))
+            return "A chave está bloqueada pra este site. Libere assim: console.cloud.google.com, APIs e serviços, Credenciais, toque na chave, em Restrições de aplicativo escolha Nenhuma (ou adicione easy-iptv-vituuzzks-projects.vercel.app), Salvar. Depois toque em Ler a pasta de novo.";
+          if (/quota|rateLimit|userRateLimit/i.test(txt))
+            return "O Google pediu pra esperar um pouco (limite de uso da chave). Espera uns minutos e toca em Ler a pasta de novo.";
+          if (status === 404 || /notFound|File not found/i.test(txt))
+            return "Não achei essa pasta. Confira o link e se ela está como “qualquer pessoa com o link”.";
+          if (status === 403)
+            return "O Google negou o acesso a essa pasta. Confira se ela está como “qualquer pessoa com o link” — pasta privada a chave não lê.";
+          return "O Google respondeu erro " + status + ". Confira o link da pasta e o compartilhamento, ou cole os links dos episódios aqui embaixo.";
+        }
+        function driveFetchJson(url) {
+          return fetch(url).then(function (res) {
+            return res.json().catch(function () { return null; }).then(function (j) {
+              if (!res.ok) throw new Error(driveErroPT(res.status, j));
+              return j;
+            });
+          });
+        }
+        function apiListFolder(folderId, key, seasonHint, depth, acc, foldersLeft, pageToken) {
           var q = encodeURIComponent("'" + folderId + "' in parents and trashed = false");
           var url = "https://www.googleapis.com/drive/v3/files?q=" + q +
                     "&fields=nextPageToken,files(id,name,mimeType,thumbnailLink)" +
-                    "&pageSize=1000&orderBy=name&key=" + encodeURIComponent(key);
-          return fetch(url).then(function (res) {
-            if (!res.ok) throw new Error("drive-api-" + res.status);
-            return res.json();
-          }).then(function (j) {
+                    "&pageSize=1000&orderBy=name&supportsAllDrives=true&includeItemsFromAllDrives=true" +
+                    (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "") +
+                    "&key=" + encodeURIComponent(key);
+          return driveFetchJson(url).then(function (j) {
             var sub = [];
             (j.files || []).forEach(function (f) {
               if (f.mimeType === "application/vnd.google-apps.folder") {
@@ -7955,12 +7979,22 @@ insert into public.owners (user_id)
                 return apiListFolder(f.id, key, seasonFromFolder(f.name) || seasonHint, depth + 1, acc, foldersLeft);
               });
             });
+            if (j.nextPageToken) {
+              chain = chain.then(function () {
+                return apiListFolder(folderId, key, seasonHint, depth, acc, foldersLeft, j.nextPageToken);
+              });
+            }
             return chain.then(function () { return acc; });
           });
         }
         function readFolder() {
           var folderId = driveIdFrom(el("driveFolderUrl").value);
           if (!folderId) { dmsg("Cole primeiro o link da pasta do Drive aqui em cima.", true); return; }
+          if (!driveKeyAtual() && driveKeyPromise) {
+            dmsg("Pegando sua chave salva…", false);
+            driveKeyPromise.then(function () { readFolder(); });
+            return;
+          }
           var key = driveKeyAtual();
           if (!key) {
             /* Sem chave: tenta a visão pública da pasta; o navegador costuma
@@ -7982,21 +8016,16 @@ insert into public.owners (user_id)
           }
           dmsg("Lendo a pasta no Drive…", false);
           var folderName = "";
-          fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(folderId) +
-                "?fields=name,mimeType&key=" + encodeURIComponent(key))
-            .then(function (res) { return res.ok ? res.json() : null; })
+          driveFetchJson("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(folderId) +
+                "?fields=name,mimeType&supportsAllDrives=true&key=" + encodeURIComponent(key))
             .then(function (j) { if (j && j.name) folderName = j.name; })
-            .catch(function () {})
             .then(function () { return apiListFolder(folderId, key, seasonFromFolder(folderName), 0, [], { n: 30 }); })
             .then(function (acc) {
               if (!acc.length) { dmsg("A pasta abriu, mas não achei vídeo nela (nem nas subpastas). Confira se os episódios estão nessa pasta e se ela está compartilhada como “qualquer pessoa com o link”.", true); return; }
               buildPreview(acc, folderName, "Pasta “" + (folderName || "do Drive") + "” lida.");
             })
             .catch(function (err) {
-              var code = String(err && err.message || "");
-              dmsg(/403|400/.test(code)
-                ? "O Google recusou. Confira a chave, se a Google Drive API está ativada e se a pasta está como “qualquer pessoa com o link”. Ou cole os links dos episódios aqui embaixo."
-                : "Não consegui ler a pasta. Confira o link e o compartilhamento, ou cole os links dos episódios aqui embaixo.", true);
+              dmsg(String(err && err.message || "Não consegui ler a pasta. Confira o link e o compartilhamento."), true);
             });
         }
         /* ----- Chave do Google padrao do dono -----
@@ -8006,6 +8035,7 @@ insert into public.owners (user_id)
            preenchida. Cliente nao ve este campo (driveBox e do dono). */
         var driveKeySalva = "";
         var driveKeyTimer = null;
+        var driveKeyPromise = null;
         function driveKeyStatus(txt) {
           var st = el("driveKeyStatus");
           if (st) st.textContent = txt;
@@ -8056,11 +8086,12 @@ insert into public.owners (user_id)
           });
         }
         function driveKeyCarregar() {
-          if (!(typeof sbIsOwner !== "undefined" && sbIsOwner)) { driveKeyMostrar("neste aparelho"); return; }
-          if (typeof sb === "undefined" || !sb) { driveKeyMostrar("neste aparelho"); return; }
+          if (driveKeyPromise) return driveKeyPromise;
+          if (!(typeof sbIsOwner !== "undefined" && sbIsOwner)) { driveKeyMostrar("neste aparelho"); return Promise.resolve(); }
+          if (typeof sb === "undefined" || !sb) { driveKeyMostrar("neste aparelho"); return Promise.resolve(); }
           var q = sb.from("app_config").select("value").eq("key", "drive_api_key");
           q = q.maybeSingle ? q.maybeSingle() : q.single();
-          Promise.resolve(q).then(function (res) {
+          driveKeyPromise = Promise.resolve(q).then(function (res) {
             if (res && res.error) throw res.error;
             var daNuvem = (res && res.data && res.data.value) ? String(res.data.value).trim() : "";
             if (daNuvem) {
@@ -8079,10 +8110,12 @@ insert into public.owners (user_id)
           }).catch(function () {
             driveKeyMostrar("neste aparelho");
           });
+          return driveKeyPromise;
         }
         try { driveKeySalva = localStorage.getItem("easyIptvDriveKey") || ""; } catch (e) {}
         driveKeyMostrar(driveKeySalva ? "neste aparelho" : "");
-        document.addEventListener("easy-dono-pronto", driveKeyCarregar);
+        document.addEventListener("easy-dono-pronto", function () { driveKeyPromise = null; driveKeyCarregar(); });
+        if (el("driveFolderUrl")) el("driveFolderUrl").addEventListener("focus", function () { if (!driveKeyAtual()) driveKeyCarregar(); });
         if (el("driveApiKey")) {
           el("driveApiKey").addEventListener("input", function () {
             clearTimeout(driveKeyTimer);
