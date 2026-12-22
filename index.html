@@ -1183,6 +1183,22 @@
       .drive-link-row { display: flex; gap: 8px; }
       .drive-link-row input { flex: 1; min-width: 0; min-height: 3.4rem; font-size: 1rem; }
       .drive-link-row .btn { flex: none; min-height: 3.4rem; padding: 0 18px; font-weight: 800; }
+      /* Painel do dono em abas: uma coisa por vez */
+      .adm-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 12px; margin: 0 0 6px; scrollbar-width: none; }
+      .adm-tabs::-webkit-scrollbar { display: none; }
+      .adm-tab { flex: none; min-height: 3.2rem; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink); font-weight: 800; font-size: 1rem; cursor: pointer; }
+      .adm-tab[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .adm-drawer { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px 14px; background: var(--surface); }
+      .adm-drawer > summary { cursor: pointer; font-weight: 800; font-size: 1rem; min-height: 3.2rem;
+        display: flex; align-items: center; list-style: none; }
+      .adm-drawer > summary::-webkit-details-marker { display: none; }
+      .adm-drawer > summary::after { content: "+"; margin-left: auto; font-size: 1.3rem; color: var(--accent); }
+      .adm-drawer[open] > summary::after { content: "\2212"; }
+      .adm-switch { display: flex; gap: 8px; margin: 0 0 14px; }
+      .adm-switch button { flex: 1; min-height: 3.4rem; border-radius: 12px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink); font-weight: 800; font-size: 1rem; cursor: pointer; }
+      .adm-switch button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
       [hidden] { display: none !important; }
     </style>
   </head>
@@ -1553,7 +1569,7 @@ export default async function handler(req, res) {
       <section id="admScreen" aria-label="Painel do dono" hidden>
         <div class="shelf-head" style="margin-top:26px">
           <h2>Painel do dono</h2>
-          <span class="shelf-count">Filmes, clientes, quem está online e avisos — tudo num lugar só, sem misturar com as Configurações</span>
+          <span class="shelf-count">Uma coisa por vez. Toque numa aba.</span>
           <button class="btn small" type="button" id="admScreenBack" style="margin-left:auto">Voltar</button>
         </div>
         <div id="admScreenSlot"></div>
@@ -1912,7 +1928,7 @@ grant select, insert, delete on public.chat_messages to anon, authenticated;</pr
 
         <div class="quick-box" id="chanManagerBox">
           <label for="cmSearch">Canais do pacote — a lista completa, tirar ou deixar</label>
-          <p>Aqui tá <strong>tudo que tem</strong> no pacote, <strong>organizado por lista de origem</strong>: cada lista que entrou (Brasil, cada lista somada, Meus filmes) vira um grupo com a contagem dela — toque no nome do grupo pra abrir ou fechar. Use o filtro <strong>Todas as listas</strong> pra ver só os canais de uma lista. Toque em <strong>Tirar</strong> e o canal some de todas as telas (ele continua na lista original — é só tocar em <strong>Deixar</strong> pra ele voltar). As <strong>séries</strong> das suas listas já entram separadas na tela Séries; aqui elas aparecem marcadas como <strong>Série</strong>. As categorias bagunçadas das listas (tipo “BR News HD”, “Movies;Series”) são <strong>arrumadas sozinhas</strong> pras 12 categorias do app, nesta ordem: TV Aberta, Filmes, Séries, Esportes, Notícias, Infantil, Documentários, Música, Variedades, Novelas, Regionais e Internacionais e Adulto (18+). Canal sem categoria clara cai em Variedades.</p>
+          <p>Tudo que tem no pacote, por lista. <strong>Tirar</strong> esconde de todas as telas; <strong>Deixar</strong> traz de volta.</p>
           <div class="cm-tools">
             <input type="search" id="cmSearch" placeholder="Buscar no pacote… (ex.: Globo, série, esporte)" aria-label="Buscar canal no pacote" autocomplete="off" />
             <select id="cmFilter" aria-label="Filtrar a lista do pacote">
@@ -1962,7 +1978,7 @@ grant select, insert, delete on public.chat_messages to anon, authenticated;</pr
       <section class="manager" id="admPanel" aria-label="Painel do administrador" hidden>
         <div class="adm-lists-box" id="admListsBox">
           <h3>Listas do ADM — mandar pro pacote e tirar quando quiser</h3>
-          <p>Você, como ADM, <strong>manda uma lista pro pacote daqui</strong>: cole o link M3U ou cole o conteúdo da lista, dê um nome e publique — os canais entram junto com o resto, já organizados por categoria e agrupados por esta lista em <strong>Canais do pacote</strong>. E <strong>tira a qualquer momento</strong>: em <strong>Listas no pacote</strong>, logo abaixo, cada lista tem o botão <strong>Tirar do ar</strong> — tocou, confirmou, todos os canais daquela lista saem do pacote na hora. <strong>Como fica salvo:</strong> ao publicar, o app grava a lista na nuvem (Supabase, tabela <strong>admin_lists</strong>) e todo cliente carrega as listas do ADM ao abrir o app; tirar do ar apaga da nuvem também. Se a tabela ainda não foi criada (SQL no fim deste bloco), o aviso depois de publicar te diz que ficou <strong>só nesta sessão</strong> — nada finge que publicou pra todo mundo.</p>
+          <p>Cole o link ou o conteúdo da lista, dê um nome e publique. Pra tirar, use <strong>Tirar do ar</strong> logo abaixo.</p>
           <div class="adm-form">
             <label>Nome da lista
               <input type="text" id="admListName" placeholder="Ex.: Minha lista de teste" autocomplete="off" maxlength="60" />
@@ -2038,7 +2054,7 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
         </div>
         <div class="adm-lists-box" id="socialEditorBox">
           <h3>Redes sociais — seus links na aba Redes sociais</h3>
-          <p>Cadastre ou troque aqui os links que aparecem na aba <strong>Redes sociais</strong>. Deixou em branco, aquela rede some da aba. Pode adicionar outras redes também (YouTube, TikTok, Telegram…). <strong>Escopo desta versão:</strong> vale <strong>só nesta sessão, neste aparelho</strong> — pra ficar salvo pra todos os clientes, precisa gravar na nuvem junto das outras configurações do dono.</p>
+          <p>Links que aparecem na aba <strong>Redes sociais</strong>. Em branco = some da aba.</p>
           <div class="adm-form">
             <label>Instagram
               <input type="url" id="socialIgInput" placeholder="https://instagram.com/seu-perfil" inputmode="url" />
@@ -2069,7 +2085,7 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
         <p>Adicione <strong>vídeos seus</strong> direto daqui, pelo celular: preencha título, capa e descrição, cole o <strong>link direto do vídeo</strong> (.mp4 ou .m3u8 — do seu servidor, do Drive compartilhado ou do R2 quando ele estiver ativo), toque em <strong>Testar reprodução</strong> pra conferir se toca e depois em <strong>Adicionar ao catálogo</strong>. Logado como dono, fica <strong>salvo na nuvem</strong> e aparece pra todo mundo na prateleira <strong>Meus filmes</strong>. Na lista abaixo você <strong>edita, oculta e exclui</strong> o que cadastrou. Adicione só conteúdo seu ou que você tenha direito de publicar. Logo abaixo ficam <strong>clientes, quem está online e mensagens</strong>.</p>
         <div class="tmdb-box" id="tmdbBox">
           <h4>Preenchimento automático — TMDB (filmes e séries) e Jikan (animes)</h4>
-          <p>Digitando o título no formulário abaixo, o app preenche sozinho <strong style="color:var(--ink)">capa, imagem de fundo em HD pro banner, sinopse, ano, gênero e duração</strong> com o melhor resultado encontrado — a lista de sugestões continua aparecendo pra trocar por outro título, se quiser. <strong style="color:var(--ink)">Animes</strong> vêm do Jikan (MyAnimeList) e <strong style="color:var(--ink)">não precisam de chave</strong> — é só pôr a categoria em Anime e digitar. <strong style="color:var(--ink)">Filmes e séries</strong> vêm do TMDB e precisam da sua chave gratuita da API: crie a conta grátis em <a href="https://www.themoviedb.org" target="_blank" rel="noopener">themoviedb.org</a>, entre em <strong style="color:var(--ink)">Configurações → API</strong> e copie a chave da API. Cole aqui embaixo: ela fica <strong style="color:var(--ink)">guardada na nuvem</strong> (app_config), nunca no código do app. Enquanto não tiver chave, o formulário continua manual, como sempre.</p>
+          <p>Digitando o título, capa e sinopse preenchem sozinhas. Filme e série precisam da chave grátis do TMDB, colada uma vez aqui.</p>
           <div class="tmdb-row">
             <input type="password" id="tmdbKeyInput" placeholder="Chave da API do TMDB" autocomplete="off" />
             <button class="btn" type="button" id="tmdbKeySave">Salvar chave</button>
@@ -2084,7 +2100,7 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
             <li><b>2.</b> Toque no botão vermelho</li>
             <li><b>3.</b> Confira a lista e salve</li>
           </ol>
-          <p>A pasta precisa estar compartilhada como <strong style="color:var(--ink)">“qualquer pessoa com o link”</strong>. O site reconhece os episódios pelo nome: ep 1, EP01, S01E02, 1x03… Só conteúdo seu ou que você pode publicar.</p>
+          <p>A pasta precisa estar como <strong style="color:var(--ink)">“qualquer pessoa com o link”</strong>. Só conteúdo seu.</p>
           <div class="drive-link-row">
             <input type="url" id="driveFolderUrl" placeholder="Cole aqui o link da pasta do Drive" inputmode="url" aria-label="Link da pasta do Drive" />
             <button class="btn" type="button" id="drivePasteBtn">Colar</button>
@@ -2163,7 +2179,7 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
           </label>
           <div class="full adm-upload-box">
             <h4>Arquivo de vídeo do celular</h4>
-            <p id="admR2Status">O envio de arquivo grande direto do celular usa o <strong>Cloudflare R2</strong>, que ainda <strong>não está ativo</strong> nesta conta — por isso, por enquanto, o caminho que funciona é colar o <strong>link do vídeo</strong> no campo abaixo (Drive compartilhado, seu servidor ou outro link direto .mp4/.m3u8). Quando o R2 for ativado, preencha os dois endereços aqui embaixo uma única vez e o botão de enviar passa a funcionar sem mudar mais nada. O arquivo do filme <strong>nunca</strong> é guardado no Supabase.</p>
+            <p id="admR2Status">Enviar arquivo do celular usa o <strong>Cloudflare R2</strong>, ainda não ativo. Por enquanto, cole o <strong>link do vídeo</strong> abaixo.</p>
             <label class="file-label" for="admVideoFile" style="min-height:2.75rem">Escolher vídeo do celular</label>
             <input type="file" id="admVideoFile" accept="video/*,.mp4,.m3u8" hidden />
             <div class="load-msg" id="admVideoFileMsg" role="status"></div>
@@ -2436,7 +2452,7 @@ insert into public.owners (user_id)
         <!-- Login do dono (Supabase Auth) -->
         <div class="auth-box" id="authBox">
           <h3 style="margin:0 0 4px;font-size:1.08rem;font-weight:800">Acesso — dono e clientes</h3>
-          <p style="margin:0 0 14px;color:var(--ink-2);font-size:.9rem">O login agora acontece <strong style="color:var(--ink)">na tela de entrada do app</strong>: abriu, pediu login e senha; quem já entrou neste aparelho nem vê a tela. O dono digita <strong style="color:var(--ink)">admin</strong> no login e a senha da conta dele, e cai direto neste painel; cada cliente entra com a conta que <strong style="color:var(--ink)">você</strong> cria em Authentication → Users no Supabase — sem cadastro aberto e sem login com Google. A gestão abaixo só aparece pra quem está marcado como <strong style="color:var(--ink)">dono</strong>; cliente logado vê só o próprio perfil e a própria assinatura, na aba Perfil.</p>
+          <p style="margin:0 0 14px;color:var(--ink-2);font-size:.9rem">Entrar ou trocar de conta é na tela de entrada do app.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn" type="button" id="authOpenGate">Entrar ou trocar de conta</button>
             <button class="btn" type="button" id="authOut" hidden>Sair</button>
@@ -2498,7 +2514,7 @@ insert into public.owners (user_id)
 
         <!-- Mensagens -->
         <h3 class="adm-h">Mensagens e avisos</h3>
-        <p class="adm-sub">Mande um aviso <strong>pra geral</strong> (todo mundo vê na tela inicial do app) ou <strong>só pra um cliente</strong> — o individual fica registrado aqui no seu painel, vinculado ao cliente, sem ficar público na internet.</p>
+        <p class="adm-sub">Aviso pra todo mundo ou só pra um cliente.</p>
         <form class="adm-form" id="msgForm">
           <label>Título do aviso *
             <input type="text" id="msgTitle" placeholder="Ex.: Manutenção hoje à noite" autocomplete="off" required />
@@ -6075,6 +6091,169 @@ insert into public.owners (user_id)
         var cmBox = document.getElementById("chanManagerBox");
         if (cmBox && adm) adm.appendChild(cmBox);
       })();
+
+      /* ---------- Painel do dono em abas: uma coisa por vez ----------
+         So move os blocos que ja existem pra dentro de abas curtas.
+         Nenhuma funcao some: o avancado vai pra gaveta fechada. */
+      var admManualDrawer = null;
+      var admShowManual = null;
+      function showAdmTab(name) {
+        var secs = document.querySelectorAll("#admPanel .adm-tab-sec");
+        for (var i = 0; i < secs.length; i++) secs[i].hidden = secs[i].getAttribute("data-adm-sec") !== name;
+        var tabs = document.querySelectorAll("#admPanel .adm-tab");
+        for (var j = 0; j < tabs.length; j++) tabs[j].setAttribute("aria-pressed", tabs[j].getAttribute("data-adm-tab") === name ? "true" : "false");
+      }
+      (function buildAdmTabs() {
+        var panel = document.getElementById("admPanel");
+        if (!panel) return;
+        function byId(id) { return document.getElementById(id); }
+        function drawer(title) {
+          var d = document.createElement("details");
+          d.className = "adm-drawer";
+          var sm = document.createElement("summary");
+          sm.textContent = title;
+          d.appendChild(sm);
+          return d;
+        }
+        function moveRange(start, endExclusive, target) {
+          var node = start;
+          while (node && node !== endExclusive) {
+            var next = node.nextSibling;
+            target.appendChild(node);
+            node = next;
+          }
+        }
+        function headByText(txt) {
+          var heads = panel.querySelectorAll("h3.adm-h");
+          for (var i = 0; i < heads.length; i++) if (heads[i].textContent.indexOf(txt) !== -1) return heads[i];
+          return null;
+        }
+        var defs = [
+          ["adicionar", "Adicionar"],
+          ["videos", "Meus vídeos"],
+          ["clientes", "Clientes"],
+          ["listas", "Listas e canais"],
+          ["ajustes", "Ajustes"]
+        ];
+        var bar = document.createElement("div");
+        bar.className = "adm-tabs";
+        bar.setAttribute("role", "group");
+        bar.setAttribute("aria-label", "Seções do painel do dono");
+        var secs = {};
+        defs.forEach(function (d) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "adm-tab";
+          b.setAttribute("data-adm-tab", d[0]);
+          b.setAttribute("aria-pressed", d[0] === "adicionar" ? "true" : "false");
+          b.textContent = d[1];
+          b.addEventListener("click", function () { showAdmTab(d[0]); });
+          bar.appendChild(b);
+          var sec = document.createElement("div");
+          sec.className = "adm-tab-sec";
+          sec.setAttribute("data-adm-sec", d[0]);
+          sec.hidden = d[0] !== "adicionar";
+          secs[d[0]] = sec;
+        });
+        /* Captura os blocos antes de mover qualquer coisa */
+        var driveBox = byId("driveBox"), tmdbBox = byId("tmdbBox");
+        var admForm = byId("admForm"), admMsg = byId("admMsg");
+        var admList = byId("admList"), admActions = byId("admActions");
+        var exportNote = admActions ? admActions.nextElementSibling : null;
+        var admListsBox = byId("admListsBox"), chanBox = byId("chanManagerBox");
+        var socialBox = byId("socialEditorBox"), authBox = byId("authBox");
+        var sbStatus = byId("sbStatus");
+        var sqlDetails = sbStatus ? sbStatus.nextElementSibling : null;
+        var cliHead = headByText("Clientes e assinaturas");
+        var onHead = headByText("Quem está online");
+        var msgHead = headByText("Mensagens e avisos");
+        var videosH2 = null, introPs = [];
+        var kids = Array.prototype.slice.call(panel.children);
+        kids.forEach(function (k) {
+          if (k.tagName === "H2" && k.textContent.indexOf("Meus vídeos") !== -1) videosH2 = k;
+        });
+        if (videosH2) {
+          var n = videosH2.nextElementSibling;
+          while (n && n.tagName === "P") { introPs.push(n); n = n.nextElementSibling; }
+        }
+        /* Monta as abas no topo do painel */
+        panel.insertBefore(bar, panel.firstChild);
+        defs.forEach(function (d) { panel.appendChild(secs[d[0]]); });
+        /* Adicionar: UM fluxo so. Alternancia simples:
+           Pasta do Drive (serie inteira) OU Um video (na mao). */
+        var switchBar = document.createElement("div");
+        switchBar.className = "adm-switch";
+        switchBar.setAttribute("role", "group");
+        switchBar.setAttribute("aria-label", "Como adicionar");
+        var btnDrive = document.createElement("button");
+        btnDrive.type = "button"; btnDrive.textContent = "Pasta do Drive";
+        btnDrive.setAttribute("aria-pressed", "true");
+        var btnManual = document.createElement("button");
+        btnManual.type = "button"; btnManual.textContent = "Um vídeo só";
+        btnManual.setAttribute("aria-pressed", "false");
+        switchBar.appendChild(btnDrive); switchBar.appendChild(btnManual);
+        secs.adicionar.appendChild(switchBar);
+        var manualWrap = document.createElement("div");
+        manualWrap.hidden = true;
+        if (introPs[1]) introPs[1].hidden = true;
+        if (admForm) manualWrap.appendChild(admForm);
+        if (admMsg) manualWrap.appendChild(admMsg);
+        var tmdbDrawer = drawer("Capa e sinopse automáticas");
+        if (tmdbBox) tmdbDrawer.appendChild(tmdbBox);
+        manualWrap.appendChild(tmdbDrawer);
+        admManualDrawer = manualWrap;
+        function showAddMode(manual) {
+          if (driveBox) driveBox.hidden = manual;
+          manualWrap.hidden = !manual;
+          btnDrive.setAttribute("aria-pressed", manual ? "false" : "true");
+          btnManual.setAttribute("aria-pressed", manual ? "true" : "false");
+        }
+        btnDrive.addEventListener("click", function () { showAddMode(false); });
+        btnManual.addEventListener("click", function () { showAddMode(true); });
+        admShowManual = function () { showAddMode(true); };
+        if (driveBox) secs.adicionar.appendChild(driveBox);
+        secs.adicionar.appendChild(manualWrap);
+        if (videosH2) videosH2.hidden = true;
+        if (introPs[0]) introPs[0].hidden = true;
+        /* Meus videos: lista, editar/ocultar/excluir, exportar/importar */
+        if (admList) secs.videos.appendChild(admList);
+        if (admActions) secs.videos.appendChild(admActions);
+        if (exportNote && exportNote.tagName === "P") {
+          var expDrawer = drawer("Cópia de segurança (.m3u)");
+          expDrawer.appendChild(exportNote);
+          secs.videos.appendChild(expDrawer);
+        }
+        /* Clientes: cadastro, assinantes e online moram SO na tela de
+           Clientes (uma vez so). Aqui fica o botao pra abrir ela + avisos.
+           Os blocos antigos do painel saem da tela (hidden no fim). */
+        var cliBtnWrap = document.createElement("div");
+        var cliBtn = byId("openClientesScreen");
+        if (cliBtn) {
+          cliBtn.className = "btn primary drive-big";
+          cliBtn.textContent = "Abrir Clientes";
+          cliBtnWrap.appendChild(cliBtn);
+        }
+        secs.clientes.appendChild(cliBtnWrap);
+        if (msgHead) moveRange(msgHead, chanBox && chanBox.parentNode === panel ? chanBox : null, secs.clientes);
+        /* Apaga de vez os blocos repetidos (cadastro/online do painel):
+           a tela de Clientes ja tem tudo, uma vez so. */
+        if (cliHead && msgHead) {
+          var dn = cliHead;
+          while (dn && dn !== msgHead) { var dnext = dn.nextSibling; if (dn.parentNode) dn.parentNode.removeChild(dn); dn = dnext; }
+        }
+        /* Listas e canais */
+        if (admListsBox) secs.listas.appendChild(admListsBox);
+        if (chanBox) secs.listas.appendChild(chanBox);
+        /* Ajustes: redes, nuvem/SQL e acesso */
+        if (socialBox) secs.ajustes.appendChild(socialBox);
+        if (sbStatus) secs.ajustes.appendChild(sbStatus);
+        if (sqlDetails && sqlDetails.tagName === "DETAILS") secs.ajustes.appendChild(sqlDetails);
+        if (authBox) secs.ajustes.appendChild(authBox);
+        /* O que sobrar solto no painel (divisoria etc.) some da frente */
+        Array.prototype.slice.call(panel.children).forEach(function (k) {
+          if (k !== bar && !k.classList.contains("adm-tab-sec")) k.hidden = true;
+        });
+        showAdmTab("adicionar");
+      })();
       /* ---------- Telas: cada aba é uma tela própria, sem página única rolando ---------- */
       var playerShellEl = document.querySelector(".player-shell");
       var screenHeadEl = document.getElementById("screenHead");
@@ -6913,6 +7092,7 @@ insert into public.owners (user_id)
         return state.myItems.filter(function (x) { return !state.cloudHidden[x.url]; });
       }
       var admEditing = null;      /* item sendo editado no formulário */
+      var admDupForce = false;    /* dono mandou adicionar mesmo duplicado */
       var admPosterData = "";     /* capa enviada do celular (imagem pequena) */
       var admTestHls = null;
       function admKindLabel(item) {
@@ -6933,6 +7113,18 @@ insert into public.owners (user_id)
         if (m) return "https://drive.google.com/uc?export=download&id=" + m[1];
         if (/dropbox\.com\//i.test(u)) u = u.replace(/([?&])dl=0/, "$1raw=1");
         return u;
+      }
+      /* Duplicado de verdade = MESMO link/arquivo. Titulo ou episodio
+         parecido NAO e duplicado. */
+      function sameVideoUrl(a, b) {
+        return !!a && !!b && normalizeVideoUrl(a) === normalizeVideoUrl(b);
+      }
+      function findDupItem(url, except) {
+        for (var i = 0; i < state.myItems.length; i++) {
+          var x = state.myItems[i];
+          if (x !== except && sameVideoUrl(x.url, url)) return x;
+        }
+        return null;
       }
       function setAdmTestMsg(text, isErr) {
         var el = document.getElementById("admTestMsg");
@@ -6997,6 +7189,8 @@ insert into public.owners (user_id)
         document.getElementById("admSubmitBtn").textContent = "Salvar alterações";
         document.getElementById("admCancelEdit").hidden = false;
         setAdmMsg("Editando “" + item.name + "”. Ajuste e toque em Salvar alterações.", false);
+        showAdmTab("adicionar");
+        if (admShowManual) admShowManual();
         document.getElementById("admForm").scrollIntoView({ behavior: "smooth", block: "start" });
       }
       function clearAdmEdit(form) {
@@ -7020,7 +7214,7 @@ insert into public.owners (user_id)
           var empty = document.createElement("p");
           empty.className = "note";
           empty.style.margin = "0";
-          empty.textContent = "Nenhum vídeo cadastrado ainda. Adicione o primeiro no formulário acima — ele aparece aqui pra editar, ocultar ou excluir.";
+          empty.textContent = "Nenhum vídeo ainda. Adicione na aba Adicionar.";
           admList.appendChild(empty);
           return;
         }
@@ -7533,23 +7727,28 @@ insert into public.owners (user_id)
             if (ea !== eb) return ea - eb;
             return a.order - b.order;
           });
-          /* Duplicados: mesmo link já no catálogo, ou mesma temporada/
-             episódio repetido na prévia ou já cadastrado com esse título. */
-          var seenKey = {};
+          /* Duplicado SO se for o mesmo link/arquivo. Mesmo episodio com
+             link diferente NAO bloqueia: avisa leve e vem marcado. */
+          var seenUrl = {}, seenEp = {};
           items.forEach(function (it) {
-            var key = (it.parsed.season || "?") + "x" + (it.parsed.episode || "?");
-            var dupUrl = state.myItems.some(function (x) { return x.url === it.url; });
-            var dupEp = !!(it.parsed.episode && seenKey[key]);
-            var dupSaved = it.parsed.episode && state.myItems.some(function (x) {
-              return x.season === it.parsed.season && x.episode === it.parsed.episode &&
-                     String(x.name || "").toLowerCase().indexOf(series.toLowerCase()) === 0;
-            });
-            if (it.parsed.episode) seenKey[key] = true;
-            if (dupUrl || dupEp || dupSaved) {
-              it.dup = true; it.checked = false;
-              it.warn = dupUrl ? "Duplicado: esse link já está no seu catálogo."
-                      : "Duplicado: já existe esse episódio (T" + it.parsed.season + " E" + it.parsed.episode + "). Desmarcado — marque só se quiser mesmo repetir.";
+            var nurl = normalizeVideoUrl(it.url);
+            var existing = findDupItem(it.url, null);
+            if (existing || seenUrl[nurl]) {
+              it.dup = true; it.checked = false; it.dupItem = existing || null;
+              it.warn = "Esse já tá no catálogo (mesmo link).";
+            } else if (it.parsed.episode) {
+              var key = (it.parsed.season || 1) + "x" + it.parsed.episode;
+              var sameEpSaved = state.myItems.some(function (x) {
+                return x.season === (it.parsed.season || 1) && x.episode === it.parsed.episode &&
+                       String(x.name || "").toLowerCase().indexOf(series.toLowerCase()) === 0;
+              });
+              if (sameEpSaved || seenEp[key]) {
+                it.warn = "Já tem um T" + (it.parsed.season || 1) + " E" + it.parsed.episode +
+                          " com outro link. Vai entrar também — desmarque se não quiser.";
+              }
+              seenEp[key] = true;
             }
+            seenUrl[nurl] = true;
           });
           preview = items;
           renderPreview();
@@ -7614,6 +7813,31 @@ insert into public.owners (user_id)
               var w = document.createElement("div"); w.className = "dr-warn";
               w.textContent = it.warn; main.appendChild(w);
             }
+            if (it.dup) {
+              var acts = document.createElement("div");
+              acts.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:8px";
+              function dupBtn(label, fn) {
+                var b = document.createElement("button");
+                b.type = "button"; b.className = "btn small"; b.textContent = label;
+                b.addEventListener("click", fn); acts.appendChild(b);
+              }
+              dupBtn("Ver o que já tem", function () {
+                showAdmTab("videos");
+                var lst = document.getElementById("admList");
+                if (lst) lst.scrollIntoView({ behavior: "smooth", block: "start" });
+              });
+              if (it.dupItem) dupBtn("Substituir", function () {
+                it.replaceItem = it.dupItem; it.force = true; it.checked = true;
+                it.warn = "Vai substituir o que já tem ao salvar.";
+                renderPreview();
+              });
+              dupBtn("Adicionar mesmo assim", function () {
+                it.force = true; it.checked = true;
+                it.warn = "Vai entrar mesmo já tendo um igual.";
+                renderPreview();
+              });
+              main.appendChild(acts);
+            }
             row.appendChild(main);
             box.appendChild(row);
           });
@@ -7636,7 +7860,17 @@ insert into public.owners (user_id)
           btn.disabled = true;
           var saved = 0, cloudOk = 0, pending = chosen.length;
           chosen.forEach(function (it) {
-            if (state.myItems.some(function (x) { return x.url === it.url; })) { pending--; return; }
+            if (!it.force && findDupItem(it.url, null)) { pending--; return; }
+            if (it.replaceItem) {
+              var old = it.replaceItem;
+              old.name = it.title.trim(); old.logo = it.poster || old.logo;
+              old.season = it.parsed.season || 1; old.episode = it.parsed.episode;
+              saved++; it.savedItem = old;
+              if (old.sbId && typeof sbUpdateMovie === "function") {
+                sbUpdateMovie(old, function (ok) { if (ok) cloudOk++; if (--pending <= 0) finish(); });
+              } else if (--pending <= 0) finish();
+              return;
+            }
             var item = {
               name: it.title.trim(), group: "Series", logo: it.poster || "", url: it.url,
               desc: "", vod: isVodUrl(it.url), mine: true, kind: "episodio",
@@ -7901,8 +8135,40 @@ insert into public.owners (user_id)
         var kind = document.getElementById("admKind").value;
         if (!title || !url) { setAdmMsg("Preencha o título e o link do vídeo.", true); return; }
         if (!/^https?:\/\//i.test(url)) { setAdmMsg("O link do vídeo precisa começar com https://.", true); return; }
-        var dup = state.myItems.some(function (x) { return x.url === url && x !== admEditing; });
-        if (dup) { setAdmMsg("Esse link já está no seu catálogo.", true); return; }
+        var dupItem = admDupForce ? null : findDupItem(url, admEditing);
+        admDupForce = false;
+        if (dupItem) {
+          setAdmMsg("Esse já tá no catálogo: “" + dupItem.name + "” (mesmo link).", true);
+          var oldActs = document.getElementById("admDupActs");
+          if (oldActs) oldActs.remove();
+          var acts = document.createElement("div");
+          acts.id = "admDupActs";
+          acts.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px";
+          function mBtn(label, fn) {
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "btn small"; b.textContent = label;
+            b.addEventListener("click", fn); acts.appendChild(b);
+          }
+          mBtn("Ver o que já tem", function () {
+            showAdmTab("videos");
+            var lst = document.getElementById("admList");
+            if (lst) lst.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+          mBtn("Substituir", function () {
+            acts.remove();
+            fillAdmForm(dupItem);
+            document.getElementById("admTitle").value = title;
+            document.getElementById("admUrl").value = url;
+            setAdmMsg("Editando o que já tem. Toque em Salvar alterações pra substituir.", false);
+          });
+          mBtn("Adicionar mesmo assim", function () {
+            acts.remove(); admDupForce = true;
+            document.getElementById("admForm").requestSubmit();
+          });
+          var msgEl = document.getElementById("admMsg");
+          if (msgEl && msgEl.parentNode) msgEl.parentNode.insertBefore(acts, msgEl.nextSibling);
+          return;
+        }
         function num(id) { var v = parseInt(document.getElementById(id).value, 10); return isNaN(v) ? null : v; }
         var yr = num("admYear"), dm = num("admDur");
         var fields = {
@@ -10292,7 +10558,7 @@ insert into public.owners (user_id)
       if (gateFormEl) gateFormEl.addEventListener("submit", function (e) { e.preventDefault(); gateSignIn(); });
       var gateVisitBtn = document.getElementById("gateVisit");
       if (gateVisitBtn) gateVisitBtn.addEventListener("click", function () { gateVisitor = true; updateGate(); });
-      var OWNER_IDS = ["admForm", "admMsg", "admList", "admActions", "tmdbBox", "driveBox", "clientForm", "clientMsg", "clientList", "onlineList", "onlineActions", "msgForm", "msgMsg", "msgList", "openClientesScreen"];
+      var OWNER_IDS = ["admForm", "admMsg", "admList", "admActions", "tmdbBox", "driveBox", "msgForm", "msgMsg", "msgList", "openClientesScreen"];
       function applyAuthUI() {
         var locked = !sbIsOwner;
         OWNER_IDS.forEach(function (id) {
@@ -10617,6 +10883,7 @@ insert into public.owners (user_id)
           clearAdmEdit(document.getElementById("admForm"));
         }
         openAdmScreen();
+        showAdmTab("adicionar");
         setTimeout(function () {
           var box = document.getElementById("driveBox");
           if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
