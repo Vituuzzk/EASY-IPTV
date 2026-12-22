@@ -49,6 +49,12 @@ alter table public.movies add column if not exists title text;
 alter table public.movies add column if not exists video_url text;
 alter table public.movies add column if not exists poster_url text;
 alter table public.movies add column if not exists backdrop_url text;
+alter table public.movies add column if not exists kind text;
+alter table public.movies add column if not exists season int;
+alter table public.movies add column if not exists episode int;
+alter table public.movies add column if not exists year int;
+alter table public.movies add column if not exists genre text;
+alter table public.movies add column if not exists duration_min int;
 alter table public.movies add column if not exists category text;
 alter table public.movies add column if not exists synopsis text;
 

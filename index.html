@@ -558,6 +558,13 @@
       /* ---------- Painel adm (meus filmes) ---------- */
       .poster .art img.cover { object-fit: cover; padding: 0; }
       .adm-form { display: grid; gap: 12px; }
+      .adm-upload-box { border: 1px dashed var(--line); border-radius: 12px; padding: 14px; background: var(--bg); }
+      .adm-upload-box h4 { margin: 0 0 6px; font-size: .98rem; }
+      .adm-upload-box p { margin: 0 0 10px; color: var(--ink-2); font-size: .88rem; line-height: 1.55; }
+      .adm-test-video { width: 100%; max-height: 260px; border-radius: 12px; background: #000; margin-top: 10px; }
+      .adm-poster-preview { width: 96px; aspect-ratio: 2/3; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); margin-top: 8px; }
+      .adm-item .row-actions .btn { min-height: 2.5rem; }
+      @media (max-width: 640px) { .adm-form { grid-template-columns: 1fr; } .adm-item .row-actions { width: 100%; } .adm-item .row-actions .btn { flex: 1; } }
       @media (min-width: 700px) {
         .adm-form { grid-template-columns: 1fr 1fr; }
         .adm-form .full { grid-column: 1 / -1; }
@@ -2003,8 +2010,8 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
           <div class="load-msg" id="socialMsg" role="status"></div>
           <div class="adm-list" id="socialCustomList" style="margin-top:10px"></div>
         </div>
-        <h2>Meus filmes</h2>
-        <p>Subiu um filme pro <strong>seu próprio servidor</strong>? Cadastre ele aqui com o link direto do vídeo e ele entra no catálogo, na prateleira <strong>Meus filmes</strong>, pra assistir na hora — com direito a voltar e avançar o vídeo. Vale pra arquivo <strong>.mp4</strong> (toca direto) e pra link <strong>.m3u8</strong>. Com você <strong>logado como dono</strong> e o Supabase conectado (status logo abaixo), os filmes são <strong>salvos na nuvem</strong> e aparecem pra todo mundo que abrir o app, em qualquer aparelho. Sem login, nada de clientes nem de gestão aparece — é a proteção dos dados dos seus clientes. Adicione só filmes seus. Logo abaixo ficam <strong>clientes, quem está online e mensagens</strong>.</p>
+        <h2>Meus vídeos — adicionar filme, série ou episódio</h2>
+        <p>Adicione <strong>vídeos seus</strong> direto daqui, pelo celular: preencha título, capa e descrição, cole o <strong>link direto do vídeo</strong> (.mp4 ou .m3u8 — do seu servidor, do Drive compartilhado ou do R2 quando ele estiver ativo), toque em <strong>Testar reprodução</strong> pra conferir se toca e depois em <strong>Adicionar ao catálogo</strong>. Logado como dono, fica <strong>salvo na nuvem</strong> e aparece pra todo mundo na prateleira <strong>Meus filmes</strong>. Na lista abaixo você <strong>edita, oculta e exclui</strong> o que cadastrou. Adicione só conteúdo seu ou que você tenha direito de publicar. Logo abaixo ficam <strong>clientes, quem está online e mensagens</strong>.</p>
         <div class="tmdb-box" id="tmdbBox">
           <h4>Preenchimento automático — TMDB (filmes e séries) e Jikan (animes)</h4>
           <p>Digitando o título no formulário abaixo, o app preenche sozinho <strong style="color:var(--ink)">capa, imagem de fundo em HD pro banner, sinopse, ano, gênero e duração</strong> com o melhor resultado encontrado — a lista de sugestões continua aparecendo pra trocar por outro título, se quiser. <strong style="color:var(--ink)">Animes</strong> vêm do Jikan (MyAnimeList) e <strong style="color:var(--ink)">não precisam de chave</strong> — é só pôr a categoria em Anime e digitar. <strong style="color:var(--ink)">Filmes e séries</strong> vêm do TMDB e precisam da sua chave gratuita da API: crie a conta grátis em <a href="https://www.themoviedb.org" target="_blank" rel="noopener">themoviedb.org</a>, entre em <strong style="color:var(--ink)">Configurações → API</strong> e copie a chave da API. Cole aqui embaixo: ela fica <strong style="color:var(--ink)">guardada na nuvem</strong> (app_config), nunca no código do app. Enquanto não tiver chave, o formulário continua manual, como sempre.</p>
@@ -2019,6 +2026,14 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
             <input type="text" id="admTitle" placeholder="Ex.: Meu filme" autocomplete="off" required />
           </label>
           <div class="suggest" id="admSuggest" hidden></div>
+          <label>Tipo
+            <select id="admKind">
+              <option value="filme">Filme</option>
+              <option value="serie">Série</option>
+              <option value="temporada">Temporada</option>
+              <option value="episodio">Episódio</option>
+            </select>
+          </label>
           <label>Categoria
             <select id="admCat">
               <option value="Movies">Filme</option>
@@ -2030,12 +2045,47 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
               <option value="General">Canal</option>
             </select>
           </label>
-          <label class="full">Link do vídeo (seu servidor) *
-            <input type="url" id="admUrl" placeholder="https://meuservidor.com/filmes/meu-filme.mp4" inputmode="url" required />
+          <label>Temporada (se for série)
+            <input type="number" id="admSeason" placeholder="Ex.: 1" min="1" max="99" />
           </label>
+          <label>Episódio (se for episódio)
+            <input type="number" id="admEpisode" placeholder="Ex.: 1" min="1" max="999" />
+          </label>
+          <div class="full adm-upload-box">
+            <h4>Arquivo de vídeo do celular</h4>
+            <p id="admR2Status">O envio de arquivo grande direto do celular usa o <strong>Cloudflare R2</strong>, que ainda <strong>não está ativo</strong> nesta conta — por isso, por enquanto, o caminho que funciona é colar o <strong>link do vídeo</strong> no campo abaixo (Drive compartilhado, seu servidor ou outro link direto .mp4/.m3u8). Quando o R2 for ativado, preencha os dois endereços aqui embaixo uma única vez e o botão de enviar passa a funcionar sem mudar mais nada. O arquivo do filme <strong>nunca</strong> é guardado no Supabase.</p>
+            <label class="file-label" for="admVideoFile" style="min-height:2.75rem">Escolher vídeo do celular</label>
+            <input type="file" id="admVideoFile" accept="video/*,.mp4,.m3u8" hidden />
+            <div class="load-msg" id="admVideoFileMsg" role="status"></div>
+            <details style="margin-top:10px">
+              <summary style="cursor:pointer;font-weight:700;min-height:2.25rem">Conectar o R2 (quando ativar)</summary>
+              <div class="adm-form" style="margin-top:10px">
+                <label class="full">Endereço público do bucket R2
+                  <input type="url" id="admR2Public" placeholder="https://videos.seudominio.com" inputmode="url" />
+                </label>
+                <label class="full">Endereço de envio (Worker do R2)
+                  <input type="url" id="admR2Upload" placeholder="https://enviar-videos.seudominio.workers.dev" inputmode="url" />
+                </label>
+                <div class="full"><button class="btn" type="button" id="admR2Save">Salvar conexão do R2</button></div>
+              </div>
+            </details>
+          </div>
+          <label class="full">Link do vídeo (.mp4 ou .m3u8) *
+            <input type="url" id="admUrl" placeholder="https://…/meu-video.mp4" inputmode="url" required />
+          </label>
+          <div class="full">
+            <button class="btn" type="button" id="admTestBtn">Testar reprodução</button>
+            <div class="load-msg" id="admTestMsg" role="status"></div>
+            <video class="adm-test-video" id="admTestVideo" controls playsinline preload="metadata" hidden></video>
+          </div>
           <label class="full">Link da capa / pôster (opcional)
-            <input type="url" id="admPoster" placeholder="https://meuservidor.com/capas/meu-filme.jpg" inputmode="url" />
+            <input type="url" id="admPoster" placeholder="https://…/capa.jpg" inputmode="url" />
           </label>
+          <div class="full">
+            <label class="file-label" for="admPosterFile" style="min-height:2.75rem">Enviar capa do celular</label>
+            <input type="file" id="admPosterFile" accept="image/*" hidden />
+            <div><img class="adm-poster-preview" id="admPosterPreview" alt="Prévia da capa" hidden /></div>
+          </div>
           <label class="full">Sinopse (opcional)
             <textarea id="admDesc" placeholder="Um resumo curto do filme…"></textarea>
           </label>
@@ -2048,8 +2098,9 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
           <label>Duração em minutos (opcional)
             <input type="number" id="admDur" placeholder="Ex.: 118" min="1" max="3000" />
           </label>
-          <div class="full">
-            <button class="btn primary" type="submit">Adicionar ao catálogo</button>
+          <div class="full" style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn primary" type="submit" id="admSubmitBtn">Adicionar ao catálogo</button>
+            <button class="btn" type="button" id="admCancelEdit" hidden>Cancelar edição</button>
           </div>
         </form>
         <div class="load-msg" id="admMsg" role="status"></div>
@@ -2075,6 +2126,12 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
 -- Dono (quem estiver na tabela owners): gerencia tudo.
 
 alter table public.movies add column if not exists backdrop_url text;
+alter table public.movies add column if not exists kind text;
+alter table public.movies add column if not exists season int;
+alter table public.movies add column if not exists episode int;
+alter table public.movies add column if not exists year int;
+alter table public.movies add column if not exists genre text;
+alter table public.movies add column if not exists duration_min int;
 alter table public.clients add column if not exists avatar_url text;
 alter table public.clients add column if not exists banner_url text;
 alter table public.clients add column if not exists username text;
@@ -2845,7 +2902,7 @@ insert into public.owners (user_id)
           return;
         }
         if (!hasEpg) { if (countEl) countEl.textContent = "Agora e a seguir nos seus canais"; return; }
-        var pool = (state.myItems.length ? state.myItems.concat(visibleChannels()) : visibleChannels()).slice(0, 80);
+        var pool = myVisibleItems().concat(visibleChannels()).slice(0, 80);
         var shown = 0;
         var now = new Date();
         pool.forEach(function (ch) {
@@ -4372,7 +4429,7 @@ insert into public.owners (user_id)
           return true;
         }
         /* Seus filmes do painel adm aparecem primeiro na busca/categoria */
-        var all = state.myItems.filter(matches).concat(visibleChannels().filter(matches));
+        var all = myVisibleItems().filter(matches).concat(visibleChannels().filter(matches));
         /* Título repetido (mesmo nome + mesmo ano) vindo do catálogo E de
            uma lista aparece uma vez só — e o contador da tela bate com o
            que está exibido. Histórico e Minha lista ficam de fora: lá cada
@@ -4706,7 +4763,7 @@ insert into public.owners (user_id)
       function episodesOf(ch) {
         var base = seriesBase(ch.name);
         if (!base) return [];
-        return state.myItems.concat(visibleChannels()).filter(function (x) {
+        return myVisibleItems().concat(visibleChannels()).filter(function (x) {
           var k = titleKind(x);
           return (k === "series" || k === "anime") && seriesBase(x.name) === base;
         }).sort(function (a, b) {
@@ -4962,7 +5019,7 @@ insert into public.owners (user_id)
          fica só na aba TV ao Vivo. */
       function homeTitlePool() {
         var seen = {}, out = [];
-        state.myItems.concat(visibleChannels()).forEach(function (ch) {
+        myVisibleItems().concat(visibleChannels()).forEach(function (ch) {
           if (!titleKind(ch) || seen[ch.url]) return;
           seen[ch.url] = true; out.push(ch);
         });
@@ -4990,7 +5047,7 @@ insert into public.owners (user_id)
         /* "Meus filmes" = SÓ o que o dono cadastrou (do servidor dele, pelo
            painel). Sem nenhum título, a prateleira nem aparece — nada de
            prateleira vazia ou "Em breve" ocupando a Home. */
-        var mine = dedupeTitles(state.myItems);
+        var mine = dedupeTitles(myVisibleItems());
         if (mine.length) {
           var mSec = makeShelf("Meus filmes", mine, null, mine.length);
           var mCount = mSec.querySelector(".shelf-count");
@@ -5157,12 +5214,12 @@ insert into public.owners (user_id)
         if (isFilmes) {
           /* Prateleiras dos filmes = o CATÁLOGO inteiro (os 72 títulos):
              filme, série antiga e desenho, cada um no seu gênero */
-          pool = dedupeTitles(state.myItems.filter(function (ch) { return !!titleKind(ch); }));
+          pool = dedupeTitles(myVisibleItems().filter(function (ch) { return !!titleKind(ch); }));
           genres = MOVIE_GENRES; classify = movieGenreOf;
         } else {
           var seen = {};
           pool = [];
-          state.myItems.concat(visibleChannels()).forEach(function (ch) {
+          myVisibleItems().concat(visibleChannels()).forEach(function (ch) {
             if (titleKind(ch) === "anime" && !seen[ch.url]) { seen[ch.url] = true; pool.push(ch); }
           });
           pool = dedupeTitles(pool);
@@ -6704,6 +6761,110 @@ insert into public.owners (user_id)
         admMsg.className = "load-msg show" + (isErr ? " err" : "");
       }
       function isVodUrl(u) { return !/\.m3u8?($|[?#])/i.test(u); }
+      /* Vídeos do dono ocultos pelo botão Ocultar somem do catálogo pra
+         todo mundo (inclusive do dono nas prateleiras); continuam aqui no
+         painel, na lista, pra mostrar de novo quando quiser. A ocultação
+         usa a mesma tabela hidden_channels do olhinho dos canais. */
+      function myVisibleItems() {
+        return state.myItems.filter(function (x) { return !state.cloudHidden[x.url]; });
+      }
+      var admEditing = null;      /* item sendo editado no formulário */
+      var admPosterData = "";     /* capa enviada do celular (imagem pequena) */
+      var admTestHls = null;
+      function admKindLabel(item) {
+        var k = item.kind || (item.group === "Series" ? "serie" : "filme");
+        var lbl = { filme: "Filme", serie: "Série", temporada: "Temporada", episodio: "Episódio" }[k] || "Filme";
+        if (item.season) lbl += " · T" + item.season;
+        if (item.episode) lbl += " E" + item.episode;
+        if (item.year) lbl += " · " + item.year;
+        if (item.genre) lbl += " · " + item.genre;
+        return lbl;
+      }
+      /* Link de compartilhamento do Drive vira link direto de download;
+         Dropbox com dl=0 vira reprodução direta. O resto fica como veio. */
+      function normalizeVideoUrl(u) {
+        u = String(u || "").trim();
+        var m = u.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/) ||
+                u.match(/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([A-Za-z0-9_-]+)/);
+        if (m) return "https://drive.google.com/uc?export=download&id=" + m[1];
+        if (/dropbox\.com\//i.test(u)) u = u.replace(/([?&])dl=0/, "$1raw=1");
+        return u;
+      }
+      function setAdmTestMsg(text, isErr) {
+        var el = document.getElementById("admTestMsg");
+        if (!el) return;
+        el.textContent = text;
+        el.className = "load-msg show" + (isErr ? " err" : "");
+      }
+      function stopAdmTest() {
+        var v = document.getElementById("admTestVideo");
+        if (admTestHls) { try { admTestHls.destroy(); } catch (e) {} admTestHls = null; }
+        if (v) { try { v.pause(); } catch (e) {} v.removeAttribute("src"); v.hidden = true; }
+      }
+      function testAdmVideo() {
+        var url = normalizeVideoUrl(document.getElementById("admUrl").value);
+        var v = document.getElementById("admTestVideo");
+        if (!url || !/^https?:\/\//i.test(url)) { setAdmTestMsg("Cole primeiro o link do vídeo (começando com https://).", true); return; }
+        document.getElementById("admUrl").value = url;
+        stopAdmTest();
+        v.hidden = false;
+        setAdmTestMsg("Testando… se tocar aqui, toca no catálogo.", false);
+        var done = false;
+        var timer = setTimeout(function () {
+          if (!done) setAdmTestMsg("Demorou demais pra responder. Confira o link, se o arquivo está público e se o servidor libera o navegador (CORS).", true);
+        }, 20000);
+        function ok() {
+          if (done) return; done = true; clearTimeout(timer);
+          var d = v.duration && isFinite(v.duration) ? " Duração: " + Math.round(v.duration / 60) + " min." : "";
+          setAdmTestMsg("Tocando. Pode adicionar ao catálogo." + d, false);
+        }
+        function bad() {
+          if (done) return; done = true; clearTimeout(timer);
+          setAdmTestMsg("Não tocou. Causas comuns: link não é direto pro arquivo (.mp4/.m3u8), arquivo não está público, ou o servidor bloqueia o navegador (CORS). No Drive, compartilhe como “qualquer pessoa com o link” e teste de novo.", true);
+        }
+        v.oncanplay = ok; v.onerror = bad;
+        if (/\.m3u8?($|[?#])/i.test(url) && window.Hls && Hls.isSupported()) {
+          admTestHls = new Hls();
+          admTestHls.loadSource(url);
+          admTestHls.attachMedia(v);
+          admTestHls.on(Hls.Events.MANIFEST_PARSED, function () { v.play().catch(function () {}); });
+          admTestHls.on(Hls.Events.ERROR, function (evt, data) { if (data && data.fatal) bad(); });
+        } else {
+          v.src = url;
+          v.play().catch(function () {});
+        }
+      }
+      function fillAdmForm(item) {
+        admEditing = item;
+        document.getElementById("admTitle").value = item.name || "";
+        document.getElementById("admKind").value = item.kind || (item.group === "Series" ? "serie" : "filme");
+        document.getElementById("admCat").value = item.group || "Movies";
+        document.getElementById("admSeason").value = item.season || "";
+        document.getElementById("admEpisode").value = item.episode || "";
+        document.getElementById("admUrl").value = item.url || "";
+        admPosterData = (item.logo && item.logo.indexOf("data:") === 0) ? item.logo : "";
+        document.getElementById("admPoster").value = admPosterData ? "" : (item.logo || "");
+        var pv = document.getElementById("admPosterPreview");
+        if (item.logo) { pv.src = item.logo; pv.hidden = false; } else pv.hidden = true;
+        document.getElementById("admDesc").value = item.desc || "";
+        document.getElementById("admYear").value = item.year || "";
+        document.getElementById("admGenre").value = item.genre || "";
+        document.getElementById("admDur").value = item.duration ? Math.round(item.duration / 60) : "";
+        document.getElementById("admSubmitBtn").textContent = "Salvar alterações";
+        document.getElementById("admCancelEdit").hidden = false;
+        setAdmMsg("Editando “" + item.name + "”. Ajuste e toque em Salvar alterações.", false);
+        document.getElementById("admForm").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      function clearAdmEdit(form) {
+        admEditing = null; admPosterData = "";
+        if (form) form.reset();
+        var pv = document.getElementById("admPosterPreview");
+        if (pv) pv.hidden = true;
+        document.getElementById("admSubmitBtn").textContent = "Adicionar ao catálogo";
+        document.getElementById("admCancelEdit").hidden = true;
+        stopAdmTest();
+      }
+
 
       admToggle.addEventListener("click", function () {
         openAdmScreen();
@@ -6715,13 +6876,13 @@ insert into public.owners (user_id)
           var empty = document.createElement("p");
           empty.className = "note";
           empty.style.margin = "0";
-          empty.textContent = "Nenhum filme cadastrado ainda. Adicione o primeiro no formulário acima.";
+          empty.textContent = "Nenhum vídeo cadastrado ainda. Adicione o primeiro no formulário acima — ele aparece aqui pra editar, ocultar ou excluir.";
           admList.appendChild(empty);
           return;
         }
         state.myItems.forEach(function (item) {
           var row = document.createElement("div");
-          row.className = "adm-item";
+          row.className = "adm-item wrap" + (state.cloudHidden[item.url] ? " off" : "");
           if (item.logo) {
             var im = document.createElement("img");
             im.src = item.logo;
@@ -6742,29 +6903,47 @@ insert into public.owners (user_id)
           nm.textContent = item.name;
           var sb = document.createElement("div");
           sb.className = "ai-sub";
-          sb.textContent = shelfTitle(catLabel(item.group)) + " · " + item.url;
+          sb.textContent = admKindLabel(item) + " · " + shelfTitle(catLabel(item.group)) + (state.cloudHidden[item.url] ? " · OCULTO" : "") + " · " + item.url;
           meta.appendChild(nm);
           meta.appendChild(sb);
           row.appendChild(meta);
+          var actions = document.createElement("div");
+          actions.className = "row-actions";
+          row.appendChild(actions);
           var play = document.createElement("button");
           play.type = "button";
           play.className = "btn small primary";
           play.textContent = "Assistir";
           play.addEventListener("click", function () { playChannel(item); });
-          row.appendChild(play);
+          actions.appendChild(play);
+          var edit = document.createElement("button");
+          edit.type = "button"; edit.className = "btn small"; edit.textContent = "Editar";
+          edit.addEventListener("click", function () { fillAdmForm(item); });
+          actions.appendChild(edit);
+          var hide = document.createElement("button");
+          hide.type = "button"; hide.className = "btn small";
+          hide.textContent = state.cloudHidden[item.url] ? "Mostrar" : "Ocultar";
+          hide.addEventListener("click", function () {
+            if (typeof toggleCloudHidden === "function") toggleCloudHidden(item);
+            setTimeout(renderAdmList, 60);
+          });
+          actions.appendChild(hide);
           var del = document.createElement("button");
           del.type = "button";
           del.className = "btn small";
           del.textContent = "Remover";
-          del.setAttribute("aria-label", "Remover " + item.name);
+          del.textContent = "Excluir";
+          del.setAttribute("aria-label", "Excluir " + item.name);
           del.addEventListener("click", function () {
+            if (!window.confirm("Excluir “" + item.name + "” do catálogo?")) return;
             state.myItems = state.myItems.filter(function (x) { return x !== item; });
             if (item.sbId && typeof sbRemoveMovie === "function") sbRemoveMovie(item);
-            setAdmMsg("“" + item.name + "” removido do catálogo.", false);
+            if (admEditing === item) clearAdmEdit(document.getElementById("admForm"));
+            setAdmMsg("“" + item.name + "” excluído do catálogo.", false);
             renderAdmList();
             render();
           });
-          row.appendChild(del);
+          actions.appendChild(del);
           admList.appendChild(row);
         });
       }
@@ -6978,46 +7157,163 @@ insert into public.owners (user_id)
         });
       })();
 
+      /* ---------- Adicionar vídeo: teste, capa do celular, R2 preparado ---------- */
+      (function wireAdmVideoTools() {
+        var testBtn = document.getElementById("admTestBtn");
+        if (testBtn) testBtn.addEventListener("click", testAdmVideo);
+        var cancel = document.getElementById("admCancelEdit");
+        if (cancel) cancel.addEventListener("click", function () {
+          clearAdmEdit(document.getElementById("admForm"));
+          setAdmMsg("Edição cancelada.", false);
+        });
+        var kind = document.getElementById("admKind");
+        if (kind) kind.addEventListener("change", function () {
+          var cat = document.getElementById("admCat");
+          if ((kind.value === "serie" || kind.value === "temporada" || kind.value === "episodio") && cat.value === "Movies") cat.value = "Series";
+          if (kind.value === "filme" && cat.value === "Series") cat.value = "Movies";
+        });
+        /* Capa do celular: reduz pra imagem pequena e guarda junto do cadastro */
+        var posterFile = document.getElementById("admPosterFile");
+        if (posterFile) posterFile.addEventListener("change", function () {
+          var f = posterFile.files && posterFile.files[0];
+          if (!f) return;
+          var img = new Image();
+          var objUrl = URL.createObjectURL(f);
+          img.onload = function () {
+            var maxW = 480, scale = Math.min(1, maxW / img.naturalWidth);
+            var cv = document.createElement("canvas");
+            cv.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            cv.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+            admPosterData = cv.toDataURL("image/jpeg", 0.82);
+            var pv = document.getElementById("admPosterPreview");
+            pv.src = admPosterData; pv.hidden = false;
+            URL.revokeObjectURL(objUrl);
+            setAdmMsg("Capa pronta. Ela entra junto quando você salvar.", false);
+          };
+          img.onerror = function () { URL.revokeObjectURL(objUrl); setAdmMsg("Não consegui ler essa imagem de capa.", true); };
+          img.src = objUrl;
+          posterFile.value = "";
+        });
+        var posterUrl = document.getElementById("admPoster");
+        if (posterUrl) posterUrl.addEventListener("input", function () {
+          if (posterUrl.value.trim()) {
+            admPosterData = "";
+            var pv = document.getElementById("admPosterPreview");
+            pv.src = posterUrl.value.trim(); pv.hidden = false;
+          }
+        });
+        /* R2: conexão guardada neste aparelho; sem ela, o arquivo não sobe
+           pra lugar nenhum (nunca pro Supabase) e o link é o caminho. */
+        function r2Cfg() {
+          try { return JSON.parse(localStorage.getItem("easyIptvR2") || "{}"); } catch (e) { return {}; }
+        }
+        function r2Refresh() {
+          var c = r2Cfg();
+          var pub = document.getElementById("admR2Public"), up = document.getElementById("admR2Upload");
+          if (pub && c.publicUrl) pub.value = c.publicUrl;
+          if (up && c.uploadUrl) up.value = c.uploadUrl;
+          var st = document.getElementById("admR2Status");
+          if (st && c.publicUrl && c.uploadUrl) {
+            st.innerHTML = "R2 conectado neste aparelho. Escolha o vídeo do celular e ele sobe direto pro seu bucket; o link entra sozinho no campo abaixo. Teste a reprodução antes de salvar.";
+          }
+          return c;
+        }
+        r2Refresh();
+        var r2Save = document.getElementById("admR2Save");
+        if (r2Save) r2Save.addEventListener("click", function () {
+          var pub = document.getElementById("admR2Public").value.trim().replace(/\/+$/, "");
+          var up = document.getElementById("admR2Upload").value.trim().replace(/\/+$/, "");
+          if (!/^https:\/\//i.test(pub) || !/^https:\/\//i.test(up)) {
+            setAdmMsg("Preencha os dois endereços do R2 começando com https://.", true); return;
+          }
+          try { localStorage.setItem("easyIptvR2", JSON.stringify({ publicUrl: pub, uploadUrl: up })); } catch (e) {}
+          r2Refresh();
+          setAdmMsg("Conexão do R2 salva neste aparelho. Agora escolha o vídeo do celular pra enviar.", false);
+        });
+        var videoFile = document.getElementById("admVideoFile");
+        if (videoFile) videoFile.addEventListener("change", function () {
+          var f = videoFile.files && videoFile.files[0];
+          var msg = document.getElementById("admVideoFileMsg");
+          function vm(t, err) { msg.textContent = t; msg.className = "load-msg show" + (err ? " err" : ""); }
+          if (!f) return;
+          var mb = (f.size / 1048576).toFixed(1).replace(".", ",");
+          var c = r2Cfg();
+          if (!c.publicUrl || !c.uploadUrl) {
+            vm("“" + f.name + "” (" + mb + " MB) escolhido, mas o R2 ainda não está conectado, então o arquivo não subiu. Por enquanto: suba o vídeo onde você já guarda (Drive compartilhado, por exemplo), copie o link e cole no campo “Link do vídeo” abaixo. Quando o R2 ativar, conecte em “Conectar o R2” aqui em cima e este mesmo botão passa a enviar direto.", true);
+            videoFile.value = "";
+            return;
+          }
+          var safe = f.name.replace(/[^\w.\-]+/g, "-");
+          var xhr = new XMLHttpRequest();
+          xhr.open("PUT", c.uploadUrl + "/" + encodeURIComponent(safe), true);
+          xhr.setRequestHeader("Content-Type", f.type || "video/mp4");
+          xhr.upload.onprogress = function (ev) {
+            if (ev.lengthComputable) vm("Enviando “" + f.name + "”… " + Math.round(ev.loaded / ev.total * 100) + "%", false);
+          };
+          xhr.onload = function () {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              document.getElementById("admUrl").value = c.publicUrl + "/" + encodeURIComponent(safe);
+              vm("Vídeo enviado pro R2 e link preenchido abaixo. Toque em Testar reprodução e depois salve.", false);
+            } else vm("O envio pro R2 falhou (código " + xhr.status + "). Confira o endereço de envio e tente de novo.", true);
+            videoFile.value = "";
+          };
+          xhr.onerror = function () { vm("O envio pro R2 falhou. Confira a conexão e o endereço de envio.", true); videoFile.value = ""; };
+          vm("Enviando “" + f.name + "” (" + mb + " MB) pro R2…", false);
+          xhr.send(f);
+        });
+      })();
+
       document.getElementById("admForm").addEventListener("submit", function (e) {
         e.preventDefault();
         var title = document.getElementById("admTitle").value.trim();
-        var url = document.getElementById("admUrl").value.trim();
-        var poster = document.getElementById("admPoster").value.trim();
+        var url = normalizeVideoUrl(document.getElementById("admUrl").value);
+        var poster = admPosterData || document.getElementById("admPoster").value.trim();
         var desc = document.getElementById("admDesc").value.trim();
         var group = document.getElementById("admCat").value;
+        var kind = document.getElementById("admKind").value;
         if (!title || !url) { setAdmMsg("Preencha o título e o link do vídeo.", true); return; }
-        if (!/^https?:\/\//i.test(url)) { setAdmMsg("O link do vídeo precisa começar com http:// ou https://.", true); return; }
-        if (state.myItems.some(function (x) { return x.url === url; })) {
-          setAdmMsg("Esse link já está no seu catálogo.", true);
-          return;
-        }
-        var newItem = {
-          name: title, group: group, logo: poster, url: url,
-          desc: desc, vod: true, mine: true
+        if (!/^https?:\/\//i.test(url)) { setAdmMsg("O link do vídeo precisa começar com https://.", true); return; }
+        var dup = state.myItems.some(function (x) { return x.url === url && x !== admEditing; });
+        if (dup) { setAdmMsg("Esse link já está no seu catálogo.", true); return; }
+        function num(id) { var v = parseInt(document.getElementById(id).value, 10); return isNaN(v) ? null : v; }
+        var yr = num("admYear"), dm = num("admDur");
+        var fields = {
+          name: title, group: group, logo: poster, url: url, desc: desc,
+          vod: isVodUrl(url), mine: true, kind: kind,
+          season: num("admSeason"), episode: num("admEpisode"),
+          year: (yr >= 1900 && yr <= 2100) ? yr : null,
+          genre: document.getElementById("admGenre").value.trim() || null,
+          duration: dm > 0 ? dm * 60 : null
         };
-        var yrEl = document.getElementById("admYear");
-        var gnEl = document.getElementById("admGenre");
-        var duEl = document.getElementById("admDur");
-        var yr = yrEl ? parseInt(yrEl.value, 10) : NaN;
-        var gn = gnEl ? gnEl.value.trim() : "";
-        var dm = duEl ? parseInt(duEl.value, 10) : NaN;
-        if (yr >= 1900 && yr <= 2100) newItem.year = yr;
-        if (gn) newItem.genre = gn;
-        if (dm > 0) newItem.duration = dm * 60;
-        /* O backdrop em HD achado pela busca (TMDB/Jikan) entra junto com a
-           capa: é ele que o banner usa de fundo */
-        if (admMeta && admMeta.backdrop) newItem.backdrop = admMeta.backdrop;
+        if (admMeta && admMeta.backdrop) fields.backdrop = admMeta.backdrop;
         admMeta = null;
         hideSuggest();
+        var form = e.target;
+        if (admEditing) {
+          var item = admEditing;
+          Object.keys(fields).forEach(function (k) { item[k] = fields[k]; });
+          clearAdmEdit(form);
+          renderAdmList(); render();
+          if (item.sbId && typeof sbUpdateMovie === "function") {
+            sbUpdateMovie(item, function (ok) {
+              setAdmMsg(ok ? "“" + title + "” atualizado e salvo na nuvem."
+                           : "“" + title + "” atualizado neste aparelho, mas a nuvem não respondeu agora.", !ok);
+              renderAdmList();
+            });
+          } else setAdmMsg("“" + title + "” atualizado neste aparelho.", false);
+          return;
+        }
+        var newItem = fields;
         state.myItems.unshift(newItem);
-        e.target.reset();
+        clearAdmEdit(form);
         renderAdmList();
         render();
         if (typeof sbSaveMovie === "function") {
           sbSaveMovie(newItem, function (ok) {
             setAdmMsg(ok
-              ? "“" + title + "” entrou no catálogo e foi salvo no Supabase — já aparece pra todo mundo."
-              : "“" + title + "” entrou no catálogo deste aparelho, mas não consegui salvar no Supabase agora. Confira a conexão e tente de novo.", !ok);
+              ? "“" + title + "” entrou no catálogo e foi salvo na nuvem — já aparece pra todo mundo. Se não tocar, confira com o botão Testar reprodução."
+              : "“" + title + "” entrou no catálogo deste aparelho, mas não consegui salvar na nuvem agora. Confira se você está logado como dono e tente de novo.", !ok);
             renderAdmList();
           });
         } else {
@@ -7197,7 +7493,10 @@ insert into public.owners (user_id)
             state.myItems.push({
               name: m.title || "Filme", group: m.category || "Movies",
               logo: m.poster_url || "", backdrop: m.backdrop_url || "", url: m.video_url, desc: m.synopsis || "",
-              vod: isVodUrl(m.video_url), mine: true, sbId: m.id
+              vod: isVodUrl(m.video_url), mine: true, sbId: m.id,
+              kind: m.kind || null, season: m.season || null, episode: m.episode || null,
+              year: m.year || null, genre: m.genre || null,
+              duration: m.duration_min ? m.duration_min * 60 : null
             });
             added = true;
           });
@@ -7238,6 +7537,7 @@ insert into public.owners (user_id)
         else state.cloudHidden[url] = { name: ch.name || "", at: new Date().toISOString() };
         render();
         if (typeof renderChanManager === "function") renderChanManager();
+        if (typeof renderAdmList === "function") renderAdmList();
         if (!sb) { revert(); return; } /* sem nuvem não tem como persistir: desfaz */
         var write = wasHidden
           ? sb.from("hidden_channels").delete().eq("url", url)
@@ -7272,26 +7572,43 @@ insert into public.owners (user_id)
           }
         }, function () { revertAll(); });
       }
-      function sbSaveMovie(item, done) {
-        if (!sb) { if (done) done(false); return; }
+      /* Linha da tabela movies. As colunas kind/season/episode/year/genre/
+         duration_min são novas: se o SQL ainda não rodou na nuvem, o
+         salvamento tenta de novo só com as colunas antigas — nada quebra,
+         só esses detalhes ficam neste aparelho até o SQL rodar. */
+      function movieRow(item, full) {
         var row = {
           title: item.name, video_url: item.url, poster_url: item.logo || null,
           category: item.group || "Movies", synopsis: item.desc || null
         };
-        /* Backdrop em HD vai junto com a capa; se a coluna backdrop_url
-           ainda não existe na nuvem, salva sem ela e tenta de novo */
-        if (item.backdrop) row.backdrop_url = item.backdrop;
-        sb.from("movies").insert(row).select().then(function (r) {
+        if (full) {
+          if (item.backdrop) row.backdrop_url = item.backdrop;
+          row.kind = item.kind || null;
+          row.season = item.season || null;
+          row.episode = item.episode || null;
+          row.year = item.year || null;
+          row.genre = item.genre || null;
+          row.duration_min = item.duration ? Math.round(item.duration / 60) : null;
+        }
+        return row;
+      }
+      function sbSaveMovie(item, done) {
+        if (!sb) { if (done) done(false); return; }
+        sb.from("movies").insert(movieRow(item, true)).select().then(function (r) {
           if (r && !r.error && r.data && r.data[0]) { item.sbId = r.data[0].id; if (done) done(true); return; }
-          if (row.backdrop_url) {
-            delete row.backdrop_url;
-            sb.from("movies").insert(row).select().then(function (r2) {
-              if (r2 && !r2.error && r2.data && r2.data[0]) { item.sbId = r2.data[0].id; if (done) done(true); }
-              else if (done) done(false);
-            }, function () { if (done) done(false); });
-            return;
-          }
-          if (done) done(false);
+          sb.from("movies").insert(movieRow(item, false)).select().then(function (r2) {
+            if (r2 && !r2.error && r2.data && r2.data[0]) { item.sbId = r2.data[0].id; if (done) done(true); }
+            else if (done) done(false);
+          }, function () { if (done) done(false); });
+        }, function () { if (done) done(false); });
+      }
+      function sbUpdateMovie(item, done) {
+        if (!sb || !item.sbId) { if (done) done(false); return; }
+        sb.from("movies").update(movieRow(item, true)).eq("id", item.sbId).then(function (r) {
+          if (r && !r.error) { if (done) done(true); return; }
+          sb.from("movies").update(movieRow(item, false)).eq("id", item.sbId).then(function (r2) {
+            if (done) done(!!(r2 && !r2.error));
+          }, function () { if (done) done(false); });
         }, function () { if (done) done(false); });
       }
       function sbRemoveMovie(item) {
