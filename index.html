@@ -1167,14 +1167,20 @@
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       /* Linhas longas fora da tela nao pesam na renderizacao inicial */
       .chan-row, .adm-item { content-visibility: auto; contain-intrinsic-size: auto 64px; }
-      /* Botao flutuante + : atalho do dono pra adicionar filme/serie */
-      .adm-fab { position: fixed; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 140;
-        width: 58px; height: 58px; min-height: 58px; border-radius: 50%; border: 0; cursor: pointer;
-        background: var(--accent); color: #fff; display: grid; place-items: center;
-        box-shadow: 0 10px 28px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.4); }
+      /* Botao + Adicionar no TOPO (barra fixa): atalho do dono, bem visivel */
+      .adm-fab { flex: none; display: inline-flex; align-items: center; gap: 6px;
+        min-height: 2.9rem; padding: 0 16px; border-radius: 999px; border: 0; cursor: pointer;
+        background: var(--accent); color: #fff; font-weight: 800; font-size: .98rem;
+        box-shadow: 0 6px 18px rgba(229,9,20,.45); }
       .adm-fab[hidden] { display: none !important; }
-      .adm-fab:active { transform: scale(.94); }
-      @media (min-width: 1024px) { .adm-fab { bottom: 28px; right: 28px; } }
+      .adm-fab:active { transform: scale(.96); }
+      .drive-steps { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; padding: 0; list-style: none; }
+      .drive-steps li { flex: 1 1 120px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: .88rem; font-weight: 700; color: var(--ink); }
+      .drive-steps b { color: var(--accent); }
+      .drive-big { width: 100%; min-height: 3.6rem; font-size: 1.08rem; font-weight: 800; border-radius: 12px; }
+      .drive-link-row { display: flex; gap: 8px; }
+      .drive-link-row input { flex: 1; min-width: 0; min-height: 3.4rem; font-size: 1rem; }
+      .drive-link-row .btn { flex: none; min-height: 3.4rem; padding: 0 18px; font-weight: 800; }
       [hidden] { display: none !important; }
     </style>
   </head>
@@ -1203,6 +1209,11 @@
       <button class="top-avatar" type="button" id="topAvatarBtn" aria-label="Ir pro meu perfil"></button>
       <a class="brand" href="#" id="brandHome">IP<em>TV</em></a>
       <span style="flex:1"></span>
+      <!-- Atalho do dono no topo: + Adicionar abre direto a caixa do Drive.
+           Comeca escondido; so aparece com login de dono (applyAuthUI). -->
+      <button class="adm-fab" id="admFab" type="button" hidden aria-label="Adicionar filme ou série">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar
+      </button>
       <div class="top-clock" aria-hidden="true"><strong id="topClock">--:--</strong><span id="topDate"></span></div>
       <button class="icon-btn" type="button" id="topSearchBtn" aria-label="Buscar"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <button class="icon-btn" type="button" id="topBellBtn" aria-label="Avisos"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="dot-notif" id="bellDot" hidden></span><span class="badge-notif" id="bellBadge" hidden></span></button>
@@ -1267,11 +1278,6 @@
       <button type="button" data-nav="perfil" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>Perfil</button>
       <button type="button" id="moreNavBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="moreSheet"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>Mais</button>
     </nav>
-    <!-- Atalho do dono: + abre direto o formulario de adicionar video.
-         Comeca escondido; so aparece com login de dono (applyAuthUI). -->
-    <button class="adm-fab" id="admFab" type="button" hidden aria-label="Adicionar filme ou série" title="Adicionar filme ou série">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-    </button>
     <!-- Folha "Mais": TODAS as seções do app no celular (os itens são
          montados pelo JS a partir da barra lateral do desktop) -->
     <div class="more-overlay" id="moreSheet" hidden>
@@ -2061,42 +2067,53 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
         </div>
 
         <div class="drive-box" id="driveBox">
-          <h4>Ler pasta do Drive — série inteira de uma vez</h4>
-          <p>Cole o link de uma <strong style="color:var(--ink)">pasta compartilhada</strong> do Google Drive (compartilhe como <strong style="color:var(--ink)">“qualquer pessoa com o link”</strong>) e o site reconhece os episódios pelo nome dos arquivos: <strong style="color:var(--ink)">ep 1, EP01, S01E02, 1x03, episódio 4</strong> e por aí vai. Ele monta a prévia ordenada por temporada e episódio, você confere, desmarca o que não quiser e salva tudo de uma vez — sem cadastrar um por um. Adicione só conteúdo seu ou que você tenha direito de publicar; o arquivo continua no Drive, aqui ficam só a ficha e o link.</p>
-          <p><strong style="color:var(--ink)">Como funciona hoje:</strong> ler a pasta sozinho precisa de uma <strong style="color:var(--ink)">chave gratuita da API do Google</strong> (campo opcional aqui embaixo, guardada só neste aparelho). Sem a chave, o caminho que funciona é colar <strong style="color:var(--ink)">vários links de arquivos</strong> de uma vez na caixa grande — um por linha — e o site reconhece temporada e episódio pelo nome quando ele vier junto do link, ou pela ordem dos links.</p>
-          <div class="adm-form">
-            <label class="full">Link da pasta do Drive
-              <input type="url" id="driveFolderUrl" placeholder="https://drive.google.com/drive/folders/…" inputmode="url" />
-            </label>
-            <label>Nome da série (opcional)
-              <input type="text" id="driveSeriesTitle" placeholder="Se deixar vazio, pega do nome da pasta/arquivos" autocomplete="off" />
-            </label>
-            <label>Capa da série — link da imagem (opcional)
-              <input type="url" id="drivePoster" placeholder="https://…/capa.jpg" inputmode="url" />
-            </label>
-            <label class="full">Chave da API do Google (opcional, só pra ler a pasta sozinho)
-              <input type="password" id="driveApiKey" placeholder="AIza…" autocomplete="off" />
-            </label>
+          <h4>Adicionar série do Drive</h4>
+          <ol class="drive-steps">
+            <li><b>1.</b> Cole o link da pasta</li>
+            <li><b>2.</b> Toque no botão vermelho</li>
+            <li><b>3.</b> Confira a lista e salve</li>
+          </ol>
+          <p>A pasta precisa estar compartilhada como <strong style="color:var(--ink)">“qualquer pessoa com o link”</strong>. O site reconhece os episódios pelo nome: ep 1, EP01, S01E02, 1x03… Só conteúdo seu ou que você pode publicar.</p>
+          <div class="drive-link-row">
+            <input type="url" id="driveFolderUrl" placeholder="Cole aqui o link da pasta do Drive" inputmode="url" aria-label="Link da pasta do Drive" />
+            <button class="btn" type="button" id="drivePasteBtn">Colar</button>
           </div>
-          <details style="margin-top:10px">
-            <summary style="cursor:pointer;font-weight:700;min-height:2.25rem">Onde pego essa chave? (grátis, uma vez só)</summary>
-            <p style="margin-top:8px">1) Entre em <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a> com a sua conta Google. 2) Crie um projeto qualquer (nome livre). 3) No menu, abra <strong style="color:var(--ink)">APIs e serviços → Biblioteca</strong>, procure <strong style="color:var(--ink)">Google Drive API</strong> e toque em <strong style="color:var(--ink)">Ativar</strong>. 4) Volte em <strong style="color:var(--ink)">APIs e serviços → Credenciais → Criar credenciais → Chave de API</strong> e copie a chave. 5) Cole aqui em cima. Ela fica guardada só neste aparelho, nunca no código do site. Se não quiser mexer nisso agora, use a caixa de links aqui embaixo, que funciona sem chave.</p>
-          </details>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-            <button class="btn primary" type="button" id="driveReadBtn">Ler pasta do Drive</button>
-          </div>
-          <div class="adm-form" style="margin-top:14px">
-            <label class="full">Ou cole vários links de arquivos do Drive (um por linha, sem chave)
-              <textarea id="driveLinks" placeholder="Um link por linha. Se quiser, ponha o nome do arquivo antes do link, ex.: Minha Série S01E01.mp4 https://drive.google.com/file/d/…/view" style="min-height:7rem"></textarea>
-            </label>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-            <button class="btn" type="button" id="driveLinksBtn">Reconhecer links colados</button>
-            <button class="btn primary" type="button" id="driveSaveBtn" hidden>Salvar episódios marcados</button>
+          <div style="margin-top:10px">
+            <button class="btn primary drive-big" type="button" id="driveReadBtn">Ler a pasta</button>
           </div>
           <div class="load-msg" id="driveMsg" role="status"></div>
           <video class="adm-test-video" id="driveTestVideo" controls playsinline preload="metadata" hidden></video>
           <div class="drive-preview" id="drivePreview"></div>
+          <div style="margin-top:12px">
+            <button class="btn primary drive-big" type="button" id="driveSaveBtn" hidden>Salvar episódios</button>
+          </div>
+          <details style="margin-top:14px">
+            <summary style="cursor:pointer;font-weight:700;min-height:2.5rem">Não deu? Cole os links dos episódios</summary>
+            <p style="margin-top:8px">Cole <strong style="color:var(--ink)">um link por linha</strong>. Se puser o nome do arquivo antes do link, o site reconhece o episódio pelo nome. Sem nome, ele numera pela ordem.</p>
+            <div class="adm-form">
+              <label class="full">Links dos episódios
+                <textarea id="driveLinks" placeholder="Um link por linha" style="min-height:7rem"></textarea>
+              </label>
+            </div>
+            <div style="margin-top:10px">
+              <button class="btn primary drive-big" type="button" id="driveLinksBtn">Reconhecer os links</button>
+            </div>
+          </details>
+          <details style="margin-top:10px">
+            <summary style="cursor:pointer;font-weight:700;min-height:2.5rem">Nome, capa e chave (opcional)</summary>
+            <div class="adm-form" style="margin-top:10px">
+              <label>Nome da série
+                <input type="text" id="driveSeriesTitle" placeholder="Vazio = pega da pasta" autocomplete="off" />
+              </label>
+              <label>Capa da série (link da imagem)
+                <input type="url" id="drivePoster" placeholder="https://…/capa.jpg" inputmode="url" />
+              </label>
+              <label class="full">Chave do Google (pra ler a pasta sozinho)
+                <input type="password" id="driveApiKey" placeholder="AIza…" autocomplete="off" />
+              </label>
+            </div>
+            <p style="margin-top:8px">Sem a chave, o Google não deixa ler a pasta sozinho — aí use “Cole os links dos episódios” aqui em cima. Pra pegar a chave grátis, uma vez só: entre em <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a>, crie um projeto, ative a <strong style="color:var(--ink)">Google Drive API</strong> em APIs e serviços → Biblioteca, depois crie a chave em Credenciais → Criar credenciais → Chave de API e cole aqui. Fica guardada só neste aparelho.</p>
+          </details>
         </div>
         <form class="adm-form" id="admForm">
           <label>Título *
@@ -7693,7 +7710,7 @@ insert into public.owners (user_id)
         }
         function readFolder() {
           var folderId = driveIdFrom(el("driveFolderUrl").value);
-          if (!folderId) { dmsg("Cole primeiro o link da pasta do Drive (o que tem /folders/ no meio).", true); return; }
+          if (!folderId) { dmsg("Cole primeiro o link da pasta do Drive aqui em cima.", true); return; }
           var key = el("driveApiKey").value.trim();
           try { if (key) localStorage.setItem("easyIptvDriveKey", key); } catch (e) {}
           if (!key) {
@@ -7710,7 +7727,7 @@ insert into public.owners (user_id)
                 buildPreview(raw, "", "Pasta lida pela visão pública (sem nomes — episódios numerados pela ordem).");
               })
               .catch(function () {
-                dmsg("Sem a chave da API, o Google não deixa o site listar a pasta sozinho. Dois caminhos: cole a chave gratuita aqui em cima (instruções em “Onde pego essa chave?”) e toque em Ler pasta de novo, ou cole os links dos arquivos na caixa grande aqui embaixo — esse caminho funciona sem chave. Confira também se a pasta está compartilhada como “qualquer pessoa com o link”.", true);
+                dmsg("O Google não deixou ler a pasta sozinho. Toque em “Não deu? Cole os links dos episódios” aqui embaixo e cole os links — funciona sem chave. Confira também se a pasta está como “qualquer pessoa com o link”.", true);
               });
             return;
           }
@@ -7729,14 +7746,24 @@ insert into public.owners (user_id)
             .catch(function (err) {
               var code = String(err && err.message || "");
               dmsg(/403|400/.test(code)
-                ? "O Google recusou a leitura. Confira: a chave está certa, a Google Drive API está ativada no projeto dela e a pasta está compartilhada como “qualquer pessoa com o link”. Sem chave, a caixa de links aqui embaixo continua funcionando."
-                : "Não consegui ler a pasta agora. Confira o link, o compartilhamento (“qualquer pessoa com o link”) e a chave — ou use a caixa de links aqui embaixo, que funciona sem chave.", true);
+                ? "O Google recusou. Confira a chave, se a Google Drive API está ativada e se a pasta está como “qualquer pessoa com o link”. Ou cole os links dos episódios aqui embaixo."
+                : "Não consegui ler a pasta. Confira o link e o compartilhamento, ou cole os links dos episódios aqui embaixo.", true);
             });
         }
         var savedKey = "";
         try { savedKey = localStorage.getItem("easyIptvDriveKey") || ""; } catch (e) {}
         if (savedKey && el("driveApiKey")) el("driveApiKey").value = savedKey;
         if (el("driveReadBtn")) el("driveReadBtn").addEventListener("click", readFolder);
+        if (el("drivePasteBtn")) el("drivePasteBtn").addEventListener("click", function () {
+          var inp = el("driveFolderUrl");
+          function done(txt) {
+            if (txt && /^https?:\/\//i.test(txt.trim())) { inp.value = txt.trim(); readFolder(); }
+            else { inp.focus(); dmsg("Não achei link copiado. Segure o dedo no campo e toque em Colar.", true); }
+          }
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            navigator.clipboard.readText().then(done, function () { inp.focus(); });
+          } else inp.focus();
+        });
         if (el("driveLinksBtn")) el("driveLinksBtn").addEventListener("click", readPastedLinks);
         if (el("driveSaveBtn")) el("driveSaveBtn").addEventListener("click", saveBatch);
       })();
@@ -10466,9 +10493,9 @@ insert into public.owners (user_id)
         }
         openAdmScreen();
         setTimeout(function () {
-          var form = document.getElementById("admForm");
-          if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
-          var t = document.getElementById("admTitle");
+          var box = document.getElementById("driveBox");
+          if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+          var t = document.getElementById("driveFolderUrl");
           if (t) { try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); } }
         }, 380);
       });
