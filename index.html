@@ -1167,6 +1167,15 @@
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       /* Linhas longas fora da tela nao pesam na renderizacao inicial */
       .chan-row, .adm-item { content-visibility: auto; contain-intrinsic-size: auto 64px; }
+      /* Performance no celular: blur fixo sobre a rolagem e will-change em
+         todo card travam aparelho fraco. Fundo sólido e sem camada extra. */
+      @media (max-width: 760px) {
+        .app-topbar, .toolbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(10,10,11,.97); }
+        .poster { animation: none; }
+        .poster .art { will-change: auto; transition: border-color .2s ease; }
+        .shelf { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+      }
+      @media (hover: none) { .poster .art { will-change: auto; } }
       /* Botao + Adicionar no TOPO (barra fixa): atalho do dono, bem visivel */
       .adm-fab { flex: none; display: inline-flex; align-items: center; gap: 6px;
         min-height: 2.9rem; padding: 0 16px; border-radius: 999px; border: 0; cursor: pointer;
@@ -2750,7 +2759,7 @@ insert into public.owners (user_id)
           lazyImgIO.unobserve(im);
           if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; }
         });
-      }, { rootMargin: "600px 400px" }) : null;
+      }, { rootMargin: "300px 200px" }) : null;
       function lazyImg(im, url) {
         im.decoding = "async";
         im.loading = "lazy";
@@ -4484,7 +4493,24 @@ insert into public.owners (user_id)
       }
 
       /* ---------- Filtering ---------- */
+      var nameCollator = new Intl.Collator("pt-BR", { sensitivity: "base" });
+      /* Cache das listas derivadas: visibleChannels/categories/homeTitlePool
+         eram recalculados varias vezes por render (filtrar+ordenar centenas
+         de canais). Cache vale enquanto canais/ocultos/flags nao mudam. */
+      var _vcCache = null, _vcKey = "";
+      function _listCacheKey() {
+        return state.channels.length + "|" + Object.keys(state.hidden).length + "|" +
+          Object.keys(state.cloudHidden).length + "|" + (state.proxyEnabled?1:0) + (state.showHttp?1:0) +
+          "|" + (typeof sbIsOwner !== "undefined" && sbIsOwner ? 1 : 0) + "|" + (state._listVer||0);
+      }
       function visibleChannels() {
+        var k = _listCacheKey();
+        if (_vcCache && _vcKey === k && _vcCache.src === state.channels) return _vcCache.list;
+        var list = _visibleChannelsRaw();
+        _vcCache = { src: state.channels, list: list }; _vcKey = k;
+        return list;
+      }
+      function _visibleChannelsRaw() {
         return state.channels.filter(function (ch) {
           if (state.hidden[ch.url]) return false; /* tirado do pacote no gerenciador */
           if (state.cloudHidden[ch.url] && !(typeof sbIsOwner !== "undefined" && sbIsOwner)) return false; /* oculto pelo dono no olhinho: some pra todos os clientes; o dono continua vendo (acinzentado) */
@@ -4610,10 +4636,10 @@ insert into public.owners (user_id)
             all.sort(function (a, b) {
               var d = (scores[b.url] || 0) - (scores[a.url] || 0);
               if (d) return d;
-              return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" });
+              return nameCollator.compare(String(a.name), String(b.name));
             });
           } else {
-            all.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" }); });
+            all.sort(function (a, b) { return nameCollator.compare(String(a.name), String(b.name)); });
           }
         }
         return all;
@@ -5207,7 +5233,7 @@ insert into public.owners (user_id)
            prateleira vazia ou "Em breve" ocupando a Home. */
         var mine = dedupeTitles(myVisibleItems());
         if (mine.length) {
-          var mSec = makeShelf("Meus filmes", mine, null, mine.length);
+          var mSec = makeShelf("Meus filmes", mine.slice(0, 24), null, mine.length);
           var mCount = mSec.querySelector(".shelf-count");
           if (mCount) mCount.textContent = mine.length + (mine.length === 1 ? " título" : " títulos") + " · do seu servidor, adicionados por você";
           shelvesEl.appendChild(mSec);
@@ -5216,7 +5242,7 @@ insert into public.owners (user_id)
         /* "Minha lista" na Home: só com favorito marcado; vazia, some */
         var favs = pool.filter(function (ch) { return state.favorites[ch.url]; });
         if (favs.length) {
-          shelvesEl.appendChild(makeShelf("Minha lista", favs, null, favs.length));
+          shelvesEl.appendChild(makeShelf("Minha lista", favs.slice(0, 24), null, favs.length));
         }
 
         /* Mais assistidos: ranking REAL — plays deste aparelho somados às
@@ -5245,7 +5271,7 @@ insert into public.owners (user_id)
             if (d) return d;
             var ca = (a.logo || a.backdrop) ? 1 : 0, cb = (b.logo || b.backdrop) ? 1 : 0;
             if (cb !== ca) return cb - ca;
-            return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" });
+            return nameCollator.compare(String(a.name), String(b.name));
           }).slice(0, 20);
         if (alta.length >= 3) shelvesEl.appendChild(makeShelf("Em Alta", alta, null, alta.length));
 
@@ -5275,7 +5301,7 @@ insert into public.owners (user_id)
            de "Meus filmes", que é só o que o dono subiu. */
         CATEGORIES.forEach(function (cat) {
           var itemsAll = pool.filter(function (ch) { return catLabel(ch.group) === cat; })
-            .sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" }); });
+            .sort(function (a, b) { return nameCollator.compare(String(a.name), String(b.name)); });
           var items = itemsAll.slice(0, 24);
           if (items.length) {
             var catSec = makeShelf(shelfTitle(cat), items, null, itemsAll.length);
@@ -5331,7 +5357,7 @@ insert into public.owners (user_id)
         sec.appendChild(head);
         var row = document.createElement("div");
         row.className = "shelf-row";
-        items.forEach(function (ch) { row.appendChild(makePoster(ch)); });
+        items.slice(0, 24).forEach(function (ch) { row.appendChild(makePoster(ch)); });
         sec.appendChild(row);
         prev.addEventListener("click", function () { row.scrollBy({ left: -row.clientWidth * 0.85, behavior: "smooth" }); });
         next.addEventListener("click", function () { row.scrollBy({ left: row.clientWidth * 0.85, behavior: "smooth" }); });
@@ -5383,7 +5409,7 @@ insert into public.owners (user_id)
           pool = dedupeTitles(pool);
           genres = ANIME_GENRES; classify = animeGenreOf;
         }
-        pool.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" }); });
+        pool.sort(function (a, b) { return nameCollator.compare(String(a.name), String(b.name)); });
         genres.forEach(function (g) {
           var items = pool.filter(function (ch) { return classify(ch) === g; });
           if (items.length) box.appendChild(makeGenreShelf(g, items));
@@ -5467,6 +5493,11 @@ insert into public.owners (user_id)
       }
 
       /* ---------- Render ---------- */
+      var _renderQueued = false;
+      function renderSoon() {
+        if (_renderQueued) return; _renderQueued = true;
+        requestAnimationFrame(function () { _renderQueued = false; render(); });
+      }
       function render() {
         renderChips();
         syncFilterSelects();
@@ -5678,7 +5709,7 @@ insert into public.owners (user_id)
       function removeSource(label) {
         var removed = state.channels.filter(function (c) { return c.sourceLabel === label; });
         removed.forEach(function (c) { delete state.hidden[c.url]; delete state.playCounts[c.url]; });
-        state.channels = state.channels.filter(function (c) { return c.sourceLabel !== label; });
+        state.channels = state.channels.filter(function (c) { return c.sourceLabel !== label; }); state._listVer = (state._listVer||0)+1;
         state.sources = state.sources.filter(function (s) { return s.label !== label; });
         if (state.current && state.current.sourceLabel === label) state.current = null;
         recountSources();
@@ -5779,7 +5810,7 @@ insert into public.owners (user_id)
           }
           byKey[k] = c; byUrl[c.url] = c; state.channels.push(c); added++;
         });
-        state.lastDeduped = deduped;
+        state.lastDeduped = deduped; state._listVer = (state._listVer||0)+1;
         state.listLabel = replace ? label : (added ? "Pacote único · tudo junto, sem repetição" : state.listLabel);
         recountSources();
         /* Lista carregada com canais só em HTTP (servidores tipo Xtream):
@@ -6546,7 +6577,7 @@ insert into public.owners (user_id)
           empty.textContent = "Nada por aqui com esse filtro/busca. Troque o filtro ou limpe a busca.";
           listEl.appendChild(empty);
         }
-        rows.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "pt-BR", { sensitivity: "base" }); });
+        rows.sort(function (a, b) { return nameCollator.compare(String(a.name), String(b.name)); });
         /* Agrupa as linhas por lista de origem, com abre/fecha por grupo */
         var groups = [], gMap = {};
         rows.forEach(function (ch) {
@@ -10966,7 +10997,7 @@ insert into public.owners (user_id)
            Se nenhuma lista trouxe guia, tenta o EPG padrão da mesma
            fonte (iptv-org) — a Guia TV nunca abre vazia por falta de
            tentativa. */
-        if (!epgState.url && !epgState.loading) loadEpgFromUrl(DEFAULT_EPG_URL, { quiet: true, isDefault: true });
+        if (!epgState.url && !epgState.loading) setTimeout(function () { if (!epgState.url && !epgState.loading) loadEpgFromUrl(DEFAULT_EPG_URL, { quiet: true, isDefault: true }); }, 3500);
       });
     })();
     </script>
