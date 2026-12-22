@@ -120,9 +120,11 @@ alter table public.admin_lists add column if not exists created_at timestamptz;
 
 create table if not exists public.app_config (
   key text primary key,
-  value text
+  value text,
+  updated_at timestamptz not null default now()
 );
 alter table public.app_config add column if not exists value text;
+alter table public.app_config add column if not exists updated_at timestamptz not null default now();
 
 create table if not exists public.play_events (
   id bigint generated always as identity primary key,
@@ -309,10 +311,13 @@ create policy "adm_lists_read" on public.admin_lists for select to anon, authent
 create policy "adm_lists_write" on public.admin_lists for all to anon, authenticated using (true) with check (true);
 create policy "adm_lists_del" on public.admin_lists for delete to anon, authenticated using (true);
 
--- --- app_config (ex.: chave do TMDB, guardada como key='tmdb_key') ---
+-- --- app_config: redes sociais (key='social', publicas) e chaves do dono
+-- (key='tmdb_key', key='drive_api_key'). So "social" e publica; chave do
+-- dono so o dono le/grava — cliente nao le nem pela API. ---
 drop policy if exists "app_config_all" on public.app_config;
+drop policy if exists "app_config_publica" on public.app_config;
 drop policy if exists "app_config_dono" on public.app_config;
-create policy "app_config_all" on public.app_config for select to anon, authenticated using (true);
+create policy "app_config_publica" on public.app_config for select to anon, authenticated using (key = 'social');
 create policy "app_config_dono" on public.app_config for all to authenticated using (exists (select 1 from public.owners o where o.user_id = auth.uid())) with check (exists (select 1 from public.owners o where o.user_id = auth.uid()));
 
 -- --- play_events (mais assistidos) ---

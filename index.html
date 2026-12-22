@@ -1178,6 +1178,8 @@
       .drive-steps li { flex: 1 1 120px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: .88rem; font-weight: 700; color: var(--ink); }
       .drive-steps b { color: var(--accent); }
       .drive-big { width: 100%; min-height: 3.6rem; font-size: 1.08rem; font-weight: 800; border-radius: 12px; }
+      .drive-key-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+      .drive-key-status { color: var(--ink-2); font-size: .86rem; font-weight: 700; margin-right: auto; }
       .drive-link-row { display: flex; gap: 8px; }
       .drive-link-row input { flex: 1; min-width: 0; min-height: 3.4rem; font-size: 1rem; }
       .drive-link-row .btn { flex: none; min-height: 3.4rem; padding: 0 18px; font-weight: 800; }
@@ -2004,10 +2006,19 @@ create table if not exists public.app_config (
   value text,
   updated_at timestamptz not null default now()
 );
+alter table public.app_config add column if not exists updated_at timestamptz not null default now();
 alter table public.app_config enable row level security;
+-- app_config guarda redes sociais (publicas) e chaves do dono
+-- (tmdb_key, drive_api_key). So a linha "social" e publica;
+-- chave do dono so o dono le/grava. Precisa do login do dono
+-- ja cadastrado na tabela owners (schema.sql completo).
 drop policy if exists "app_config_all" on public.app_config;
-create policy "app_config_all" on public.app_config for all to anon, authenticated using (true) with check (true);
-grant select, insert, update, delete on public.app_config to anon, authenticated;
+drop policy if exists "app_config_publica" on public.app_config;
+drop policy if exists "app_config_dono" on public.app_config;
+create policy "app_config_publica" on public.app_config for select to anon, authenticated using (key = 'social');
+create policy "app_config_dono" on public.app_config for all to authenticated using (exists (select 1 from public.owners o where o.user_id = auth.uid())) with check (exists (select 1 from public.owners o where o.user_id = auth.uid()));
+grant select on public.app_config to anon;
+grant select, insert, update, delete on public.app_config to authenticated;
 
 create table if not exists public.play_events (
   id bigint generated always as identity primary key,
@@ -2109,10 +2120,15 @@ grant select, insert on public.play_events to anon, authenticated;</pre>
                 <input type="url" id="drivePoster" placeholder="https://…/capa.jpg" inputmode="url" />
               </label>
               <label class="full">Chave do Google (pra ler a pasta sozinho)
-                <input type="password" id="driveApiKey" placeholder="AIza…" autocomplete="off" />
+                <input type="password" id="driveApiKey" placeholder="Cole a chave uma vez — salva sozinha" autocomplete="off" />
               </label>
+              <div class="full drive-key-row">
+                <span class="drive-key-status" id="driveKeyStatus" role="status">Sem chave ainda.</span>
+                <button class="btn small" type="button" id="driveKeyChange" hidden>Trocar chave</button>
+                <button class="btn small" type="button" id="driveKeyClear" hidden>Apagar chave</button>
+              </div>
             </div>
-            <p style="margin-top:8px">Sem a chave, o Google não deixa ler a pasta sozinho — aí use “Cole os links dos episódios” aqui em cima. Pra pegar a chave grátis, uma vez só: entre em <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a>, crie um projeto, ative a <strong style="color:var(--ink)">Google Drive API</strong> em APIs e serviços → Biblioteca, depois crie a chave em Credenciais → Criar credenciais → Chave de API e cole aqui. Fica guardada só neste aparelho.</p>
+            <p style="margin-top:8px">Sem a chave, o Google não deixa ler a pasta sozinho — aí use “Cole os links dos episódios” aqui em cima. Pra pegar a chave grátis, uma vez só: entre em <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a>, crie um projeto, ative a <strong style="color:var(--ink)">Google Drive API</strong> em APIs e serviços → Biblioteca, depois crie a chave em Credenciais → Criar credenciais → Chave de API e cole aqui. <strong style="color:var(--ink)">Colou uma vez, acabou:</strong> ela fica guardada na sua nuvem de dono e neste aparelho, e já vem preenchida sozinha nas próximas vezes, em qualquer aparelho logado como dono.</p>
           </details>
         </div>
         <form class="adm-form" id="admForm">
@@ -7661,7 +7677,7 @@ insert into public.owners (user_id)
             raw.push({ name: name, id: id, url: id ? driveDirect(id) : normalizeVideoUrl(url) });
           });
           if (!raw.length) { dmsg("Não achei nenhum link na caixa. Cole um link por linha — se puser o nome do arquivo antes do link, eu reconheço o episódio pelo nome.", true); return; }
-          var key = el("driveApiKey").value.trim();
+          var key = driveKeyAtual();
           var needNames = raw.filter(function (r) { return !r.name && r.id; });
           if (key && needNames.length) {
             dmsg("Buscando o nome de " + needNames.length + " arquivo(s) no Drive…", false);
@@ -7711,8 +7727,7 @@ insert into public.owners (user_id)
         function readFolder() {
           var folderId = driveIdFrom(el("driveFolderUrl").value);
           if (!folderId) { dmsg("Cole primeiro o link da pasta do Drive aqui em cima.", true); return; }
-          var key = el("driveApiKey").value.trim();
-          try { if (key) localStorage.setItem("easyIptvDriveKey", key); } catch (e) {}
+          var key = driveKeyAtual();
           if (!key) {
             /* Sem chave: tenta a visão pública da pasta; o navegador costuma
                bloquear (CORS), então o aviso já aponta o caminho que funciona. */
@@ -7750,9 +7765,117 @@ insert into public.owners (user_id)
                 : "Não consegui ler a pasta. Confira o link e o compartilhamento, ou cole os links dos episódios aqui embaixo.", true);
             });
         }
-        var savedKey = "";
-        try { savedKey = localStorage.getItem("easyIptvDriveKey") || ""; } catch (e) {}
-        if (savedKey && el("driveApiKey")) el("driveApiKey").value = savedKey;
+        /* ----- Chave do Google padrao do dono -----
+           Colou uma vez, nunca mais: salva sozinha na nuvem
+           (app_config, key=drive_api_key) e neste aparelho como
+           reserva. Ao abrir como dono, carrega da nuvem e ja vem
+           preenchida. Cliente nao ve este campo (driveBox e do dono). */
+        var driveKeySalva = "";
+        var driveKeyTimer = null;
+        function driveKeyStatus(txt) {
+          var st = el("driveKeyStatus");
+          if (st) st.textContent = txt;
+          var tem = !!driveKeySalva;
+          if (el("driveKeyChange")) el("driveKeyChange").hidden = !tem;
+          if (el("driveKeyClear")) el("driveKeyClear").hidden = !tem;
+        }
+        function driveKeyMostrar(origem) {
+          var inp = el("driveApiKey");
+          if (inp && document.activeElement !== inp) inp.value = driveKeySalva;
+          driveKeyStatus(driveKeySalva
+            ? "Chave salva" + (origem ? " (" + origem + ")" : "") + " — não precisa colar de novo."
+            : "Sem chave ainda. Cole uma vez que ela salva sozinha.");
+        }
+        function driveKeyAtual() {
+          var v = el("driveApiKey") ? el("driveApiKey").value.trim() : "";
+          return v || driveKeySalva;
+        }
+        function driveKeyGuardarLocal(key) {
+          try {
+            if (key) localStorage.setItem("easyIptvDriveKey", key);
+            else localStorage.removeItem("easyIptvDriveKey");
+          } catch (e) {}
+        }
+        function driveKeySalvarNuvem(key) {
+          if (typeof sb === "undefined" || !sb || !(typeof sbIsOwner !== "undefined" && sbIsOwner)) return Promise.resolve(false);
+          return Promise.resolve(sb.from("app_config").upsert(
+            { key: "drive_api_key", value: key, updated_at: new Date().toISOString() },
+            { onConflict: "key" }
+          )).then(function (res) {
+            if (!(res && res.error)) return true;
+            /* Tabela antiga sem updated_at: tenta sem a coluna. */
+            return Promise.resolve(sb.from("app_config").upsert(
+              { key: "drive_api_key", value: key }, { onConflict: "key" }
+            )).then(function (r2) { return !(r2 && r2.error); });
+          }).catch(function () { return false; });
+        }
+        function driveKeySalvar(key) {
+          key = String(key || "").trim();
+          if (key.length < 20 || key === driveKeySalva) return;
+          driveKeySalva = key;
+          driveKeyGuardarLocal(key);
+          driveKeyStatus("Salvando a chave…");
+          driveKeySalvarNuvem(key).then(function (ok) {
+            if (driveKeySalva !== key) return;
+            driveKeyMostrar(ok ? "na nuvem" : "neste aparelho");
+            if (!ok) driveKeyStatus("Chave salva neste aparelho. A nuvem não respondeu agora — ao abrir de novo como dono, tento guardar lá.");
+          });
+        }
+        function driveKeyCarregar() {
+          if (!(typeof sbIsOwner !== "undefined" && sbIsOwner)) { driveKeyMostrar("neste aparelho"); return; }
+          if (typeof sb === "undefined" || !sb) { driveKeyMostrar("neste aparelho"); return; }
+          var q = sb.from("app_config").select("value").eq("key", "drive_api_key");
+          q = q.maybeSingle ? q.maybeSingle() : q.single();
+          Promise.resolve(q).then(function (res) {
+            if (res && res.error) throw res.error;
+            var daNuvem = (res && res.data && res.data.value) ? String(res.data.value).trim() : "";
+            if (daNuvem) {
+              driveKeySalva = daNuvem;
+              driveKeyGuardarLocal(daNuvem);
+              driveKeyMostrar("na nuvem");
+            } else if (driveKeySalva) {
+              /* Chave que ja estava neste aparelho vira a padrao da nuvem. */
+              var local = driveKeySalva;
+              driveKeySalvarNuvem(local).then(function (ok) {
+                driveKeyMostrar(ok ? "na nuvem" : "neste aparelho");
+              });
+            } else {
+              driveKeyMostrar("");
+            }
+          }).catch(function () {
+            driveKeyMostrar("neste aparelho");
+          });
+        }
+        try { driveKeySalva = localStorage.getItem("easyIptvDriveKey") || ""; } catch (e) {}
+        driveKeyMostrar(driveKeySalva ? "neste aparelho" : "");
+        document.addEventListener("easy-dono-pronto", driveKeyCarregar);
+        if (el("driveApiKey")) {
+          el("driveApiKey").addEventListener("input", function () {
+            clearTimeout(driveKeyTimer);
+            var v = el("driveApiKey").value.trim();
+            driveKeyTimer = setTimeout(function () { driveKeySalvar(v); }, 700);
+          });
+          el("driveApiKey").addEventListener("change", function () {
+            driveKeySalvar(el("driveApiKey").value);
+          });
+        }
+        if (el("driveKeyChange")) el("driveKeyChange").addEventListener("click", function () {
+          var inp = el("driveApiKey");
+          if (!inp) return;
+          inp.focus();
+          try { inp.select(); } catch (e) {}
+          driveKeyStatus("Cole a chave nova por cima — ela salva sozinha.");
+        });
+        if (el("driveKeyClear")) el("driveKeyClear").addEventListener("click", function () {
+          if (!window.confirm("Apagar a chave do Google salva? Pra ler pasta de novo, vai precisar colar outra vez.")) return;
+          driveKeySalva = "";
+          driveKeyGuardarLocal("");
+          if (el("driveApiKey")) el("driveApiKey").value = "";
+          driveKeyMostrar("");
+          if (typeof sb !== "undefined" && sb && typeof sbIsOwner !== "undefined" && sbIsOwner) {
+            Promise.resolve(sb.from("app_config").delete().eq("key", "drive_api_key")).catch(function () {});
+          }
+        });
         if (el("driveReadBtn")) el("driveReadBtn").addEventListener("click", readFolder);
         if (el("drivePasteBtn")) el("drivePasteBtn").addEventListener("click", function () {
           var inp = el("driveFolderUrl");
@@ -10084,6 +10207,7 @@ insert into public.owners (user_id)
           sbIsOwner = !!(r && r.data && r.data.length);
         }, function () { sbIsOwner = false; }).then(function () {
           applyAuthUI();
+          if (sbIsOwner) { try { document.dispatchEvent(new Event("easy-dono-pronto")); } catch (e) {} sbLoadTmdbKey(); }
           activateFavProfile(); /* Minha Lista e Continuar assistindo passam a ser deste login */
           sbLoadHiddenChannels(); /* com o status de dono definido: dono vê os ocultos acinzentados, cliente perde os ocultos da lista */
           return sbLoadClients();
@@ -10488,6 +10612,7 @@ insert into public.owners (user_id)
       var admFabBtn = document.getElementById("admFab");
       if (admFabBtn) admFabBtn.addEventListener("click", function () {
         if (!(typeof sbIsOwner !== "undefined" && sbIsOwner)) return;
+        try { document.dispatchEvent(new Event("easy-dono-pronto")); } catch (e) {}
         if (typeof admEditing !== "undefined" && admEditing && typeof clearAdmEdit === "function") {
           clearAdmEdit(document.getElementById("admForm"));
         }
