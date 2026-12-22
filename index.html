@@ -2646,7 +2646,11 @@ insert into public.owners (user_id)
         "lifestyle": "Variedades", "outdoor": "Variedades", "classic": "Variedades",
         "business": "Variedades", "legislative": "Variedades", "shop": "Variedades",
         "travel": "Variedades", "science": "Documentários", "cooking": "Variedades",
-        "family": "Variedades", "undefined": "Variedades"
+        "family": "Variedades", "undefined": "Variedades",
+        "filme": "Filmes", "filmes": "Filmes", "movie": "Filmes",
+        "serie": "Séries", "série": "Séries", "séries": "Séries", "anime": "Séries",
+        "infantil": "Infantil", "novela": "Novelas", "novelas": "Novelas",
+        "documentário": "Documentários", "documentario": "Documentários"
       };
 
       /* As 12 categorias do app, na ordem padrão dos serviços de IPTV.
@@ -2788,9 +2792,16 @@ insert into public.owners (user_id)
         var gKids = g.indexOf("kids") !== -1 || g.indexOf("infantil") !== -1 || g.indexOf("children") !== -1;
         var gMovie = g.indexOf("movie") !== -1 || g.indexOf("filme") !== -1;
         if (ch.mine) {
+          /* kind do painel do dono (filme/serie/temporada/episodio) manda:
+             episodio de serie e serie, nao canal. Sem isso, o que o dono
+             adiciona pelo + Adicionar / pasta do Drive nunca entrava na
+             tela Series. */
+          var admKind = String(ch.kind || "").toLowerCase();
+          if (admKind === "episodio" || admKind === "serie" || admKind === "temporada" || ch.episode || ch.season) return "series";
           if (gSeries) return "series";
           if (gAnime) return "anime";
           if (gKids) return "kids";
+          if (admKind === "filme" && g.indexOf("general") === -1 && g.indexOf("canal") === -1) return "movie";
           if (gMovie) return "movie";
           return null; /* "Canal" do painel adm continua sendo canal */
         }
@@ -2802,8 +2813,23 @@ insert into public.owners (user_id)
       }
       function titleKind(ch) {
         if (!ch) return null;
-        if (ch.kind === undefined) ch.kind = computeKind(ch);
-        return ch.kind;
+        /* Cache em _tkind: ch.kind e o tipo do painel do dono
+           (episodio/serie/filme) ou null vindo da nuvem. Usar ch.kind
+           como cache fazia todo item do catalogo voltar null/episodio
+           e sumir das telas Filmes/Series. */
+        if (ch._tkind === undefined) ch._tkind = computeKind(ch);
+        return ch._tkind;
+      }
+      /* Temporada/episodio do item: campo salvo ou padrao T1 E1 no nome
+         (a nuvem pode nao ter as colunas novas e guardar so o titulo). */
+      function epNums(ch) {
+        var m = String(ch && ch.name || "").match(/\bT(\d{1,2})\s*E(\d{1,3})\b/i) ||
+                String(ch && ch.name || "").match(/\bS(\d{1,2})\s*E(\d{1,3})\b/i) ||
+                String(ch && ch.name || "").match(/\b(\d{1,2})x(\d{1,3})\b/);
+        return {
+          season: (ch && ch.season) || (m ? parseInt(m[1], 10) : null),
+          episode: (ch && ch.episode) || (m ? parseInt(m[2], 10) : null)
+        };
       }
       /* Normaliza o grupo dos títulos pra categoria certa aparecer nas telas */
       function classifyItem(ch) {
@@ -4635,6 +4661,36 @@ insert into public.owners (user_id)
            ordem alfabética. Histórico é a exceção: lá vale a ordem de quem
            foi assistido por último. Com busca, quem bateu mais forte vem
            primeiro (acerto exato antes do "quase isso" do erro de digitação). */
+        /* Tela Series/Animes: um cartao por serie, nao um por episodio.
+           O cartao abre a ficha com os episodios ordenados por
+           temporada/episodio; a capa vem do primeiro episodio que tiver. */
+        if (state.onlyMine && (state.navKey === "series" || state.navKey === "animes") && !state.historyOnly && !state.favoritesOnly) {
+          var groups = {}, grouped = [];
+          all.forEach(function (ch) {
+            var base = seriesBase(ch.name);
+            if (!base) { grouped.push(ch); return; }
+            if (!groups[base]) { groups[base] = []; grouped.push(groups[base]); }
+            groups[base].push(ch);
+          });
+          all = grouped.map(function (g) {
+            if (!Array.isArray(g)) return g;
+            if (g.length === 1) return g[0];
+            var eps = g.slice().sort(function (a, b) {
+              var na = epNums(a), nb = epNums(b);
+              var sa = na.season || 999, sb2 = nb.season || 999;
+              if (sa !== sb2) return sa - sb2;
+              return (na.episode || 9999) - (nb.episode || 9999);
+            });
+            var first = eps[0];
+            var rep = {};
+            Object.keys(first).forEach(function (k) { rep[k] = first[k]; });
+            rep.name = seriesTitleOf(first.name);
+            rep._epCount = eps.length;
+            if (!rep.logo) { for (var i = 0; i < eps.length; i++) { if (eps[i].logo) { rep.logo = eps[i].logo; break; } } }
+            if (!rep.backdrop) { for (var j = 0; j < eps.length; j++) { if (eps[j].backdrop) { rep.backdrop = eps[j].backdrop; break; } } }
+            return rep;
+          });
+        }
         if (!state.historyOnly) {
           if (q) {
             all.sort(function (a, b) {
@@ -4782,7 +4838,7 @@ insert into public.owners (user_id)
 
         var cc = document.createElement("div");
         cc.className = "pcat";
-        cc.textContent = shelfTitle(catLabel(ch.group));
+        cc.textContent = shelfTitle(catLabel(ch.group)) + (ch._epCount ? " · " + ch._epCount + " episódios" : "");
         card.appendChild(cc);
 
         /* Toque abre a ficha do título; na prateleira Continuar assistindo,
@@ -4940,12 +4996,20 @@ insert into public.owners (user_id)
       }
       function seriesBase(name) {
         return normName(name)
-          .replace(/\bs\d{1,2}\s*e\d{1,3}\b/g, " ")
-          .replace(/\b\d{1,2}x\d{1,3}\b/g, " ")
+          .replace(/\b[st]\d{1,2}\s*e\d{1,3}\b.*$/, " ")
+          .replace(/\b\d{1,2}x\d{1,3}\b.*$/, " ")
           .replace(/\bepisodio\s*\d+\b/g, " ")
           .replace(/\bep\s*\d+\b/g, " ")
           .replace(/\btemporada\s*\d+\b/g, " ")
           .replace(/\s+/g, " ").trim();
+      }
+      function seriesTitleOf(name) {
+        var t = String(name || "")
+          .replace(/\s*[\u2014\-]\s*T\d{1,2}\s*E\d{1,3}\b.*$/i, "")
+          .replace(/\s*[\u2014\-]\s*S\d{1,2}\s*E\d{1,3}\b.*$/i, "")
+          .replace(/\s*[\u2014\-]\s*\d{1,2}x\d{1,3}\b.*$/, "")
+          .trim();
+        return t || String(name || "");
       }
       function episodesOf(ch) {
         var base = seriesBase(ch.name);
@@ -4954,6 +5018,11 @@ insert into public.owners (user_id)
           var k = titleKind(x);
           return (k === "series" || k === "anime") && seriesBase(x.name) === base;
         }).sort(function (a, b) {
+          var na = epNums(a), nb = epNums(b);
+          var sa = na.season || 999, sb2 = nb.season || 999;
+          if (sa !== sb2) return sa - sb2;
+          var ea = na.episode || 9999, eb = nb.episode || 9999;
+          if (ea !== eb) return ea - eb;
           return String(a.name).localeCompare(String(b.name), "pt-BR", { numeric: true, sensitivity: "base" });
         });
       }
@@ -5510,7 +5579,7 @@ insert into public.owners (user_id)
         /* Cabeçalho da tela atual: cada tela de categoria se apresenta sozinha */
         if (typeof screenHeadEl !== "undefined" && screenHeadEl) {
           var scrTitles = { tv: "TV ao Vivo · Canais", abertos: "TV Aberta · Canais abertos", filmes: "Filmes", series: "Séries", animes: "Animes", infantil: "Infantil", esportes: "Esportes", noticias: "Notícias", documentarios: "Documentários", musica: "Música", novelas: "Novelas", regionais: "Regionais e Internacionais", adulto: "Adulto (18+)", favoritos: "Minha lista", historico: "Histórico" };
-          var scrSubs = { tv: "Só canais ao vivo, de A a Z, um cartão por canal — séries e filmes das listas ficam nas telas deles", abertos: "A TV aberta que já tá no pacote: Globo, SBT, Record, Band, RedeTV!, TV Cultura, TV Brasil, Gazeta e afiliadas — de A a Z, um cartão por canal", filmes: "Filmes separados das suas listas e do catálogo, de A a Z — canal ao vivo fica na tela Canais", series: "Séries separadas das suas listas, de A a Z — canal ao vivo fica na tela Canais", animes: "Animes separados das suas listas, de A a Z — canal ao vivo fica na tela Canais", infantil: "Só desenhos e títulos infantis do catálogo, de A a Z — canal ao vivo fica na TV ao Vivo", esportes: "Só esportes, de A a Z", noticias: "Jornalismo 24h, de A a Z", documentarios: "Natureza, história e ciência, de A a Z", musica: "Clipes e shows, de A a Z", novelas: "Canais de novelas e reprises, de A a Z", regionais: "Emissoras de outros estados e países — os canais da lista internacional, quando ela é somada ao pacote — de A a Z", adulto: "Conteúdo adulto (18+), na categoria dele — separada das outras, de A a Z" };
+          var scrSubs = { tv: "Só canais ao vivo, de A a Z, um cartão por canal — séries e filmes das listas ficam nas telas deles", abertos: "A TV aberta que já tá no pacote: Globo, SBT, Record, Band, RedeTV!, TV Cultura, TV Brasil, Gazeta e afiliadas — de A a Z, um cartão por canal", filmes: "Filmes separados das suas listas e do catálogo, de A a Z — canal ao vivo fica na tela Canais", series: "Suas séries e as das listas, um cartão por série — toque pra ver os episódios", animes: "Animes separados das suas listas, de A a Z — canal ao vivo fica na tela Canais", infantil: "Só desenhos e títulos infantis do catálogo, de A a Z — canal ao vivo fica na TV ao Vivo", esportes: "Só esportes, de A a Z", noticias: "Jornalismo 24h, de A a Z", documentarios: "Natureza, história e ciência, de A a Z", musica: "Clipes e shows, de A a Z", novelas: "Canais de novelas e reprises, de A a Z", regionais: "Emissoras de outros estados e países — os canais da lista internacional, quando ela é somada ao pacote — de A a Z", adulto: "Conteúdo adulto (18+), na categoria dele — separada das outras, de A a Z" };
           if (isGridMode() && state.screen === "grid") {
             screenHeadEl.hidden = false;
             var tt = document.getElementById("screenTitle");
@@ -5584,7 +5653,7 @@ insert into public.owners (user_id)
             ? "Você ainda não assistiu nada nesta sessão. Toque em um canal e ele aparece aqui no Histórico."
             : state.onlyMine
             ? (state.navKey === "series"
-              ? "Nenhuma série por aqui ainda. Quando uma lista sua trouxer séries (episódio em arquivo de vídeo ou na pasta /series/), elas são separadas sozinhas pra esta tela — canal ao vivo fica só na tela Canais."
+              ? "Nenhuma série por aqui ainda. Toque em + Adicionar pra pôr uma série da pasta do Drive, ou uma lista com séries entra sozinha nesta tela."
               : state.navKey === "animes"
               ? "Nenhum anime por aqui ainda. Animes em arquivo de vídeo das suas listas são separados sozinhos pra esta tela — canal ao vivo fica só na tela Canais."
               : state.navKey === "infantil"
@@ -8006,7 +8075,7 @@ insert into public.owners (user_id)
             previewShown = 30;
             renderPreview(); renderAdmList(); render();
             dmsg(saved + (saved === 1 ? " episódio entrou" : " episódios entraram") + " no catálogo" +
-                 (cloudOk === saved && saved ? ", salvo(s) na nuvem — já aparece(m) pra todo mundo na prateleira Meus filmes."
+                 (cloudOk === saved && saved ? ", salvo(s) na nuvem — já aparece(m) pra todo mundo na tela Séries."
                   : ". A nuvem confirmou " + cloudOk + " de " + saved + " — confira se está logado como dono; o resto ficou neste aparelho por enquanto."), cloudOk !== saved);
           }
         }
